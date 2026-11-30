@@ -27,7 +27,8 @@ if __name__ == "__main__":
     if not options.sweep and Path(os.environ["DB_PATH"]).exists():
         raise SystemExit(f"{os.environ['DB_PATH']} already exists. Delete it or pick another DB_PATH")
 
-TEAMS = ["Platform", "Support", "Sales ops", "Finance", "Legal"]
+# Named so nobody mistakes simulated traffic on the dashboard for the real thing.
+TEAMS = [f"{team} (simulated)" for team in ("Platform", "Payments", "Mobile", "Data", "Web")]
 os.environ.update(
     ANTHROPIC_API_KEY="simulated",
     JEV_API_KEY="simulated",
