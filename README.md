@@ -1,6 +1,6 @@
 # Elastic Machines
 
-For engineering teams that pay for Claude Code by the token, Elastic Machines sends each coding session to the cheapest Claude model that can finish it, and proves the saving with cost per completed task on the team's own code.
+For engineering organizations of about 150–2,000 engineers that pay for Claude Code by the token, Elastic Machines sends each coding session to the cheapest Claude model that can finish it, and proves the saving with cost per completed task on the team's own code.
 
 Most coding sessions don't need Opus, but teams default to it because a failed task costs more than the tokens. Elastic Machines is a gateway between Claude Code and the Claude API. For each new session, a router predicts whether a cheaper model will finish it. The gateway then answers with that model, never above the one you asked for. When it's unsure, it rounds up.
 
@@ -43,7 +43,7 @@ git clone https://github.com/changcalvin/elastic-machines.git
 cd elastic-machines/backend
 cp .env.example .env
 python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -r requirements.txt -e ".[dev]"   # pinned versions the tests pass with
 ```
 
 Open `backend/.env` and fill it in:
@@ -54,7 +54,7 @@ Open `backend/.env` and fill it in:
 | `ROUTER` | No | `own` or `jev`. Default `jev` |
 | `ROUTER_MODEL` | For `own` | The file `train_router.py` wrote. Default `router.joblib` |
 | `MODEL_ACCESS_KEY` | For `jev` | Jev's key. Without it every request stays on the model you picked |
-| `GATEWAY_KEYS` | Yes | Keys your users and tools present, as `key:team` pairs. The chat uses the first |
+| `GATEWAY_KEYS` | Yes | Keys your users and tools present, as `key:team` pairs |
 | `ADMIN_TOKEN` | Yes | Unlocks the `/admin` endpoints |
 | `SHADOW_RATE` | No | Share of cheaper answers to quality-check. Default `0.03`, and `0` turns checks off |
 | `SHADOW_DAILY_BUDGET_USD` | No | Daily spend cap for quality checks. Default `25` |
@@ -66,6 +66,15 @@ Open `backend/.env` and fill it in:
 ```
 
 `labels.csv` comes from the eval: one row per task, with the `prompt`, whether Sonnet finished it (`sonnet_enough`, 1 or 0), and its `split`. Only `train` rows are used. It prints a cross-validated AUC so you can see whether it learned anything.
+
+To add 500 free stand-in labels from SWE-bench Verified's difficulty ratings, leaving out every eval task, run:
+
+```sh
+.venv/bin/python swebench_labels.py ../eval/tasks.json --out swebench_labels.csv
+.venv/bin/python train_router.py ../eval/labels.csv swebench_labels.csv --out router.joblib
+```
+
+Add `--compare` to `train_router.py` to see how other features would do instead of saving a model.
 
 ### 4. Start the backend
 
@@ -83,7 +92,7 @@ export ANTHROPIC_AUTH_TOKEN=<a key from GATEWAY_KEYS>
 claude
 ```
 
-### 6. Start the chat (optional)
+### 6. Open the dashboard
 
 ```sh
 cd elastic-machines/frontend
@@ -91,7 +100,12 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Pick a model, chat, then open **Analytics** to see what each message cost against the model you picked. There's no sign-in: the dev server attaches the first key from `GATEWAY_KEYS` to each request.
+Open http://localhost:5173. The dashboard is for whoever owns the Claude Code budget, and has three sections:
+- **Before rollout:** the replay report, showing what each routing strategy cost and finished on held-out tasks. It reads `eval/report.json`, or the file named by `REPLAY_REPORT`.
+- **After rollout:** spend against what the requested models would have cost, overall and per team.
+- **Quality:** re-asks and test outcomes per model, how much the judge can see, and its verdicts.
+
+It refreshes every 5 seconds. There's no sign-in: the dev server attaches `ADMIN_TOKEN` from `backend/.env` to each request, so run it only where you'd let anyone see the admin data.
 
 ## API
 
@@ -100,8 +114,8 @@ Open http://localhost:5173. Pick a model, chat, then open **Analytics** to see w
 | `POST /v1/messages` | The Claude Messages API, routed |
 | `GET /v1/models` | The models you can pick: Opus 5.5 and Sonnet 5.5 |
 | `POST /v1/messages/count_tokens` | Claude token counting, passed through |
-| `GET /usage/{session}` | One chat's requests and costs, for the calling key's team |
-| `GET /admin/summary` | Spend and savings per team, plus `signals`: per starting model, conversations, re-asks, and last test runs passed or failed. Needs `ADMIN_TOKEN` |
+| `GET /admin/summary` | Spend and savings per team, plus `signals` (per starting model: conversations, re-asks, last test runs passed or failed) and `coverage` (cheaper answers and their spend by whether the judge can check them, and how many sit in sessions with a known test outcome). Needs `ADMIN_TOKEN` |
+| `GET /admin/replay` | The eval's replay report (`eval/report.json`), or 404 until the eval has written one. Needs `ADMIN_TOKEN` |
 | `GET /admin/quality`, `/admin/requests` | Judge results and the request log. Needs `ADMIN_TOKEN` |
 
 ## Development
@@ -117,15 +131,34 @@ DB_PATH=:memory: .venv/bin/python simulate_drift.py --sweep   # sample rate trad
 backend/
   gateway/          the gateway: routing, pricing, quality checks
   train_router.py   trains our own router from eval labels
+  swebench_labels.py  free stand-in labels from SWE-bench Verified
   tests/
 eval/               the replay eval: tasks, runs, results, scoring (see eval/eval.md)
-frontend/           the chat and analytics pages
+frontend/           the buyer dashboard
 docs/               architecture and course notes
 ```
 
 ## Status
 
-The gateway, both routers and the signals work end to end against fake Claude and Jev APIs, and all tests pass. It hasn't run against the live APIs yet. The router has no real training data until the eval's first runs, and the eval itself hasn't started, so there are no measured results. Prices in `backend/gateway/pricing.py` are list prices from November 2026.
+As of November 30, 2026.
+
+**Done**
+- **The gateway works with the live Claude API.** In a smoke test, the model list, token counting, plain and streamed requests, and a Claude Code session through the gateway all succeeded, for $0.05 in total. Claude Code's fixed overhead is about $0.05 per session on Sonnet.
+- **Two routers:** our own, trained from eval labels, and Jev. Each conversation stays on one model, the requested model is a ceiling, and any failure keeps the requested model.
+- **Signals after rollout:** re-asks and each session's last test run per starting model, plus the share of cheaper answers and spend the judge can and can't check.
+- **94 tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
+- **Buyer dashboard:** the replay report, live savings per team, quality signals, judge coverage and verdicts.
+- **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size ([docs/market-size.md](docs/market-size.md)). The market size moved the target customer from 50–300 engineers to 150–2,000.
+
+**Next**
+- **Eval:** choose the task split, run the pilot, then the training runs. A teammate owns this.
+- **Router:** train it on the first real labels, then compare it with Jev on held-out tasks.
+
+**Blocking**
+- **Jev returns `401 Unauthorized`** with our DigitalOcean key, so `ROUTER=jev` currently keeps every request on the requested model. We need a valid key before the comparison.
+- **Credits.** The eval needs about $92 of the roughly $100 we have, which leaves little for live testing and the demo.
+
+Prices in `backend/gateway/pricing.py` are list prices from November 2026.
 
 [docs/architecture.md](docs/architecture.md) covers the design. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
 

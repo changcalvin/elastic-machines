@@ -3,14 +3,13 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
-  // The dev server signs gateway calls with the first key in backend/.env, so the browser never holds one.
-  // ponytail: dev server only. A production build needs its own proxy, or sign-in again.
-  const keys = loadEnv(mode, fileURLToPath(new URL("../backend", import.meta.url)), "").GATEWAY_KEYS;
-  if (!keys) throw new Error("Set GATEWAY_KEYS in backend/.env");
-  const gateway = { target: "http://127.0.0.1:8000", headers: { "x-api-key": keys.split(",")[0].split(":")[0].trim() } };
+  // The dev server signs dashboard calls with ADMIN_TOKEN from backend/.env, so the browser never holds it.
+  // ponytail: dev server only, and anyone who can open it sees admin data. A shared deployment needs sign-in.
+  const token = loadEnv(mode, fileURLToPath(new URL("../backend", import.meta.url)), "").ADMIN_TOKEN;
+  if (!token) throw new Error("Set ADMIN_TOKEN in backend/.env");
 
   return {
     plugins: [react()],
-    server: { proxy: { "/v1": gateway, "/usage": gateway } },
+    server: { proxy: { "/admin": { target: "http://127.0.0.1:8000", headers: { "x-api-key": token } } } },
   };
 });

@@ -419,18 +419,6 @@ def test_admin_summary_rolls_up_by_team(net):
     assert "prompt" not in rows[0]
 
 
-def test_a_chat_sees_only_its_own_session_costs(net):
-    ask(headers={"x-claude-code-session-id": "chat-1"})
-    ask("something else", headers={"x-claude-code-session-id": "chat-2"})
-    ask(key="other-key", headers={"x-claude-code-session-id": "chat-1"})  # another team reusing the id
-    rows = call("GET", "/usage/chat-1", headers={"x-api-key": "good-key"}).json()
-    assert len(rows) == 1
-    assert (rows[0]["tier"], rows[0]["route"]) == ("haiku", "routed")
-    assert (rows[0]["answered_by"], rows[0]["level"], rows[0]["asked_for"]) == ("Haiku 5.5", 0, "Opus 5.5")
-    assert rows[0]["baseline_usd"] > rows[0]["cost_usd"] > 0
-    assert call("GET", "/usage/chat-1", headers={"x-api-key": "nope"}).status_code == 401
-
-
 def test_every_ceiling_is_the_model_on_its_rung():
     for model, level in CEILINGS.items():
         assert TIERS[level].model == model
@@ -896,7 +884,9 @@ def test_last_test_run_of_each_conversation_is_reported_per_tier(net):
     ask(messages=turn("3 passed"))  # the last run is the one that counts
     ask("something else")  # no test run
     signals = call("GET", "/admin/summary", headers={"x-api-key": "admin-token"}).json()["signals"]
-    assert signals == [{"tier": "haiku", "conversations": 2, "reasked": 0, "tests_passed": 1, "tests_failed": 0}]
+    assert signals == [
+        {"tier": "haiku", "conversations": 2, "reasked": 0, "tests_passed": 1, "tests_failed": 0, "label": "Haiku 5.5", "level": 0}
+    ]
 
 
 def test_trained_router_learns_from_train_rows_only(tmp_path):
@@ -922,3 +912,64 @@ def test_trained_router_learns_from_train_rows_only(tmp_path):
     assert "zebra" not in model[0].vocabulary_
     easy, hard = model.predict_proba(["rename a function", "debug a race in the scheduler"])[:, 1]
     assert easy > hard
+
+
+def test_every_cheaper_answer_logs_whether_the_judge_can_check_it(net):
+    def turn(output):
+        return [
+            {"role": "user", "content": "fix the bug"},
+            {"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "Bash", "input": {}}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": output}]},
+        ]
+
+    ask("fix the bug")  # a finished text answer
+    net.stop_reason = "tool_use"
+    ask(messages=turn("2 passed"))
+    net.stop_reason = "refusal"
+    ask("something else")
+    net.stop_reason = "end_turn"
+    ask("web", tools=[{"type": "web_search_20260209", "name": "web_search"}])
+    net.answers = jev_answers((0, 0, 0, 1))
+    ask("hard")  # stays on the requested model: nothing to check
+
+    logged = [row["coverage"] for row in store.db.execute("SELECT coverage FROM requests ORDER BY id")]
+    assert logged == ["checkable", "tool_call", "refusal", "server_tools", None]
+    rows = call("GET", "/admin/summary", headers={"x-api-key": "admin-token"}).json()["coverage"]
+    by_reason = {row["coverage"]: row for row in rows}
+    assert by_reason["tool_call"]["requests"] == 1 and by_reason["tool_call"]["spend_usd"] > 0
+    assert by_reason["checkable"]["in_tested_sessions"] == 1  # same conversation as the passing test run
+    assert by_reason["refusal"]["in_tested_sessions"] == 0
+
+
+def test_signals_carry_display_names(net):
+    ask()
+    signals = call("GET", "/admin/summary", headers={"x-api-key": "admin-token"}).json()["signals"]
+    assert (signals[0]["label"], signals[0]["level"]) == ("Haiku 5.5", 0)
+
+
+def test_replay_report_is_served_once_the_eval_writes_it(net, tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "REPLAY_REPORT", tmp_path / "report.json")
+    admin = {"x-api-key": "admin-token"}
+    response = call("GET", "/admin/replay", headers=admin)
+    assert response.status_code == 404 and "eval/eval.md" in response.json()["error"]["message"]
+
+    report = {"tasks": 25, "strategies": [{"name": "Always Opus", "completed": 18, "role": "baseline"}]}
+    (tmp_path / "report.json").write_text(json.dumps(report))
+    assert call("GET", "/admin/replay", headers=admin).json() == report
+    assert call("GET", "/admin/replay", headers={"x-api-key": "good-key"}).status_code == 401
+
+
+def test_swebench_labels_leave_out_every_eval_task():
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from swebench_labels import build
+
+    rows = [
+        {"instance_id": "a", "problem_statement": "typo", "difficulty": "<15 min fix"},
+        {"instance_id": "b", "problem_statement": "bug", "difficulty": "15 min - 1 hour"},
+        {"instance_id": "c", "problem_statement": "redesign", "difficulty": "1-4 hours"},
+        {"instance_id": "d", "problem_statement": "in the eval", "difficulty": "<15 min fix"},
+    ]
+    labels = build(rows, exclude={"d"})
+    assert [(row["task_id"], row["sonnet_enough"], row["split"]) for row in labels] == [
+        ("a", 1, "train"), ("b", 1, "train"), ("c", 0, "train")
+    ]

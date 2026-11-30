@@ -2,6 +2,7 @@
 import hmac
 import json
 import os
+from pathlib import Path
 
 import anyio
 import httpx
@@ -20,6 +21,8 @@ ADMIN_TOKEN = os.environ["ADMIN_TOKEN"]
 TEAMS = dict(pair.split(":", 1) for pair in os.environ["GATEWAY_KEYS"].split(","))
 if not ADMIN_TOKEN:
     raise SystemExit("ADMIN_TOKEN must not be empty")
+# Written by the eval's score.py: what each routing strategy cost and completed on held-out tasks.
+REPLAY_REPORT = Path(os.environ.get("REPLAY_REPORT") or Path(__file__).resolve().parents[2] / "eval" / "report.json")
 
 # Everything else is forwarded: Claude Code's gateway docs say to treat headers as an open list.
 DROP_REQUEST_HEADERS = {"host", "content-length", "connection", "authorization", "x-api-key", "accept-encoding"}
@@ -105,6 +108,8 @@ async def messages(request: Request):
         )
 
     def finish(status: int, usage: dict, stop_reason: str | None, answer: str = "") -> None:
+        cheaper = status == 200 and model != requested
+        coverage = shadow.coverage(body, stop_reason, answer, usage) if cheaper else None
         store.log(
             team=team,
             session=session,
@@ -126,12 +131,13 @@ async def messages(request: Request):
             # ponytail: same token counts at the requested model's rates. The eval measures the true counterfactual.
             baseline_usd=cost_usd(requested, usage),
             tests=test_outcome(body["messages"]) if decision.key else None,
+            coverage=coverage,
         )
         if status == 200 and stop_reason and decision.key and decision.prompt:
             store.answered(decision.key, decision.prompt)
         # Only after the answer is complete, so failed or abandoned requests cost nothing extra.
-        if check and model != requested and stop_reason == "end_turn" and answer:
-            shadow.start(http, check, answer, usage)
+        if check and coverage == "checkable":
+            shadow.start(http, check, answer)
 
     try:
         upstream = await http.send(outgoing(routed), stream=True)
@@ -191,26 +197,21 @@ async def models(request: Request):
     return {"data": data, "has_more": False, "first_id": data[0]["id"], "last_id": data[-1]["id"]}
 
 
-@app.get("/usage/{session}")
-async def usage(session: str, request: Request):
-    """One chat's requests, for its savings page. A gateway key only sees its own team's sessions."""
-    team = TEAMS.get(credential(request))
-    if team is None:
-        return error(401, "authentication_error", "invalid gateway key")
-    return [
-        {
-            **row,
-            "answered_by": LABEL_OF.get(row["tier"]) or model_label(row["model"]),
-            "level": LEVEL_OF.get(row["tier"]),
-            "asked_for": model_label(row["requested_model"]),
-        }
-        for row in store.session_requests(team, session)
-    ]
-
-
 @app.get("/admin/summary", dependencies=[Depends(require_admin)])
 async def admin_summary():
-    return store.summary()
+    summary = store.summary()
+    for row in summary["signals"]:  # display names come from here, so the dashboard never hard-codes models
+        row.update(label=LABEL_OF.get(row["tier"], row["tier"]), level=LEVEL_OF.get(row["tier"]))
+    return summary
+
+
+@app.get("/admin/replay", dependencies=[Depends(require_admin)])
+async def admin_replay():
+    """The replay report, the evidence before rollout. 404 until the eval has written one."""
+    try:
+        return json.loads(REPLAY_REPORT.read_text())
+    except FileNotFoundError:
+        return error(404, "not_found_error", "No replay report yet. The eval writes eval/report.json; see eval/eval.md.")
 
 
 @app.get("/admin/quality", dependencies=[Depends(require_admin)])
