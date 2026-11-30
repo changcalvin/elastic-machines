@@ -160,25 +160,26 @@ FROM requests
 
 # Per tier a conversation started on: how often people asked again, and how its last test run ended.
 # Tool-call turns are most of Claude Code's traffic and the judge can't see them; these signals can.
-# ponytail: correlated subqueries per conversation, fine to ~100K conversations. Window functions past that.
+# One pass over the log, then joins on the primary key. Correlated subqueries per conversation took
+# 7 seconds at 9,000 conversations, and the dashboard asks every 5.
 SIGNALS = """
 WITH conversation AS (
-    SELECT conversation,
-        (SELECT tier FROM requests f WHERE f.conversation = r.conversation ORDER BY id LIMIT 1) AS tier,
+    SELECT MIN(id) AS first_id,
         MAX(route = 'escalated') AS reasked,
-        (SELECT tests FROM requests t WHERE t.conversation = r.conversation AND tests IS NOT NULL
-            ORDER BY id DESC LIMIT 1) AS tests
-    FROM requests r
-    WHERE r.conversation IS NOT NULL AND r.tier IS NOT NULL
+        MAX(CASE WHEN tests IS NOT NULL THEN id END) AS last_test_id
+    FROM requests
+    WHERE conversation IS NOT NULL AND tier IS NOT NULL
     GROUP BY conversation
 )
-SELECT tier,
+SELECT first.tier,
     COUNT(*) AS conversations,
-    SUM(reasked) AS reasked,
-    COALESCE(SUM(tests = 'passed'), 0) AS tests_passed,
-    COALESCE(SUM(tests = 'failed'), 0) AS tests_failed
-FROM conversation
-GROUP BY tier
+    SUM(c.reasked) AS reasked,
+    COALESCE(SUM(last_test.tests = 'passed'), 0) AS tests_passed,
+    COALESCE(SUM(last_test.tests = 'failed'), 0) AS tests_failed
+FROM conversation c
+JOIN requests first ON first.id = c.first_id
+LEFT JOIN requests last_test ON last_test.id = c.last_test_id
+GROUP BY first.tier
 ORDER BY conversations DESC
 """
 

@@ -1,0 +1,24 @@
+# docker compose up: the gateway on localhost:8000, the dashboard on localhost:5173.
+# Both bind to localhost only: the dashboard shows admin data without a sign-in.
+services:
+  gateway:
+    build: backend
+    env_file: backend/.env
+    environment:
+      DB_PATH: ${DB_PATH:-/data/gateway.db}  # DB_PATH=/data/sim.db shows the simulator's data
+    volumes:
+      - data:/data
+      - ./eval:/eval:ro  # the replay report, eval/report.json, once the eval writes it
+    ports:
+      - "127.0.0.1:8000:8000"
+  dashboard:
+    build: frontend
+    env_file: backend/.env  # ADMIN_TOKEN, attached by the dev server and never sent to the browser
+    environment:
+      GATEWAY_URL: http://gateway:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - gateway
+volumes:
+  data:
