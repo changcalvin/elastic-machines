@@ -109,7 +109,7 @@ async def messages(request: Request):
 
     def finish(status: int, usage: dict, stop_reason: str | None, answer: str = "") -> None:
         cheaper = status == 200 and model != requested
-        coverage = shadow.coverage(body, stop_reason, answer, usage) if cheaper else None
+        coverage = shadow.coverage(body, stop_reason, usage) if cheaper else None
         store.log(
             team=team,
             session=session,
@@ -136,7 +136,7 @@ async def messages(request: Request):
         if status == 200 and stop_reason and decision.key and decision.prompt:
             store.answered(decision.key, decision.prompt)
         # Only after the answer is complete, so failed or abandoned requests cost nothing extra.
-        if check and coverage == "checkable":
+        if check and coverage == "checkable" and answer:
             shadow.start(http, check, answer)
 
     try:

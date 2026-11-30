@@ -7,7 +7,7 @@ from pathlib import Path
 
 os.environ.update(
     ANTHROPIC_API_KEY="sk-upstream",
-    MODEL_ACCESS_KEY="jev-key",
+    JEV_API_KEY="jev-key",
     ADMIN_TOKEN="admin-token",
     GATEWAY_KEYS="good-key:platform,other-key:support",
     DB_PATH=":memory:",
@@ -179,6 +179,7 @@ def last_logged() -> dict:
         (jev_answers(task="code"), 1),
         (jev_answers(task="analysis"), 2),
         (jev_answers(stakes=0.5), 1),
+        (jev_answers(stakes=0.35), 0),  # what Jev gives a one-line fix: not a bump
         (jev_answers((0, 0, 0, 1), stakes=0.9), 3),  # never past the top tier
     ],
 )
@@ -871,6 +872,15 @@ def test_test_runs_are_read_from_tool_results(output, outcome):
     assert router.test_outcome(messages) == outcome
 
 
+def test_test_runs_are_found_behind_claude_codes_trailing_system_message():
+    # The shape Claude Code really sends: tool results, then a system reminder after them.
+    messages = [
+        {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "1 passed in 0.00s"}]},
+        {"role": "system", "content": [{"type": "text", "text": "reminder"}]},
+    ]
+    assert router.test_outcome(messages) == "passed"
+
+
 def test_last_test_run_of_each_conversation_is_reported_per_tier(net):
     def turn(output):
         return [
@@ -923,6 +933,7 @@ def test_every_cheaper_answer_logs_whether_the_judge_can_check_it(net):
         ]
 
     ask("fix the bug")  # a finished text answer
+    ask("stream it", stream=True)  # streamed and not sampled: its text isn't kept, and it still counts
     net.stop_reason = "tool_use"
     ask(messages=turn("2 passed"))
     net.stop_reason = "refusal"
@@ -933,7 +944,7 @@ def test_every_cheaper_answer_logs_whether_the_judge_can_check_it(net):
     ask("hard")  # stays on the requested model: nothing to check
 
     logged = [row["coverage"] for row in store.db.execute("SELECT coverage FROM requests ORDER BY id")]
-    assert logged == ["checkable", "tool_call", "refusal", "server_tools", None]
+    assert logged == ["checkable", "checkable", "tool_call", "refusal", "server_tools", None]
     rows = call("GET", "/admin/summary", headers={"x-api-key": "admin-token"}).json()["coverage"]
     by_reason = {row["coverage"]: row for row in rows}
     assert by_reason["tool_call"]["requests"] == 1 and by_reason["tool_call"]["spend_usd"] > 0

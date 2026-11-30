@@ -15,9 +15,9 @@ from .policy import CEILINGS, QUESTIONS, choose_tier, own_tier
 from .pricing import JEV_INPUT
 from .tuning import LADDER
 
-JEV_URL = os.environ.get("JEV_URL", "https://inference.do-ai.run/v1/systemone")
-JEV_KEY = os.environ.get("MODEL_ACCESS_KEY", "")
-JEV_MODEL = "typesafe-jev-1.13.0"
+JEV_URL = os.environ.get("JEV_URL", "https://api.typesafe.ai/v1/systemone")  # TypeSafe's own API
+JEV_KEY = os.environ.get("JEV_API_KEY", "")
+JEV_MODEL = "jev-1.13.0"
 JEV_TIMEOUT_S = 2.0
 MAX_PROMPT_CHARS = 20_000  # stays under Jev's 32K-token state limit even at 1 token per char
 REASK_WINDOW_S = 1800
@@ -93,17 +93,22 @@ def in_scope(body: dict) -> bool:
     return True
 
 
+def last_user_message(messages: list) -> dict:
+    """Claude Code can append system messages after the user's turn, so the last message isn't always it."""
+    return next((m for m in reversed(messages) if isinstance(m, dict) and m.get("role") == "user"), {})
+
+
+def tool_results(message: dict) -> list[dict]:
+    content = message.get("content")
+    if not isinstance(content, list):
+        return []
+    return [block for block in content if isinstance(block, dict) and block.get("type") == "tool_result"]
+
+
 def latest_prompt(messages: list) -> str:
     """What the person last typed. Empty on tool-loop turns, which nobody typed."""
-    for message in reversed(messages):
-        if message.get("role") == "user":
-            content = message.get("content")
-            if isinstance(content, list) and any(
-                isinstance(block, dict) and block.get("type") == "tool_result" for block in content
-            ):
-                return ""
-            return REMINDER.sub("", text_of(message)).strip()
-    return ""
+    message = last_user_message(messages)
+    return "" if tool_results(message) else REMINDER.sub("", text_of(message)).strip()
 
 
 # Summary lines of pytest, jest, vitest and cargo test. Zero failures doesn't count as failing.
@@ -115,14 +120,7 @@ TESTS_PASSED = re.compile(r"\b[1-9]\d* passed\b")
 def test_outcome(messages: list) -> str | None:
     """'failed' or 'passed' if the tool results just sent back include a test run, else None.
     The agent's last test run in a session is the production signal that covers tool-call turns."""
-    content = messages[-1].get("content") if messages and isinstance(messages[-1], dict) else None
-    if not isinstance(content, list):
-        return None
-    outputs = [
-        text_of({"content": block.get("content")})
-        for block in content
-        if isinstance(block, dict) and block.get("type") == "tool_result"
-    ]
+    outputs = [text_of({"content": block.get("content")}) for block in tool_results(last_user_message(messages))]
     if any(TESTS_FAILED.search(output) for output in outputs):
         return "failed"
     if any(TESTS_PASSED.search(output) for output in outputs):
