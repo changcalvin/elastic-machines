@@ -131,6 +131,8 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 
 - **The three Jev questions** are a first draft in `policy.py`, because the proposal's request-flow diagram didn't survive export to Markdown: complexity (a score, one level per tier), task type (a choice that sets a minimum tier) and stakes (yes or no, moves up one tier). The Router owner should compare them with the original diagram.
 - **Round-up rule:** pick the lowest tier Jev is 90% sure is enough, using its cumulative probabilities. `CONFIDENCE` is the one number to sweep for the cost-quality curves.
+- **Stakes bump at 0.5,** changed from the first draft's 0.3. Jev answers the stakes question with a probability, and Jev scored a one-line bug fix in Claude Code at 0.35–0.39. So at 0.3, every live Claude Code session got bumped to Opus and saved nothing. At 0.5, the bump needs Jev to think high stakes more likely than not. The eval can sweep it on `train` like `CONFIDENCE`.
+- **Claude Code appends a system message after its tool results,** so the gateway reads the last *user* message, never simply the last message. A live run caught this: the test-run signal saw nothing until it was fixed.
 - **The requested model is a ceiling.** The gateway never routes above what a client asked for, including on escalation.
 - **Haiku effort is settled:** Haiku 5.5 supports `low` to `max`, default `medium`. The two Haiku tiers use `medium` and `high`. The eval should test `low`.
 - **A retry isn't a re-ask.** A prompt only counts as answered once a response finishes, so automatic retries after errors or dropped connections don't escalate. Tool-loop turns don't count either.
@@ -145,8 +147,8 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 - [ ] Run against the live Claude API and Jev. Everything so far used fakes, so no real keys have been exercised.
 - [ ] Measure the judge's noise before trusting automatic tightening. In the eval, answer each request with Opus twice and have the judge compare the two. If that rate is near 2%, raise `TARGET` and `ALARM_RATE` in `tuning.py` to sit above it.
 - [ ] Replace the assumed cost of a check in the sample rate table with measured shadow and judge costs.
-- [ ] With `ROUTER=jev`, the gateway sends prompt text to Jev, a third party hosted on DigitalOcean. That goes beyond "log only metadata". `ROUTER=own` avoids it.
+- [ ] With `ROUTER=jev`, the gateway sends prompt text to Jev, a third party (TypeSafe AI). That goes beyond "log only metadata". `ROUTER=own` avoids it.
 - [ ] Train the router on real labels once the eval's training runs exist, and set the default `ROUTER` from the held-out comparison.
-- [ ] Confirm Jev's price on DigitalOcean. Its docs list `typesafe-jev-1.13.0`, while the proposal's $0.042 comes from an article about TypeSafe's own 1.14 pricing.
+- [ ] Confirm Jev's price. The gateway calls TypeSafe's own API (`jev-1.13.0`) and prices input at the proposal's $0.042 per million tokens with output free. TypeSafe's responses also report output tokens, so check whether those are billed.
 - [ ] Test the Haiku tiers with real traffic. Requests that use tools Haiku rejects fall back through the 400 path, which pins that conversation to the requested model and gives up its savings.
 - [ ] Decide how admins and gateway keys are managed beyond the `.env` file.

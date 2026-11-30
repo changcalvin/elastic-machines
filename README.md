@@ -24,7 +24,7 @@ The model you pick is a ceiling. A router rates each new conversation, and the g
 There are two routers, chosen with `ROUTER`:
 
 - **`own`**: a classifier trained by `backend/train_router.py` on which tasks Sonnet finished in our replays. It picks Sonnet when it's at least 90% sure Sonnet is enough, and Opus otherwise.
-- **`jev`**: [Jev](https://docs.digitalocean.com/products/inference/how-to/use-system-one-api/index.html.md), hosted on DigitalOcean, answers three questions about the prompt and can pick any rung.
+- **`jev`**: Jev, TypeSafe AI's routing model, answers three questions about the prompt and can pick any rung.
 
 A conversation stays on one rung. If you ask the same thing again, it quietly moves up one. If the router fails, the request stays on the model you picked. When quality checks find cheaper answers slipping, the bar rises automatically for that task type or team, whichever router is on.
 
@@ -34,7 +34,7 @@ A conversation stays on one rung. If you ask the same thing again, it quietly mo
 
 - Python 3.12 or later, and Node 20.19 or later
 - An [Anthropic API key](https://console.anthropic.com/)
-- For `ROUTER=jev`: a [DigitalOcean inference key](https://docs.digitalocean.com/products/inference/how-to/use-system-one-api/index.html.md). For `ROUTER=own`: a trained router file (step 3)
+- For `ROUTER=jev`: a TypeSafe API key for Jev. For `ROUTER=own`: a trained router file (step 3)
 
 ### 2. Configure the backend
 
@@ -53,7 +53,7 @@ Open `backend/.env` and fill it in:
 | `ANTHROPIC_API_KEY` | Yes | Claude models, and the judge used for quality checks |
 | `ROUTER` | No | `own` or `jev`. Default `jev` |
 | `ROUTER_MODEL` | For `own` | The file `train_router.py` wrote. Default `router.joblib` |
-| `MODEL_ACCESS_KEY` | For `jev` | Jev's key. Without it every request stays on the model you picked |
+| `JEV_API_KEY` | For `jev` | TypeSafe API key for Jev. Without it every request stays on the model you picked |
 | `GATEWAY_KEYS` | Yes | Keys your users and tools present, as `key:team` pairs |
 | `ADMIN_TOKEN` | Yes | Unlocks the `/admin` endpoints |
 | `SHADOW_RATE` | No | Share of cheaper answers to quality-check. Default `0.03`, and `0` turns checks off |
@@ -143,7 +143,12 @@ docs/               architecture and course notes
 As of November 30, 2026.
 
 **Done**
-- **The gateway works with the live Claude API.** In a smoke test, the model list, token counting, plain and streamed requests, and a Claude Code session through the gateway all succeeded, for $0.05 in total. Claude Code's fixed overhead is about $0.05 per session on Sonnet.
+- **The gateway works with the live Claude API and Jev.** Live check: Claude Code was asked to fix a failing test through the gateway, with Opus requested.
+  - Jev and our router each sent the session to Sonnet.
+  - The test passed, and the gateway logged the passing run.
+  - It cost half of Opus ($0.044 against $0.088).
+
+  The live runs also caught two bugs, now fixed and covered by tests: the test-run signal missed Claude Code's message layout, and coverage miscounted streamed answers. All live checks so far cost about $0.50.
 - **Two routers:** our own, trained from eval labels, and Jev. Each conversation stays on one model, the requested model is a ceiling, and any failure keeps the requested model.
 - **Signals after rollout:** re-asks and each session's last test run per starting model, plus the share of cheaper answers and spend the judge can and can't check.
 - **94 tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
@@ -155,7 +160,6 @@ As of November 30, 2026.
 - **Router:** train it on the first real labels, then compare it with Jev on held-out tasks.
 
 **Blocking**
-- **Jev returns `401 Unauthorized`** with our DigitalOcean key, so `ROUTER=jev` currently keeps every request on the requested model. We need a valid key before the comparison.
 - **Credits.** The eval needs about $92 of the roughly $100 we have, which leaves little for live testing and the demo.
 
 Prices in `backend/gateway/pricing.py` are list prices from November 2026.
