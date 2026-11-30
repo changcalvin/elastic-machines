@@ -153,5 +153,5 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 - [ ] With `ROUTER=jev`, the gateway sends prompt text to Jev, a third party (TypeSafe AI). That goes beyond "log only metadata". `ROUTER=own` avoids it.
 - [ ] Train the router on real labels once the eval's training runs exist, and set the default `ROUTER` from the held-out comparison.
 - [ ] Confirm Jev's price. The gateway calls TypeSafe's own API (`jev-1.13.0`) and prices input at the proposal's $0.042 per million tokens with output free. TypeSafe's responses also report output tokens, so check whether those are billed.
-- [ ] Test a whole Claude Code session on the Haiku tiers. A plain request routed to Haiku worked live, but no tool-using session has run on Haiku yet. Requests that use tools Haiku rejects fall back through the 400 path, which pins that conversation to the requested model and gives up its savings.
+- [x] Test a whole Claude Code session on the Haiku tiers. Live, at medium and at high effort, Haiku 5.5 fixed the failing test in `demo/bugfix` using Claude Code's tools, for about $0.003 a session. If a request uses a tool Haiku rejects, it falls back through the 400 path, which pins that conversation to the requested model and gives up its savings.
 - [ ] Decide how admins and gateway keys are managed beyond the `.env` file.
