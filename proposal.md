@@ -10,11 +10,19 @@
 
 ## 1. Customer and workload
 
-**Who owns the budget.** The Head of Developer Productivity, or the VP of Engineering, at a company with 50–300 engineers that uses Claude Code daily. Anthropic's enterprise average is $150–250 per developer per month ([costs](https://code.claude.com/docs/en/costs)), so 100 engineers spend $15,000–25,000 a month.
+**Who owns the budget.** The Head of Developer Productivity, or the VP of Engineering, at a company with about 150–2,000 engineers that uses Claude Code daily and pays for it per token. Anthropic's enterprise average is $150–250 per developer per month ([costs](https://code.claude.com/docs/en/costs)). A 300-engineer company with 180 engineers on Claude Code therefore spends $27,000–45,000 a month.
 
-**How they choose models today.** The org sets one default in Claude Code's managed settings, and developers switch with `/model` ([docs](https://code.claude.com/docs/en/model-config)). We assume many default to Opus to avoid failed tasks. Our buyer conversations will check this.
+We started at 50–300 engineers and moved up after sizing the market (section 3). Below about 150 engineers, most companies don't have enough Claude Code users to cover what an account costs us to serve.
 
-**Does lower usage lower the bill?** Yes. Claude Code connects to our gateway ([docs](https://code.claude.com/docs/en/llm-gateway)), and the gateway calls Claude with an API key. Routed traffic is therefore billed per token, through the Console, Bedrock or Vertex. The exception is a company with unused committed spend, whose invoice won't change until usage passes the commitment. We screen these out.
+**How they choose models today.** The org sets one default in Claude Code's managed settings, and developers switch with `/model` ([docs](https://code.claude.com/docs/en/model-config)). We assume many default to Opus to avoid failed tasks. This is an assumption: we didn't interview buyers (see section 2).
+
+**Does lower usage lower the bill?** Yes. Claude Code connects to our gateway ([docs](https://code.claude.com/docs/en/llm-gateway)), and the gateway calls Claude with an API key. Routed traffic is therefore billed per token, through the Console, Bedrock or Vertex. Enterprise plans are now billed for usage at API rates as well ([billing](https://support.claude.com/en/articles/11526368-usage-based-enterprise-plans)).
+
+Two kinds of company are excluded, because routing can't lower their bill:
+- **Unused committed spend:** their invoice won't change until usage passes the commitment.
+- **Team-plan seats:** these include usage at a flat price ([Team plan](https://claude.com/resources/articles/claude-team-updates)).
+
+We screen both out.
 
 **Workload.** Claude Code sessions on three tasks, each graded by running tests:
 
@@ -46,7 +54,15 @@
 
 **Hypothesis:** budget owners will let a router change Claude Code's models only with this evidence, and will pay for it.
 
-**How we test it:** we ask 3–5 budget owners how they're billed, how they choose models, and what they would need to see first. If they wouldn't pay for evidence, the hypothesis fails.
+**How we test it:** we don't, within the course. We chose not to interview buyers, so this stays an assumption, and the product is built and priced on it.
+
+**The closest public evidence:**
+- **Demand for proof of return.** Anthropic made spend and ROI reports generally available for Claude Enterprise in October 2026, framed as a response to customers asking for proof of return ([TechCrunch](https://techcrunch.com/2026/10/28/anthropic-just-launched-tools-to-show-companies-what-their-ai-spending-is-buying/)).
+- **Adoption.** 87% of organizations that pay for a coding agent use Claude Code ([Ramp](https://ramp.com/vendors/claude-code)).
+
+Neither shows that a budget owner would pay a third party for replay evidence.
+
+**What would prove it wrong:** a budget owner who would switch the default to Sonnet without any evidence, or who would accept Anthropic's own reports as enough. If always-Sonnet gets most of the savings in our eval, that buyer has no reason to pay us.
 
 ## 3. Outcome and economics
 
@@ -68,15 +84,20 @@
 
 | Input | Value | Basis |
 | --- | --- | --- |
-| Claude Code spend | $20,000 a month | 100 engineers × $200, within Anthropic's range |
+| Claude Code spend | $36,000 a month | 180 Claude Code users × $200 (a 300-engineer company), within Anthropic's range |
 | Share of spend in scope | 50% | Assumption |
 | Net savings rate | 25% | Assumption; the eval measures it |
-| Customer saves | $2,500 a month | Calculated |
-| Our fee | $500 a month | Calculated |
+| Customer saves | $4,500 a month | Calculated |
+| Our fee | $900 a month | Calculated |
 
-**Is the account worth serving?** We assume 20 hours of onboarding, spread over a year, and 3 hours of support a month, at $100 an hour. That costs about $470 a month per account. An account breaks even at about $19,000 a month of Claude Code spend, roughly 95 engineers. Smaller accounts need self-serve onboarding or a minimum fee.
+**Is the account worth serving?** We assume 20 hours of onboarding, spread over a year, and 3 hours of support a month, at $100 an hour. That costs about $470 a month per account. An account breaks even at about $19,000 a month of Claude Code spend. That's about 95 Claude Code users, or roughly 160 engineers at the 60% of engineers who use it. That's why the customer starts at about 150 engineers.
 
-**How many accounts clear it?** In the US, about 2,900 companies have 50–300 engineers, and about 1,200 of them use Claude Code and pay per token. Break-even needs 95 engineers *using* Claude Code, which is about 160 engineers, so only about 210 clear it (range 60–520). That's about $1.6M a year at full capture. Companies with 300–2,000 engineers give about 200 reachable accounts that all clear it, worth about $4.8M a year. That argues for moving the customer up, or for making onboarding self-serve. Workings and sources: [docs/market-size.md](docs/market-size.md).
+**How many accounts clear it?**
+- **Target market:** in the US, about 1,100 companies have 150–2,000 engineers. About 430 of them use Claude Code and pay per token.
+- **Clear break-even:** about 410, worth about $6.4M a year at full capture, or $4.1M after serving costs (range $2.2–14.9M).
+- **Original 50–300 band:** about 210 accounts and $1.6M a year, only $0.4M after serving costs. That's why we moved up.
+
+Workings and sources: [docs/market-size.md](docs/market-size.md).
 
 ## 4. Failure modes we will test
 

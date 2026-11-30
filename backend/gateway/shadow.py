@@ -48,9 +48,26 @@ def wanted(body: dict, tier: int | None, ceiling: int | None) -> bool:
     return tier is not None and tier < ceiling and harmless(body) and random.random() < RATE
 
 
-def start(http: httpx.AsyncClient, check: Check, answer: str, usage: dict) -> None:
+def coverage(body: dict, stop_reason: str | None, answer: str, usage: dict) -> str:
+    """Whether a cheaper answer can be quality-checked, or why not. Logged for every cheaper answer,
+    so the share of traffic and spend the judge never sees is measured, not guessed."""
+    if not harmless(body):
+        return "server_tools"
+    if stop_reason == "tool_use":
+        return "tool_call"
+    if stop_reason == "refusal":
+        return "refusal"
+    if stop_reason != "end_turn" or not answer:
+        return "unfinished"
     prompt = sum(usage.get(field) or 0 for field in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
-    if prompt > MAX_PROMPT_TOKENS or len(running) >= MAX_RUNNING or store.spent_today() >= DAILY_BUDGET_USD:
+    if prompt > MAX_PROMPT_TOKENS:
+        return "long_prompt"
+    return "checkable"
+
+
+def start(http: httpx.AsyncClient, check: Check, answer: str) -> None:
+    """Checks a sampled, checkable answer, unless checks are busy or today's budget is spent."""
+    if len(running) >= MAX_RUNNING or store.spent_today() >= DAILY_BUDGET_USD:
         return
     task = asyncio.create_task(run(http, check, answer))
     running.add(task)

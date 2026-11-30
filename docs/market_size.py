@@ -60,7 +60,7 @@ if __name__ == "__main__":
     assert abs(mean(50, 300, 1 + 1e-6) - mean(50, 300, 1)) < 0.01
     assert abs(companies(95, 300, 1) / companies(50, 300, 1) - 0.432) < 1e-3
 
-    for lo, hi in ((50, 300), (300, 2000)):
+    for lo, hi in ((150, 2000), (50, 300), (300, 2000)):
         print(f"\nCompanies with {lo:,}-{hi:,} engineers")
         print(f"{'':9}" + "".join(f"{column:>17}" for column in funnel(*SCENARIOS['base'], lo, hi)))
         for name, inputs in SCENARIOS.items():
