@@ -34,7 +34,10 @@ backend/
   tests/
   simulate_drift.py   drift demo and sample rate table, through the real gateway code
   train_router.py     trains our own router from the eval's labels
+  swebench_labels.py  free stand-in labels from SWE-bench Verified, leaving out every eval task
 eval/             the replay eval, owned separately: see eval/eval.md
+demo/             the demo outline and its sample task
+compose.yaml      the gateway and dashboard in Docker; backend/ and frontend/ each have a Dockerfile
 frontend/         the buyer dashboard: replay report, live savings, quality signals. React, Vite
 ```
 

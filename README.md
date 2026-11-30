@@ -30,6 +30,31 @@ A conversation stays on one rung. If you ask the same thing again, it quietly mo
 
 ## Quickstart
 
+### With Docker
+
+```sh
+git clone https://github.com/changcalvin/elastic-machines.git
+cd elastic-machines
+cp backend/.env.example backend/.env   # then fill in the keys (table in step 2)
+docker compose up --build
+```
+
+The gateway runs on http://localhost:8000 and the dashboard on http://localhost:5173, both reachable from this machine only. Point Claude Code at the gateway as in step 5.
+
+### Without API keys
+
+To see the dashboard with simulated traffic and no keys at all:
+
+```sh
+cp backend/.env.example backend/.env
+docker compose run --rm -e DB_PATH=/data/sim.db gateway python simulate_drift.py
+DB_PATH=/data/sim.db docker compose up --build
+```
+
+The simulator replays 9,000 made-up requests through the real gateway code, with a quality drift partway through. Its teams are labeled "(simulated)". Its requests are single-turn, with no tool calls or test runs, so the coverage and test-run panels don't look like Claude Code traffic. `docker compose down -v` clears it.
+
+The steps below run it without Docker.
+
 ### 1. Check prerequisites
 
 - Python 3.12 or later, and Node 20.19 or later
@@ -135,7 +160,9 @@ backend/
   tests/
 eval/               the replay eval: tasks, runs, results, scoring (see eval/eval.md)
 frontend/           the buyer dashboard
-docs/               architecture and course notes
+demo/               what the demo shows, how to run it, and its sample task
+docs/               architecture, market size and course notes
+compose.yaml        the gateway and dashboard in Docker
 ```
 
 ## Status
@@ -151,12 +178,13 @@ As of November 30, 2026.
   The live runs also caught two bugs, now fixed and covered by tests: the test-run signal missed Claude Code's message layout, and coverage miscounted streamed answers. All live checks so far cost about $0.50.
 - **Two routers:** our own, trained from eval labels, and Jev. Each conversation stays on one model, the requested model is a ceiling, and any failure keeps the requested model.
 - **Signals after rollout:** re-asks and each session's last test run per starting model, plus the share of cheaper answers and spend the judge can and can't check.
-- **94 tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
+- **Tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
+- **Runs from a clean checkout:** in Docker with one command, or locally from the pinned dependencies. Without API keys, it shows simulated traffic. Checked on a fresh clone.
 - **Buyer dashboard:** the replay report, live savings per team, quality signals, judge coverage and verdicts.
 - **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size ([docs/market-size.md](docs/market-size.md)). The market size moved the target customer from 50–300 engineers to 150–2,000.
 
 **Next**
-- **Eval:** choose the task split, run the pilot, then the training runs. A teammate owns this.
+- **Eval:** choose the task split, run the pilot, then the training runs. Two teammates own this.
 - **Router:** train it on the first real labels, then compare it with Jev on held-out tasks.
 
 **Blocking**
