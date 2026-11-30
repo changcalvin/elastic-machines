@@ -984,3 +984,16 @@ def test_swebench_labels_leave_out_every_eval_task():
     assert [(row["task_id"], row["sonnet_enough"], row["split"]) for row in labels] == [
         ("a", 1, "train"), ("b", 1, "train"), ("c", 0, "train")
     ]
+
+
+def test_summary_stays_fast_as_conversations_grow(net):
+    # The dashboard polls every 5 seconds. A per-conversation subquery once took 7 s at 9,000 conversations.
+    import time
+
+    for n in range(10_000):
+        store.log(team="platform", conversation=f"c{n}", requested_model="claude-opus-5-5", model="claude-sonnet-5-5",
+                  tier="sonnet", route="routed", status=200, cost_usd=0.01, baseline_usd=0.02)
+    started = time.perf_counter()
+    signals = store.summary()["signals"]
+    assert time.perf_counter() - started < 1.0
+    assert signals[0]["conversations"] == 10_000
