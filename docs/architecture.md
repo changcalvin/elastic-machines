@@ -22,7 +22,7 @@ Python, because the gateway spends almost all its time waiting on the network. M
 ```
 backend/
   gateway/
-    main.py       HTTP: /v1/messages, /v1/models, count_tokens, /usage, /admin, the streaming relay
+    main.py       HTTP: /v1/messages, /v1/models, count_tokens, /admin (incl. the replay report), the streaming relay
     router.py     conversation tracking, re-ask detection, test-run signal, Jev client, our own router
     policy.py     the four tiers, Jev questions, both routers' answers to tier (pure, the eval imports this)
     pricing.py    prices and cost from a usage block (the eval imports this too)
@@ -35,7 +35,7 @@ backend/
   simulate_drift.py   drift demo and sample rate table, through the real gateway code
   train_router.py     trains our own router from the eval's labels
 eval/             the replay eval, owned separately: see eval/eval.md
-frontend/         chat and per-chat savings: React, Vite
+frontend/         the buyer dashboard: replay report, live savings, quality signals. React, Vite
 ```
 
 The eval can run `pip install -e backend`, then `from gateway.policy import choose_tier, own_tier`.
@@ -49,7 +49,16 @@ The instructor's point: with Jev deciding, the core of the product is a third-pa
 - **Decision:** `own_tier` in `policy.py` picks Sonnet when that chance clears the same confidence bar Jev's answers use (90% by default), and Opus otherwise. It never picks Haiku until the eval shows Haiku finishing coding tasks.
 - **Feedback loop:** it reads the strictness ladder of the `code` task, so quality checks tighten it exactly as they tighten Jev.
 - **Cost and privacy:** it runs in the gateway in about a millisecond, costs nothing per request, and the prompt never leaves the gateway.
-- **Training data:** only `train` rows. Held-out test rows are skipped, so the eval's comparison with Jev stays honest.
+- **Training data:** only `train` rows. Held-out test rows are skipped, so the eval's comparison with Jev stays honest. The eval's own runs give the real labels. `swebench_labels.py` adds 500 free stand-in labels from SWE-bench Verified's human difficulty ratings: under an hour counts as Sonnet-enough, which is 91% of tasks. Every eval task is left out of those.
+- **First measurement, on the stand-in labels.** Five-fold cross-validated AUC, where 0.5 is guessing:
+
+  | Features | AUC |
+  | --- | --- |
+  | Words (shipped) | 0.56 |
+  | Character n-grams | 0.62 |
+  | Prompt length alone | 0.61 |
+
+  Only 45 tasks are hard, so these differences are within noise, and none is far above guessing. The issue text says little about how hard a task is. Expect our router to behave much like always-Sonnet, and the prompt-length rule to be a tough baseline, unless the real labels turn out more predictable. The eval decides. To reproduce: `train_router.py swebench_labels.csv --compare`.
 - **Jev stays** as the comparison, behind `ROUTER=jev`. The eval decides the default.
 
 ## Request flow
@@ -113,7 +122,7 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 **Known limits:**
 
 - **Judge noise is the biggest risk.** Two Opus answers to the same prompt will sometimes be rated as different. If that happens on 2% or more of requests, the loop tightens forever regardless of routing. See the open items.
-- **Coverage is partial.** Only finished text answers are checked. Tool-call turns, refusals and long prompts aren't, so a coding agent's traffic is mostly represented by its final answers. Two signals cover the rest at no cost: re-asks, and whether each conversation's last test run passed, per starting model, in `/admin/summary`. The replay before rollout is the main evidence; these only show whether production drifts from it.
+- **Coverage is partial.** Only finished text answers are checked. Tool-call turns, refusals and long prompts aren't, so a coding agent's traffic is mostly represented by its final answers. Every cheaper answer logs whether it was checkable or why not (`tool_call`, `long_prompt`, `server_tools`, `refusal`, `unfinished`), so `/admin/summary` reports the unchecked share of requests and of spend as measured, not assumed. Two signals cover the rest at no cost: re-asks, and whether each conversation's last test run passed, per starting model. The replay before rollout is the main evidence; these only show whether production drifts from it.
 - **Quality here means down-routed answers.** Requests that stayed on the requested model aren't in the estimate, which makes it stricter than a figure over all traffic.
 - **Busy periods are under-sampled,** because checks drop under load.
 - **Low-traffic segments move slowly.** A segment needs hundreds of checks to loosen, which can take weeks at 3%. It stays on the safe side until then.

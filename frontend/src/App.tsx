@@ -1,190 +1,103 @@
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import Markdown, { type Components } from "react-markdown";
+import { useEffect, useState } from "react";
 
-type Message = { role: "user" | "assistant"; content: string };
-type RequestRow = {
-  id: number;
-  model: string;
-  tier: string | null;
-  route: string;
-  status: number | null;
-  input_tokens: number | null;
-  output_tokens: number | null;
-  cost_usd: number | null;
-  baseline_usd: number | null;
-  router_usd: number | null;
-  // Display names come from the gateway, so adding a model never touches this page.
-  answered_by: string;
-  asked_for: string;
-  level: number | null; // 0 is the cheapest rung, 3 the most capable
+// Shapes of the gateway's /admin endpoints. Display names come from the gateway, so a new model
+// never touches this page.
+type Totals = {
+  requests: number;
+  spend_usd: number;
+  baseline_usd: number;
+  router_usd: number;
+  checks_usd: number;
+  unpriced: number;
+  conversations: number;
+  escalated: number;
 };
-type Model = { id: string; display_name: string };
-type Page = "chat" | "analytics";
+type Team = Totals & { team: string };
+type Signal = {
+  tier: string;
+  label: string;
+  level: number | null; // 0 is the cheapest rung, 3 the most capable
+  conversations: number;
+  reasked: number;
+  tests_passed: number;
+  tests_failed: number;
+};
+type Coverage = { coverage: string; requests: number; spend_usd: number; in_tested_sessions: number };
+type Summary = { total: Totals; teams: Team[]; signals: Signal[]; coverage: Coverage[] };
+type Estimate = { checks: number; quality: number | null; low: number; high: number };
+type Segment = Estimate & { kind: string; name: string; rung: number; default_rung: number };
+type Quality = { overall: Estimate; segments: Segment[]; sample_rate: number };
+// Written by the eval's score.py (eval/eval.md). Costs are null when a strategy finished nothing.
+type Strategy = {
+  name: string;
+  completed: number;
+  completion_low: number;
+  completion_high: number;
+  cost_per_completed_usd: number | null;
+  cost_low_usd: number | null;
+  cost_high_usd: number | null;
+  lost_vs_opus: number;
+  won_vs_opus: number;
+  role?: "baseline" | "ours" | "upper_bound";
+};
+type Replay = { tasks: number; note?: string; strategies: Strategy[] };
 
-const MAX_TOKENS = 8192;
-const REFRESH_MS = 2_000;
+const REFRESH_MS = 5_000;
 const OFFLINE = "Can't reach the gateway. Start the backend and try again.";
 
-const ROUTES: Record<string, string> = {
-  routed: "Router's choice",
-  sticky: "Same as earlier messages",
-  escalated: "Asked again, moved up",
-  round_up: "Router unavailable, kept model",
-  retried: "Cheaper model refused it",
-  passthrough: "Not routed",
+const WHY_UNCHECKED: Record<string, string> = {
+  checkable: "Checkable by the judge",
+  tool_call: "Tool calls",
+  long_prompt: "Prompts over 50K tokens",
+  server_tools: "Server-side tools",
+  refusal: "Refusals",
+  unfinished: "Cut off or empty",
 };
 
-// Links in answers open in a new tab, so following one doesn't throw the chat away.
-const MARKDOWN: Components = {
-  a: ({ node, ...props }) => <a {...props} target="_blank" rel="noreferrer" />,
-};
-
-// A single message costs fractions of a cent, so amounts under a dollar keep three significant digits.
+// Single requests cost fractions of a cent, so amounts under ten cents keep three significant digits.
 const usd = (value: number) =>
   value.toLocaleString(
     "en-US",
-    Math.abs(value) < 1
+    value !== 0 && Math.abs(value) < 0.1
       ? { style: "currency", currency: "USD", maximumSignificantDigits: 3 }
       : { style: "currency", currency: "USD" },
   );
-const percent = (part: number, whole: number) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : "0%");
-const sum = (rows: RequestRow[], pick: (row: RequestRow) => number | null) =>
-  rows.reduce((total, row) => total + (pick(row) ?? 0), 0);
+const pct = (share: number, digits = 0) => `${(share * 100).toFixed(digits)}%`;
+const ratio = (part: number, whole: number) => (whole ? part / whole : 0);
 
 /** The gateway's own error message, or a hint that it isn't running. */
-async function failure(response: Response) {
-  const body = await response.json().catch(() => null);
-  return (body?.error?.message as string | undefined) ?? OFFLINE;
-}
-
-const describe = (error: unknown) => (error instanceof TypeError ? OFFLINE : (error as Error).message);
-
-// The dev server adds the gateway key to these requests; see vite.config.ts.
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(await failure(response));
-  return response.json();
+  const response = await fetch(path); // the dev server adds the admin token; see vite.config.ts
+  if (response.ok) return response.json();
+  const body = await response.json().catch(() => null);
+  throw new Error((body?.error?.message as string | undefined) ?? OFFLINE);
 }
 
-/** The text of a streamed Claude answer, piece by piece. */
-async function* textDeltas(response: Response) {
-  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
-  let pending = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) return;
-    pending += value;
-    const events = pending.split("\n\n");
-    pending = events.pop()!;
-    for (const event of events) {
-      const name = event.match(/^event: (.+)$/m)?.[1];
-      const data = event.match(/^data: (.+)$/m)?.[1];
-      if (!data) continue;
-      if (name === "error") throw new Error(JSON.parse(data).error?.message ?? "The answer stopped partway.");
-      if (name === "content_block_delta") {
-        const delta = JSON.parse(data).delta;
-        if (delta?.type === "text_delta") yield delta.text as string;
+/** Polls one admin endpoint. Keeps the last good data through a failed refresh, so nothing flashes. */
+function useAdmin<T>(path: string) {
+  const [data, setData] = useState<T | null>(null);
+  const [problem, setProblem] = useState("");
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const next = await getJson<T>(path);
+        if (active) {
+          setData(next);
+          setProblem("");
+        }
+      } catch (error) {
+        if (active) setProblem(error instanceof TypeError ? OFFLINE : (error as Error).message);
       }
-    }
-  }
-}
-
-function Chat({
-  messages,
-  busy,
-  error,
-  models,
-  model,
-  onModel,
-  onSend,
-}: {
-  messages: Message[];
-  busy: boolean;
-  error: string;
-  models: Model[];
-  model: string;
-  onModel: (model: string) => void;
-  onSend: (text: string) => Promise<boolean>;
-}) {
-  const [draft, setDraft] = useState("");
-  // Follow a streaming answer only while the reader is at the bottom. Scrolling up to reread lets go.
-  const pinned = useRef(true);
-
-  useEffect(() => {
-    const track = () => {
-      pinned.current = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
     };
-    window.addEventListener("scroll", track, { passive: true });
-    return () => window.removeEventListener("scroll", track);
-  }, []);
-
-  useEffect(() => {
-    if (pinned.current) window.scrollTo({ top: document.documentElement.scrollHeight });
-  }, [messages]);
-
-  const submit = async (event?: FormEvent) => {
-    event?.preventDefault();
-    const text = draft.trim();
-    if (!text || busy || !model) return;
-    pinned.current = true;
-    setDraft("");
-    if (!(await onSend(text))) setDraft(text);
-  };
-  const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      submit();
-    }
-  };
-
-  return (
-    <>
-      {messages.length === 0 ? (
-        <h1 className="hello">What can I help with?</h1>
-      ) : (
-        <ol className="thread" aria-label="Conversation" aria-busy={busy}>
-          {messages.map((message, index) => (
-            <li key={index} className={`turn ${message.role}`}>
-              {message.role === "assistant" ? (
-                <Markdown components={MARKDOWN}>{message.content}</Markdown>
-              ) : (
-                message.content
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      <div className="composer">
-        {error && (
-          <p className="notice" role="alert">
-            {error}
-          </p>
-        )}
-        <form onSubmit={submit}>
-          <textarea
-            aria-label="Message"
-            placeholder={`Message ${models.find((m) => m.id === model)?.display_name ?? "the gateway"}`}
-            rows={1}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={keyDown}
-            autoFocus
-          />
-          {/* The routing ceiling: the gateway answers with this model or a cheaper Claude model. */}
-          <select aria-label="Model" value={model} onChange={(e) => onModel(e.target.value)}>
-            {models.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.display_name}
-              </option>
-            ))}
-          </select>
-          <button type="submit" className="send" disabled={busy || !model || !draft.trim()}>
-            Send
-          </button>
-        </form>
-      </div>
-    </>
-  );
+    load();
+    const timer = setInterval(load, REFRESH_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [path]);
+  return [data, problem] as const;
 }
 
 function SpendBar({ spent, baseline }: { spent: number; baseline: number }) {
@@ -195,53 +108,195 @@ function SpendBar({ spent, baseline }: { spent: number; baseline: number }) {
       <div
         className="spend-track"
         role="img"
-        aria-label={`${usd(spent)} spent out of ${usd(baseline)}, ${percent(net, baseline)} saved`}
+        aria-label={`${usd(spent)} spent out of ${usd(baseline)}, ${pct(ratio(net, baseline), 1)} saved`}
       >
         <div className="spend-fill" style={{ transform: `scaleX(${filled})` }} />
       </div>
       <figcaption>
-        {net >= 0 ? `Saved ${usd(net)}, ${percent(net, baseline)}` : `Cost ${usd(-net)} more`}
+        {net >= 0 ? `Saved ${usd(net)}, ${pct(ratio(net, baseline), 1)}` : `Cost ${usd(-net)} more`}
       </figcaption>
     </figure>
   );
 }
 
-function PerMessage({ rows }: { rows: RequestRow[] }) {
+/** A strategy's cost per completed task and its 95% interval, on a scale shared by every row. */
+function IntervalPlot({ strategy, max, reference }: { strategy: Strategy; max: number; reference: number | null }) {
+  const { cost_low_usd: low, cost_per_completed_usd: cost, cost_high_usd: high } = strategy;
+  if (cost === null || low === null || high === null) return null;
+  const x = (value: number) => 5 + (value / max) * 110;
+  const tone = strategy.role === "ours" ? "mark-ours" : "mark-context";
+  const label = `${strategy.name}: ${usd(cost)} per completed task, 95% interval ${usd(low)} to ${usd(high)}`;
   return (
-    <section aria-labelledby="per-message">
-      <h2 id="per-message">Each message</h2>
-      <div className="scroll" tabIndex={0} role="region" aria-labelledby="per-message">
+    <svg className="interval" viewBox="0 0 120 18" role="img" aria-label={label}>
+      <title>{label}</title>
+      {reference !== null && <line className="ref" x1={x(reference)} x2={x(reference)} y1={0} y2={18} />}
+      <line className={`range ${tone}`} x1={x(low)} x2={x(high)} y1={9} y2={9} />
+      <circle className={`dot ${tone}`} cx={x(cost)} cy={9} r={4} />
+    </svg>
+  );
+}
+
+function ReplaySection({ replay, problem }: { replay: Replay | null; problem: string }) {
+  if (!replay) {
+    return (
+      <section aria-labelledby="replay-title">
+        <p className="eyebrow">Before rollout</p>
+        <h1 id="replay-title">Replay your team's tasks on each model before routing any of them.</h1>
+        <p className="quiet">{problem || "Loading the replay report."}</p>
+      </section>
+    );
+  }
+
+  const baseline = replay.strategies.find((s) => s.role === "baseline");
+  const ours = replay.strategies.find((s) => s.role === "ours");
+  const opusCost = baseline?.cost_per_completed_usd ?? null;
+  const saving = (s: Strategy) =>
+    opusCost && s.cost_per_completed_usd !== null ? 1 - s.cost_per_completed_usd / opusCost : null;
+  const max = Math.max(...replay.strategies.map((s) => s.cost_high_usd ?? 0), 0.01);
+  const ourSaving = ours && saving(ours);
+
+  return (
+    <section aria-labelledby="replay-title">
+      <p className="eyebrow">Before rollout: replay on {replay.tasks} held-out tasks</p>
+      <h1 id="replay-title">
+        {ours && ours.cost_per_completed_usd !== null && ourSaving != null
+          ? `Our router finished ${ours.completed} of ${replay.tasks} tasks at ${usd(ours.cost_per_completed_usd)} each, ${pct(Math.abs(ourSaving))} ${ourSaving >= 0 ? "less" : "more"} than always using Opus.`
+          : "What each routing strategy cost and finished on the same tasks."}
+      </h1>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Strategies compared">
         <table>
           <thead>
             <tr>
-              <th scope="col" className="num">#</th>
-              <th scope="col">Asked for</th>
-              <th scope="col">Answered by</th>
-              <th scope="col">Why</th>
-              <th scope="col" className="num">Tokens in / out</th>
-              <th scope="col" className="num">Cost</th>
-              <th scope="col" className="num">If sent as asked</th>
+              <th scope="col">Strategy</th>
+              <th scope="col" className="num">Finished</th>
+              <th scope="col" className="num">Cost per finished task</th>
+              <th scope="col">
+                <span className="visually-hidden">Cost with 95% interval</span>
+              </th>
+              <th scope="col" className="num">Vs always Opus</th>
+              <th scope="col" className="num">Lost / won vs Opus</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.id}>
-                <td className="num">{index + 1}</td>
-                <td>{row.asked_for}</td>
-                <td>
-                  <span className="answered">
-                    {row.level !== null && <span className={`swatch level-${row.level}`} />}
-                    {row.answered_by}
-                  </span>
-                </td>
-                <td>{row.status === 200 ? ROUTES[row.route] ?? row.route : `Failed, status ${row.status}`}</td>
-                <td className="num">
-                  {(row.input_tokens ?? 0).toLocaleString()} / {(row.output_tokens ?? 0).toLocaleString()}
-                </td>
-                <td className="num">{row.cost_usd === null ? "No price" : usd(row.cost_usd)}</td>
-                <td className="num">{row.baseline_usd === null ? "No price" : usd(row.baseline_usd)}</td>
-              </tr>
-            ))}
+            {replay.strategies.map((s) => {
+              const cut = saving(s);
+              return (
+                <tr key={s.name} className={s.role === "ours" ? "ours" : undefined}>
+                  <th scope="row">
+                    {s.name}
+                    {s.role === "upper_bound" && <span className="sub">Upper bound: uses the hidden tests</span>}
+                  </th>
+                  <td className="num">
+                    {s.completed} of {replay.tasks}
+                    <span className="sub">
+                      {pct(s.completion_low)}–{pct(s.completion_high)}
+                    </span>
+                  </td>
+                  <td className="num">
+                    {s.cost_per_completed_usd === null ? (
+                      "None finished"
+                    ) : (
+                      <>
+                        {usd(s.cost_per_completed_usd)}
+                        <span className="sub">
+                          {usd(s.cost_low_usd ?? 0)}–{usd(s.cost_high_usd ?? 0)}
+                        </span>
+                      </>
+                    )}
+                  </td>
+                  <td>
+                    <IntervalPlot strategy={s} max={max} reference={opusCost} />
+                  </td>
+                  <td className="num">
+                    {s.role === "baseline" || cut === null ? "–" : `${pct(Math.abs(cut))} ${cut >= 0 ? "less" : "more"}`}
+                  </td>
+                  <td className="num">{s.role === "baseline" ? "–" : `${s.lost_vs_opus} / ${s.won_vs_opus}`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="quiet note">
+        Ranges are 95% intervals. The vertical line marks always-Opus. Lost: tasks Opus finished and this strategy
+        didn't. Won: the reverse. {replay.note}
+      </p>
+    </section>
+  );
+}
+
+function LiveSection({ summary }: { summary: Summary }) {
+  const { total, teams } = summary;
+  const spentWithOverhead = (t: Totals) => t.spend_usd + t.router_usd + t.checks_usd;
+  if (total.requests === 0) {
+    return (
+      <section aria-labelledby="live-title">
+        <h2 id="live-title">After rollout: live traffic</h2>
+        <p className="quiet">
+          Nothing has gone through the gateway yet. Point Claude Code at it (README, step 5) and this fills in as
+          sessions run.
+        </p>
+      </section>
+    );
+  }
+
+  const spent = spentWithOverhead(total);
+  return (
+    <section aria-labelledby="live-title">
+      <h2 id="live-title">After rollout: live traffic</h2>
+      <p className="lede">
+        Spent {usd(spent)}. Sending every request to the model it asked for would have cost {usd(total.baseline_usd)}.
+      </p>
+      <SpendBar spent={spent} baseline={total.baseline_usd} />
+      <ul className="tiles">
+        <li className="tile">
+          <span className="tile-label">Requests</span>
+          <span className="tile-value">{total.requests.toLocaleString()}</span>
+        </li>
+        <li className="tile">
+          <span className="tile-label">Conversations</span>
+          <span className="tile-value">{total.conversations.toLocaleString()}</span>
+        </li>
+        <li className="tile">
+          <span className="tile-label">Routing decisions</span>
+          <span className="tile-value">{usd(total.router_usd)}</span>
+        </li>
+        <li className="tile">
+          <span className="tile-label">Quality checks</span>
+          <span className="tile-value">{usd(total.checks_usd)}</span>
+        </li>
+      </ul>
+      <p className="quiet">
+        Spend includes routing and quality checks, so the saving is net of both.
+        {total.unpriced > 0 && ` ${total.unpriced} requests to models without a price are left out.`}
+      </p>
+      <h3>By team</h3>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Spend by team">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col" className="num">Spent</th>
+              <th scope="col" className="num">If sent as asked</th>
+              <th scope="col" className="num">Saved</th>
+              <th scope="col" className="num">Conversations</th>
+              <th scope="col" className="num">Asked again</th>
+            </tr>
+          </thead>
+          <tbody>
+            {teams.map((t) => {
+              const teamSpent = spentWithOverhead(t);
+              return (
+                <tr key={t.team}>
+                  <th scope="row">{t.team}</th>
+                  <td className="num">{usd(teamSpent)}</td>
+                  <td className="num">{usd(t.baseline_usd)}</td>
+                  <td className="num">{pct(ratio(t.baseline_usd - teamSpent, t.baseline_usd), 1)}</td>
+                  <td className="num">{t.conversations.toLocaleString()}</td>
+                  <td className="num">{pct(ratio(t.escalated, t.conversations), 1)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -249,167 +304,159 @@ function PerMessage({ rows }: { rows: RequestRow[] }) {
   );
 }
 
-function Analytics({ session }: { session: string }) {
-  const [rows, setRows] = useState<RequestRow[] | null>(null);
-  const [problem, setProblem] = useState("");
+function QualitySection({ summary, quality }: { summary: Summary; quality: Quality | null }) {
+  const { signals, coverage } = summary;
+  const answers = coverage.reduce((n, row) => n + row.requests, 0);
+  const cost = coverage.reduce((n, row) => n + row.spend_usd, 0);
+  // Share of what cheaper answers cost; falls back to counts while every answer is unpriced.
+  const share = (row: Coverage) => (cost ? ratio(row.spend_usd, cost) : ratio(row.requests, answers));
+  const ranked = [...coverage].sort((a, b) => share(b) - share(a));
+  const checkable = coverage.find((row) => row.coverage === "checkable");
+  const tested = coverage.reduce((n, row) => n + row.in_tested_sessions, 0);
 
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const next = await getJson<RequestRow[]>(`/usage/${session}`);
-        if (!active) return;
-        setRows(next);
-        setProblem("");
-      } catch (error) {
-        if (active) setProblem(describe(error));
-      }
-    };
-    load();
-    // Polls so an answer still streaming when you opened this page shows up once it's logged.
-    const timer = setInterval(load, REFRESH_MS);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [session]);
-
-  const notice = problem && (
-    <p className="notice" role="alert">
-      {problem}
-    </p>
-  );
-  if (!rows) return notice || <p className="quiet">Loading this chat's costs.</p>;
-  if (rows.length === 0) {
-    return (
-      <section className="empty">
-        {notice}
-        <h1>No messages in this chat yet.</h1>
-        <p className="quiet">Send one from the chat page and its cost shows up here.</p>
-      </section>
-    );
-  }
-
-  const spent = sum(rows, (row) => row.cost_usd) + sum(rows, (row) => row.router_usd);
-  const baseline = sum(rows, (row) => row.baseline_usd);
-  const router = sum(rows, (row) => row.router_usd);
   return (
-    <>
-      {notice}
-      <section aria-label="This chat's spend">
-        <h1>
-          This chat cost {usd(spent)}. Sending every message to the model you picked would have cost {usd(baseline)}.
-        </h1>
-        <SpendBar spent={spent} baseline={baseline} />
+    <section aria-labelledby="quality-title">
+      <h2 id="quality-title">Is quality holding?</h2>
+      {signals.length === 0 ? (
+        <p className="quiet">No routed conversations yet.</p>
+      ) : (
+        <>
+          <h3>By the model a conversation started on</h3>
+          <div className="scroll" tabIndex={0} role="region" aria-label="Signals by model">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Started on</th>
+                  <th scope="col" className="num">Conversations</th>
+                  <th scope="col" className="num">Asked again</th>
+                  <th scope="col" className="num">Last test run passed</th>
+                  <th scope="col" className="num">No test run seen</th>
+                </tr>
+              </thead>
+              <tbody>
+                {signals.map((s) => {
+                  const ran = s.tests_passed + s.tests_failed;
+                  return (
+                    <tr key={s.tier}>
+                      <th scope="row">
+                        <span className="answered">
+                          {s.level !== null && <span className={`swatch level-${s.level}`} />}
+                          {s.label}
+                        </span>
+                      </th>
+                      <td className="num">{s.conversations.toLocaleString()}</td>
+                      <td className="num">{pct(ratio(s.reasked, s.conversations), 1)}</td>
+                      <td className="num">
+                        {ran ? `${s.tests_passed} of ${ran}` : "–"}
+                        {ran > 0 && <span className="sub">{pct(ratio(s.tests_passed, ran))}</span>}
+                      </td>
+                      <td className="num">{(s.conversations - ran).toLocaleString()}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <h3>What the judge can see</h3>
+      {answers === 0 ? (
+        <p className="quiet">No answers from a cheaper model yet.</p>
+      ) : (
+        <>
+          <p className="lede">
+            The judge can check {pct(checkable ? share(checkable) : 0)} of what cheaper answers cost.{" "}
+            {pct(ratio(tested, answers))} of cheaper answers are in sessions whose last test run the gateway saw.
+          </p>
+          <ul className="bars" aria-label={`Cheaper answers by whether the judge can check them, as a share of ${cost ? "their cost" : "answers"}`}>
+            {ranked.map((row) => (
+              <li key={row.coverage}>
+                <span>{WHY_UNCHECKED[row.coverage] ?? row.coverage}</span>
+                <span className="track" aria-hidden="true">
+                  <span
+                    className={`bar ${row.coverage === "checkable" ? "mark-ours" : "mark-context"}`}
+                    style={{ width: `${share(row) * 100}%` }}
+                  />
+                </span>
+                <span className="num">{pct(share(row), 1)}</span>
+                <span className="num quiet">{row.requests.toLocaleString()} answers</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h3>Judge verdicts</h3>
+      {!quality ? (
+        <p className="quiet">Loading quality checks.</p>
+      ) : quality.overall.checks === 0 || quality.overall.quality === null ? (
         <p className="quiet">
-          {rows.length} {rows.length === 1 ? "message" : "messages"}. Includes {usd(router)} for routing decisions.
+          No answers judged yet. The gateway samples {pct(quality.sample_rate, 1)} of checkable answers.
         </p>
-      </section>
-      <PerMessage rows={rows} />
-    </>
+      ) : (
+        <>
+          <p className="lede">
+            Judged as good as the model asked for on {pct(quality.overall.quality, 1)} of the last{" "}
+            {quality.overall.checks.toLocaleString()} checks (95% interval {pct(quality.overall.low, 1)}–
+            {pct(quality.overall.high, 1)}).
+          </p>
+          {quality.segments.length > 0 && (
+            <div className="scroll" tabIndex={0} role="region" aria-label="Routing strictness">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Segment</th>
+                    <th scope="col">Routing</th>
+                    <th scope="col" className="num">Judged as good</th>
+                    <th scope="col" className="num">Checks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {quality.segments.map((s) => (
+                    <tr key={`${s.kind}:${s.name}`}>
+                      <th scope="row">
+                        {s.kind === "task" ? "Task" : "Team"}: {s.name}
+                      </th>
+                      <td>
+                        {s.rung === s.default_rung
+                          ? "Default"
+                          : `${s.rung > s.default_rung ? "Stricter" : "Looser"} by ${Math.abs(s.rung - s.default_rung)}`}
+                      </td>
+                      <td className="num">{s.quality === null ? "–" : pct(s.quality, 1)}</td>
+                      <td className="num">{s.checks.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
 export default function App() {
-  const [page, setPage] = useState<Page>("chat");
-  const [session, setSession] = useState(() => crypto.randomUUID());
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [chatError, setChatError] = useState("");
-  const [models, setModels] = useState<Model[]>([]);
-  const [model, setModel] = useState("");
-  const streaming = useRef<AbortController | null>(null);
-
-  // The routable models from the gateway; the first is the default.
-  useEffect(() => {
-    getJson<{ data: Model[] }>("/v1/models")
-      .then(({ data }) => {
-        setModels(data);
-        setModel((current) => current || data[0].id);
-      })
-      .catch((error) => setChatError(describe(error)));
-  }, []);
-
-  const newChat = () => {
-    streaming.current?.abort();
-    setSession(crypto.randomUUID());
-    setMessages([]);
-    setChatError("");
-    setPage("chat");
-  };
-
-  /** Streams one answer into the chat. False if it failed, so the composer gets the message back. */
-  const send = async (text: string) => {
-    const history: Message[] = [...messages, { role: "user", content: text }];
-    const controller = new AbortController();
-    streaming.current = controller;
-    setMessages([...history, { role: "assistant", content: "" }]);
-    setChatError("");
-    setBusy(true);
-    try {
-      const response = await fetch("/v1/messages", {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "content-type": "application/json",
-          "anthropic-version": "2023-06-01",
-          // The gateway keys the conversation on this, and logs it so Analytics can find this chat.
-          "x-claude-code-session-id": session,
-        },
-        body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, messages: history }),
-      });
-      if (!response.ok) throw new Error(await failure(response));
-      let answer = "";
-      for await (const piece of textDeltas(response)) {
-        answer += piece;
-        setMessages([...history, { role: "assistant", content: answer }]);
-      }
-      return true;
-    } catch (error) {
-      if (controller.signal.aborted) return true;
-      setMessages(messages);
-      setChatError(describe(error));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
+  const [summary, problem] = useAdmin<Summary>("/admin/summary");
+  const [quality] = useAdmin<Quality>("/admin/quality");
+  const [replay, replayProblem] = useAdmin<Replay>("/admin/replay");
 
   return (
     <div className="page">
       <header className="top">
         <span className="brand">Elastic Machines</span>
-        <nav aria-label="Pages">
-          {(["chat", "analytics"] as const).map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="tab"
-              aria-current={page === name ? "page" : undefined}
-              onClick={() => setPage(name)}
-            >
-              {name === "chat" ? "Chat" : "Analytics"}
-            </button>
-          ))}
-        </nav>
-        <button type="button" className="link new-chat" disabled={messages.length === 0} onClick={newChat}>
-          New chat
-        </button>
+        <span className="quiet">Claude Code spend and quality</span>
       </header>
-      <main className={page}>
-        {page === "chat" ? (
-          <Chat
-            messages={messages}
-            busy={busy}
-            error={chatError}
-            models={models}
-            model={model}
-            onModel={setModel}
-            onSend={send}
-          />
-        ) : (
-          <Analytics session={session} />
+      <main>
+        {problem && (
+          <p className="notice" role="alert">
+            {problem}
+          </p>
         )}
+        <ReplaySection replay={replay} problem={replayProblem} />
+        {summary && <LiveSection summary={summary} />}
+        {summary && <QualitySection summary={summary} quality={quality} />}
       </main>
     </div>
   );

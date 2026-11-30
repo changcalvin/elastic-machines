@@ -1,6 +1,6 @@
 # Evaluation plan
 
-> Owner of everything in `eval/`: **[teammate]**. Everything outside `eval/` (the gateway, training the router, production signals, market sizing, docs) is Calvin's. The interfaces between the two are in [Handoffs](#handoffs).
+> Owners of everything in `eval/`: **[two teammates]**. Everything outside `eval/` (the gateway, training the router, production signals, market sizing, docs) is Calvin's. The interfaces between the two are in [Handoffs](#handoffs).
 
 The eval is the product's main evidence. It replays coding tasks on each Claude model, records which ones finished, and from that answers what each routing strategy would have cost and completed. It also produces the labels that train our own router.
 
@@ -80,11 +80,12 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
 ```
 eval/
   eval.md       this plan
-  tasks.json    task id, source, difficulty, split, prompt. Committed before any run
+  tasks.json    task_id (SWE-bench's instance_id), source, difficulty, split, prompt. Committed before any run
   run.py        one task × one rung → one row appended to results.csv
   results.csv   every run, append-only
   labels.csv    for train_router.py (format below)
-  score.py      every strategy on the test split → the results table
+  score.py      every strategy on the test split → report.json and the results table
+  report.json   what the buyer dashboard shows (format below)
   report.md     final numbers, for the README, brief and deck
 ```
 
@@ -98,6 +99,20 @@ task_id,split,rung,model,effort,run,passed,cost_usd,turns,seconds,input_tokens,o
 
 ```
 task_id,split,prompt,sonnet_enough
+```
+
+`report.json` is what the buyer dashboard's "Before rollout" section shows. It's served by `GET /admin/replay`. Intervals are fractions (0.52 = 52%). Costs are `null` when a strategy finished nothing. Mark always-Opus as `"role": "baseline"`, our router as `"ours"`, and the Sonnet-then-Opus cascade as `"upper_bound"`; leave `role` out for the rest.
+
+```json
+{
+  "tasks": 25,
+  "note": "Held-out test split, one run per task per model, December 2026.",
+  "strategies": [
+    {"name": "Always Opus", "completed": 18, "completion_low": 0.52, "completion_high": 0.86,
+     "cost_per_completed_usd": 1.52, "cost_low_usd": 1.21, "cost_high_usd": 1.95,
+     "lost_vs_opus": 0, "won_vs_opus": 0, "role": "baseline"}
+  ]
+}
 ```
 
 ## Strategies to score
@@ -116,6 +131,7 @@ Score these on `test` only, each picking one rung per task:
 
 - **Confidence.** For Jev and our router, sweep `confidence` from 0.5 to 0.99 on `train` and plot cost against completion. Pick the operating point on `train`, then report `test` at that point. Calvin sets the chosen value as `CONFIDENCE` in `policy.py`.
 - **Calling Jev.** Call it once per task and save the answers to `jev_answers.json`, so scoring never calls it twice.
+- **Expect the prompt-length rule to be a strong baseline.** On SWE-bench's difficulty ratings, prompt length alone predicts difficulty as well as our classifier does (AUC 0.61 vs 0.56; see `docs/architecture.md`).
 
 ## Metrics and statistics
 
@@ -207,13 +223,13 @@ That doesn't fit, which is why the design changed.
 | Gateway for the live check | `ROUTER=own`. Calvin runs it |
 | DigitalOcean key for Jev | From Calvin |
 
-Install with `pip install -e "backend[dev]"` from the repo root.
+Install with `pip install -r backend/requirements.txt -e "backend[dev]"` from the repo root.
 
 **From you to Calvin:**
-- **`tasks.json` with the split, as early as possible.** Calvin also trains on free SWE-bench difficulty labels, which must exclude every `test` task.
+- **`tasks.json` with the split, as early as possible.** It's a list of objects, each with a `task_id`; for SWE-bench tasks that's the `instance_id`. Calvin's `swebench_labels.py` leaves every listed task out of the free training labels.
 - **Measured cost per run after the pilot,** for the eval-cost line in the brief.
 - **`labels.csv`** after the train runs.
-- **`results.csv` and `report.md`** at the end.
+- **`results.csv`, `report.json` and `report.md`** at the end.
 
 ## Order of work
 
