@@ -79,7 +79,6 @@ db.execute("PRAGMA synchronous=NORMAL")
 db.executescript(SCHEMA)
 for column in {"session", "tests", "coverage"} - {c["name"] for c in db.execute("PRAGMA table_info(requests)")}:
     db.execute(f"ALTER TABLE requests ADD COLUMN {column} TEXT")  # databases made before these were logged
-db.execute("CREATE INDEX IF NOT EXISTS requests_by_session ON requests (session)")
 
 
 def conversation(key: str) -> sqlite3.Row | None:

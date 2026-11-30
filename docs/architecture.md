@@ -147,11 +147,11 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 
 ## Open items
 
-- [ ] Run against the live Claude API and Jev. Everything so far used fakes, so no real keys have been exercised.
+- [x] Run against the live Claude API and Jev. On November 30, 2026, Claude Code fixed a failing test through the gateway with Opus requested. Both routers chose Sonnet, the test passed, and the runs found three bugs, now fixed with tests.
 - [ ] Measure the judge's noise before trusting automatic tightening. In the eval, answer each request with Opus twice and have the judge compare the two. If that rate is near 2%, raise `TARGET` and `ALARM_RATE` in `tuning.py` to sit above it.
 - [ ] Replace the assumed cost of a check in the sample rate table with measured shadow and judge costs.
 - [ ] With `ROUTER=jev`, the gateway sends prompt text to Jev, a third party (TypeSafe AI). That goes beyond "log only metadata". `ROUTER=own` avoids it.
 - [ ] Train the router on real labels once the eval's training runs exist, and set the default `ROUTER` from the held-out comparison.
 - [ ] Confirm Jev's price. The gateway calls TypeSafe's own API (`jev-1.13.0`) and prices input at the proposal's $0.042 per million tokens with output free. TypeSafe's responses also report output tokens, so check whether those are billed.
-- [ ] Test the Haiku tiers with real traffic. Requests that use tools Haiku rejects fall back through the 400 path, which pins that conversation to the requested model and gives up its savings.
+- [ ] Test a whole Claude Code session on the Haiku tiers. A plain request routed to Haiku worked live, but no tool-using session has run on Haiku yet. Requests that use tools Haiku rejects fall back through the 400 path, which pins that conversation to the requested model and gives up its savings.
 - [ ] Decide how admins and gateway keys are managed beyond the `.env` file.

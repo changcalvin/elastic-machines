@@ -1,6 +1,14 @@
 # Project Proposal: Elastic Machines
 > team elastic machines · revised after instructor feedback
 
+> **Approved on November 30, 2026, and kept as approved.** The customer, economics and market size in sections 1 and 3 were updated afterwards. Other changes since approval:
+> - We built our own router, with Jev as the comparison.
+> - The eval runs each task once per model instead of three runs per arm ([eval/eval.md](eval/eval.md)).
+> - The gateway is Claude only.
+> - We didn't interview buyers.
+>
+> The current picture is in [docs/brief.md](docs/brief.md).
+
 **Summary.** For engineering teams that pay for Claude Code by the token, Elastic Machines sends each coding session to the cheapest Claude model that can finish it. It proves the saving with cost per completed task, measured against the team's own tests.
 
 **What's built.** The gateway from our first proposal is unchanged:
