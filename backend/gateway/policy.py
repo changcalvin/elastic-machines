@@ -61,7 +61,9 @@ QUESTIONS = {
 
 TASK_FLOOR = {"transform": 0, "answer": 0, "code": 1, "analysis": 2}
 CONFIDENCE = 0.9  # sweep this for the cost-quality curves
-STAKES_BUMP = 0.3
+# Bump a tier only when Jev thinks high stakes more likely than not. At 0.3, live Claude Code sessions
+# (Jev scores even a one-line fix at 0.35-0.39) all went to Opus, and nothing was saved.
+STAKES_BUMP = 0.5
 
 
 def choose_tier(answers: dict, confidence: float = CONFIDENCE, floor: int = 0) -> int:
