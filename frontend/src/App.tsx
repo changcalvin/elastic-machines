@@ -13,7 +13,7 @@ type RequestRow = {
   cost_usd: number | null;
   baseline_usd: number | null;
   router_usd: number | null;
-  // Display names come from the gateway, so adding a provider never touches this page.
+  // Display names come from the gateway, so adding a model never touches this page.
   answered_by: string;
   asked_for: string;
   level: number | null; // 0 is the cheapest rung, 3 the most capable
@@ -170,7 +170,7 @@ function Chat({
             onKeyDown={keyDown}
             autoFocus
           />
-          {/* The routing ceiling: the gateway answers with this model or a cheaper one from the same provider. */}
+          {/* The routing ceiling: the gateway answers with this model or a cheaper Claude model. */}
           <select aria-label="Model" value={model} onChange={(e) => onModel(e.target.value)}>
             {models.map((option) => (
               <option key={option.id} value={option.id}>
@@ -320,7 +320,7 @@ export default function App() {
   const [model, setModel] = useState("");
   const streaming = useRef<AbortController | null>(null);
 
-  // Lists only providers with a key set on the gateway; the first is the default.
+  // The routable models from the gateway; the first is the default.
   useEffect(() => {
     getJson<{ data: Model[] }>("/v1/models")
       .then(({ data }) => {

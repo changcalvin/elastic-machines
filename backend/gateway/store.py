@@ -65,7 +65,8 @@ CREATE TABLE IF NOT EXISTS requests (
     cache_read_tokens INTEGER,
     cache_write_tokens INTEGER,
     cost_usd REAL,
-    baseline_usd REAL
+    baseline_usd REAL,
+    tests TEXT  -- passed or failed, when this request carried a test run's output back
 );
 """
 
@@ -75,8 +76,8 @@ db.row_factory = sqlite3.Row
 db.execute("PRAGMA journal_mode=WAL")
 db.execute("PRAGMA synchronous=NORMAL")
 db.executescript(SCHEMA)
-if "session" not in {column["name"] for column in db.execute("PRAGMA table_info(requests)")}:
-    db.execute("ALTER TABLE requests ADD COLUMN session TEXT")  # databases made before sessions were logged
+for column in {"session", "tests"} - {c["name"] for c in db.execute("PRAGMA table_info(requests)")}:
+    db.execute(f"ALTER TABLE requests ADD COLUMN {column} TEXT")  # databases made before these were logged
 db.execute("CREATE INDEX IF NOT EXISTS requests_by_session ON requests (session)")
 
 
@@ -156,6 +157,31 @@ FROM requests
 """
 
 
+# Per tier a conversation started on: how often people asked again, and how its last test run ended.
+# Tool-call turns are most of Claude Code's traffic and the judge can't see them; these signals can.
+# ponytail: correlated subqueries per conversation, fine to ~100K conversations. Window functions past that.
+SIGNALS = """
+WITH conversation AS (
+    SELECT conversation,
+        (SELECT tier FROM requests f WHERE f.conversation = r.conversation ORDER BY id LIMIT 1) AS tier,
+        MAX(route = 'escalated') AS reasked,
+        (SELECT tests FROM requests t WHERE t.conversation = r.conversation AND tests IS NOT NULL
+            ORDER BY id DESC LIMIT 1) AS tests
+    FROM requests r
+    WHERE r.conversation IS NOT NULL AND r.tier IS NOT NULL
+    GROUP BY conversation
+)
+SELECT tier,
+    COUNT(*) AS conversations,
+    SUM(reasked) AS reasked,
+    COALESCE(SUM(tests = 'passed'), 0) AS tests_passed,
+    COALESCE(SUM(tests = 'failed'), 0) AS tests_failed
+FROM conversation
+GROUP BY tier
+ORDER BY conversations DESC
+"""
+
+
 def summary() -> dict:
     mix: dict[str, dict[str, int]] = {}
     for row in db.execute("SELECT team, tier, COUNT(*) AS n FROM requests WHERE tier IS NOT NULL GROUP BY team, tier"):
@@ -168,6 +194,7 @@ def summary() -> dict:
             {**row, "tiers": mix.get(row["team"], {}), "checks_usd": checks.get(row["team"], 0.0)}
             for row in map(dict, teams)
         ],
+        "signals": [dict(row) for row in db.execute(SIGNALS)],
     }
 
 

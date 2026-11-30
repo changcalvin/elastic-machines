@@ -1,13 +1,12 @@
-"""Fake Jev, Claude, OpenAI and Gemini APIs behind httpx.MockTransport. Run with: pytest"""
+"""Fake Jev and Claude APIs behind httpx.MockTransport. Run with: pytest"""
 import asyncio
+import csv
 import json
 import os
 from pathlib import Path
 
 os.environ.update(
     ANTHROPIC_API_KEY="sk-upstream",
-    OPENAI_API_KEY="sk-openai",
-    GEMINI_API_KEY="gemini-key",
     MODEL_ACCESS_KEY="jev-key",
     ADMIN_TOKEN="admin-token",
     GATEWAY_KEYS="good-key:platform,other-key:support",
@@ -24,8 +23,8 @@ import httpx2
 import pytest
 from anthropic import AsyncAnthropic
 
-from gateway import judge, main, providers, shadow, store, tuning
-from gateway.policy import CEILINGS, CONFIDENCE, LEVELS, TIERS, choose_tier, provider_of
+from gateway import judge, main, router, shadow, store, tuning
+from gateway.policy import CEILINGS, CONFIDENCE, LEVELS, TIERS, choose_tier
 from gateway.pricing import cost_usd
 from gateway.router import JEV_URL
 from gateway.sse import Meter
@@ -62,10 +61,6 @@ class FakeNetwork:
             return httpx.Response(status, json={"type": "error", "error": {"message": "nope"}}, headers={"retry-after": "7"})
         body = json.loads(request.content)
         stop = self.stop_reason
-        if str(request.url).startswith(providers.OPENAI_URL):
-            return openai_response(body)
-        if str(request.url).startswith(providers.GEMINI_URL):
-            return gemini_response(request)
         if body.get("stream"):
             return httpx.Response(200, content=chunked(sse(body["model"], stop)), headers={"content-type": "text/event-stream"})
         return httpx.Response(
@@ -92,36 +87,6 @@ def sse(model: str, stop_reason: str = "end_turn") -> bytes:
         ("message_stop", {}),
     ]
     return b"".join(f"event: {name}\ndata: {json.dumps(data)}\n\n".encode() for name, data in events)
-
-
-def openai_response(body: dict) -> httpx.Response:
-    usage = {"prompt_tokens": 100, "completion_tokens": 50, "prompt_tokens_details": {"cached_tokens": 40}}
-    text = f"answer from {body['model']}"
-    if not body["stream"]:
-        message = {"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": usage}
-        return httpx.Response(200, json=message)
-    chunks = [
-        {"choices": [{"delta": {"content": text}, "finish_reason": None}]},
-        {"choices": [{"delta": {}, "finish_reason": "stop"}]},
-        {"choices": [], "usage": usage},  # usage comes last, after the finish reason
-    ]
-    data = b"".join(f"data: {json.dumps(chunk)}\n\n".encode() for chunk in chunks) + b"data: [DONE]\n\n"
-    return httpx.Response(200, content=chunked(data), headers={"content-type": "text/event-stream"})
-
-
-def gemini_response(request: httpx.Request) -> httpx.Response:
-    model = request.url.path.rsplit("/", 1)[1].split(":")[0]
-    chunks = [
-        {"candidates": [{"content": {"parts": [{"text": "thinking...", "thought": True}, {"text": f"answer from {model}"}]}}]},
-        {
-            "candidates": [{"content": {"parts": [{"text": ""}]}, "finishReason": "STOP"}],
-            "usageMetadata": {"promptTokenCount": 100, "candidatesTokenCount": 30, "thoughtsTokenCount": 20},
-        },
-    ]
-    if request.url.params.get("alt") != "sse":
-        return httpx.Response(200, json={**chunks[1], "candidates": [{**chunks[1]["candidates"][0], **chunks[0]["candidates"][0]}]})
-    data = b"".join(f"data: {json.dumps(chunk)}\r\n\r\n".encode() for chunk in chunks)  # Gemini ends lines with \r\n
-    return httpx.Response(200, content=chunked(data), headers={"content-type": "text/event-stream"})
 
 
 async def chunked(data: bytes, size: int = 7):
@@ -468,107 +433,20 @@ def test_a_chat_sees_only_its_own_session_costs(net):
 
 def test_every_ceiling_is_the_model_on_its_rung():
     for model, level in CEILINGS.items():
-        assert TIERS[provider_of(model)][level].model == model
+        assert TIERS[level].model == model
 
 
-def test_gpt_routes_within_openai_and_answers_in_claude_format(net):
-    response = ask(model="gpt-6-astra", system="Be brief.")
-    assert str(net.claude_calls[-1].url) == providers.OPENAI_URL
-    assert net.claude_calls[-1].headers["authorization"] == "Bearer sk-openai"
-    assert net.sent()["model"] == "gpt-6-luna"
-    assert net.sent()["messages"] == [
-        {"role": "system", "content": "Be brief."},
-        {"role": "user", "content": "reword this email"},
-    ]
-    message = response.json()
-    assert (message["model"], message["stop_reason"]) == ("gpt-6-astra", "end_turn")
-    assert message["content"] == [{"type": "text", "text": "answer from gpt-6-luna"}]
-
-    logged = last_logged()
-    assert (logged["tier"], logged["model"]) == ("gpt-luna", "gpt-6-luna")
-    assert logged["cost_usd"] == pytest.approx((60 * 0.10 + 40 * 0.01 + 50 * 0.50) / 1e6)  # 40 of 100 cached
-    assert logged["baseline_usd"] == pytest.approx((60 * 10 + 40 * 1.00 + 50 * 50) / 1e6)
-
-
-def test_gemini_stream_becomes_claude_events_without_the_thinking(net):
-    response = ask(model="gemini-4-carbon", stream=True)
-    request = net.claude_calls[-1]
-    assert request.url.path.endswith("/gemini-3.1-flash-lite:streamGenerateContent")
-    assert (request.url.params["alt"], request.headers["x-goog-api-key"]) == ("sse", "gemini-key")
-    assert net.sent()["contents"] == [{"role": "user", "parts": [{"text": "reword this email"}]}]
-
-    events = [event for event in response.content.split(b"\n\n") if event]
-    assert [event.split(b"\n")[0].removeprefix(b"event: ").decode() for event in events] == [
-        "message_start", "content_block_start", "content_block_delta", "content_block_stop", "message_delta", "message_stop",
-    ]
-    assert b'"model": "gemini-4-carbon"' in events[0]
-    assert b"answer from gemini-3.1-flash-lite" in events[2]
-    assert b"thinking" not in response.content
-
-    logged = last_logged()
-    assert (logged["tier"], logged["stop_reason"]) == ("gemini-flash-lite", "end_turn")
-    assert (logged["input_tokens"], logged["output_tokens"]) == (100, 50)  # thinking is billed as output
-
-
-def test_gemini_gets_its_own_roles_and_returns_a_claude_message(net):
-    turns = [
-        {"role": "user", "content": "hi"},
-        {"role": "assistant", "content": [{"type": "text", "text": "hello"}]},
-        {"role": "user", "content": "more"},
-    ]
-    response = ask(model="gemini-4-carbon", messages=turns)
-    assert [turn["role"] for turn in net.sent()["contents"]] == ["user", "model", "user"]
-    assert net.sent()["contents"][1]["parts"] == [{"text": "hello"}]
-    assert response.json()["content"] == [{"type": "text", "text": "answer from gemini-3.1-flash-lite"}]
-    assert response.json()["usage"]["output_tokens"] == 50
-
-
-def test_other_providers_refuse_what_they_cannot_take(net, monkeypatch):
-    image = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "x"}}]
-    assert ask(model="gpt-6-astra", messages=[{"role": "user", "content": image}]).status_code == 400
-    assert ask(model="gpt-6-astra", tools=[{"name": "t", "input_schema": {"type": "object"}}]).status_code == 400
-    monkeypatch.setitem(providers.KEYS, "gemini", "")
-    response = ask(model="gemini-4-carbon")
-    assert response.status_code == 400 and "GEMINI_API_KEY" in response.json()["error"]["message"]
-    assert net.claude_calls == []
-
-
-def test_provider_errors_come_back_in_claude_shape(net):
-    net.claude_status = [429]
-    response = ask(model="gpt-6-astra")
-    assert response.status_code == 429
-    assert response.json() == {"type": "error", "error": {"type": "rate_limit_error", "message": "nope"}}
-
-
-def test_a_cheaper_gpt_rejection_resends_on_the_requested_model(net):
-    net.claude_status = [400, 200]
-    ask(model="gpt-6-astra")
-    assert [json.loads(call.content)["model"] for call in net.claude_calls] == ["gpt-6-luna", "gpt-6-astra"]
-    assert last_logged()["route"] == "retried"
-
-
-def test_models_lists_the_routable_models_of_providers_with_keys(net, monkeypatch):
-    def ids():
-        return [model["id"] for model in call("GET", "/v1/models", headers={"x-api-key": "good-key"}).json()["data"]]
-
-    assert ids() == list(CEILINGS)
-    monkeypatch.setitem(providers.KEYS, "openai", "")
-    assert "gpt-6-astra" not in ids() and "claude-opus-5-5" in ids()
+def test_models_lists_the_routable_models(net):
+    response = call("GET", "/v1/models", headers={"x-api-key": "good-key"}).json()
+    assert [(m["id"], m["display_name"]) for m in response["data"]] == [("claude-opus-5-5", "Opus 5.5"), ("claude-sonnet-5-5", "Sonnet 5.5")]
     assert call("GET", "/v1/models", headers={"x-api-key": "nope"}).status_code == 401
-
-
-def test_gpt_answers_are_checked_against_the_requested_gpt(net, checked):
-    ask(model="gpt-6-astra", stream=True)
-    assert (net.sent()["model"], net.sent()["stream"]) == ("gpt-6-astra", True)
-    check = store.db.execute("SELECT tier, requested_model, verdict FROM checks").fetchone()
-    assert tuple(check) == ("gpt-luna", "gpt-6-astra", "same")
 
 
 def test_tiers_line_up_with_jev_levels():
     from gateway.policy import QUESTIONS
 
     assert len(QUESTIONS["complexity"]["criteria"]) == LEVELS
-    assert all(len(tiers) == LEVELS for tiers in TIERS.values())
+    assert len(TIERS) == LEVELS
 
 
 def test_a_bad_stream_event_does_not_break_the_relay():
@@ -927,3 +805,120 @@ def test_admin_quality_before_any_checks(net):
     assert report["overall"]["checks"] == 0
     assert report["overall"]["quality"] is None
     assert report["trend"] == [] and report["moves"] == [] and report["segments"] == []
+
+
+# Our own router, the test-run signal and Claude Code's injected context
+
+
+class FakeModel:
+    """Stands in for the trained router file."""
+
+    def __init__(self, p_sonnet_enough):
+        self.p = p_sonnet_enough
+
+    def predict_proba(self, prompts):
+        if self.p is None:
+            raise ValueError("broken model file")
+        return [[1 - self.p, self.p]]
+
+
+def test_own_router_sends_sure_prompts_to_sonnet_and_the_rest_to_opus(net, monkeypatch):
+    monkeypatch.setattr(router, "ROUTER", "own")
+    monkeypatch.setattr(router, "MODEL", FakeModel(0.95))
+    ask("rename this variable")
+    assert net.sent()["model"] == "claude-sonnet-5-5"
+    assert json.loads(last_logged()["answers"]) == {"own": {"p_sonnet_enough": 0.95}}
+    assert last_logged()["router_usd"] == 0
+    assert net.jev_calls == []
+
+    monkeypatch.setattr(router, "MODEL", FakeModel(0.6))  # under the 90% bar: rounds up
+    ask("design a new storage engine")
+    assert net.sent()["model"] == "claude-opus-5-5"
+
+
+def test_own_router_follows_the_strictness_ladder(net, monkeypatch):
+    monkeypatch.setattr(router, "ROUTER", "own")
+    monkeypatch.setattr(router, "MODEL", FakeModel(0.95))
+    store.save_segment(f"task:{router.OWN_TASK}", Segment(rung=4))  # 98% bar
+    ask()
+    assert net.sent()["model"] == "claude-opus-5-5"
+
+
+def test_broken_own_router_rounds_up(net, monkeypatch):
+    monkeypatch.setattr(router, "ROUTER", "own")
+    monkeypatch.setattr(router, "MODEL", FakeModel(None))
+    ask()
+    assert net.sent()["model"] == "claude-opus-5-5"
+    assert last_logged()["route"] == "round_up"
+
+
+def test_missing_jev_key_keeps_the_requested_model(net, monkeypatch):
+    monkeypatch.setattr(router, "JEV_KEY", "")
+    ask()
+    assert net.jev_calls == []
+    assert net.sent()["model"] == "claude-opus-5-5"
+
+
+def test_claude_code_context_is_not_part_of_the_prompt_the_router_sees(net):
+    content = [
+        {"type": "text", "text": "<system-reminder>\nCLAUDE.md: use tabs\n</system-reminder>"},
+        {"type": "text", "text": "fix the failing test"},
+    ]
+    ask(messages=[{"role": "user", "content": content}])
+    assert net.jev_calls[0]["state"]["request"] == "fix the failing test"
+
+
+@pytest.mark.parametrize(
+    "output, outcome",
+    [
+        ("===== 1 failed, 2 passed in 0.31s =====", "failed"),
+        ("Tests:       1 failed, 3 passed, 4 total", "failed"),
+        ("test result: ok. 3 passed; 0 failed; 0 ignored", "passed"),
+        ([{"type": "text", "text": "===== 3 passed in 0.2s ====="}], "passed"),
+        ("Wrote 2 files", None),
+    ],
+)
+def test_test_runs_are_read_from_tool_results(output, outcome):
+    messages = [{"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": output}]}]
+    assert router.test_outcome(messages) == outcome
+
+
+def test_last_test_run_of_each_conversation_is_reported_per_tier(net):
+    def turn(output):
+        return [
+            {"role": "user", "content": "fix the bug"},
+            {"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "Bash", "input": {}}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": output}]},
+        ]
+
+    ask("fix the bug")
+    ask(messages=turn("1 failed, 2 passed"))
+    ask(messages=turn("3 passed"))  # the last run is the one that counts
+    ask("something else")  # no test run
+    signals = call("GET", "/admin/summary", headers={"x-api-key": "admin-token"}).json()["signals"]
+    assert signals == [{"tier": "haiku", "conversations": 2, "reasked": 0, "tests_passed": 1, "tests_failed": 0}]
+
+
+def test_trained_router_learns_from_train_rows_only(tmp_path):
+    joblib = pytest.importorskip("joblib")
+    labels = tmp_path / "labels.csv"
+    rows = [("prompt", "sonnet_enough", "split")]
+    rows += [(p, "1", "train") for p in ("rename a variable", "fix a typo in the docs", "rename the helper", "fix typo in readme")]
+    rows += [(p, "0", "train") for p in ("redesign the scheduler concurrency", "debug a race in the scheduler", "redesign the storage engine", "debug the lock race")]
+    rows += [("zebra quokka", "0", "test")]
+    with open(labels, "w", newline="") as f:
+        csv.writer(f).writerows(rows)
+    out = tmp_path / "router.joblib"
+    result = subprocess.run(
+        [sys.executable, "train_router.py", str(labels), "--out", str(out)],
+        cwd=Path(__file__).parent.parent,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "8 training prompts" in result.stdout
+    model = joblib.load(out)
+    assert "zebra" not in model[0].vocabulary_
+    easy, hard = model.predict_proba(["rename a function", "debug a race in the scheduler"])[:, 1]
+    assert easy > hard

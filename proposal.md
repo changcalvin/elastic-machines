@@ -76,6 +76,8 @@
 
 **Is the account worth serving?** We assume 20 hours of onboarding, spread over a year, and 3 hours of support a month, at $100 an hour. That costs about $470 a month per account. An account breaks even at about $19,000 a month of Claude Code spend, roughly 95 engineers. Smaller accounts need self-serve onboarding or a minimum fee.
 
+**How many accounts clear it?** In the US, about 2,900 companies have 50–300 engineers, and about 1,200 of them use Claude Code and pay per token. Break-even needs 95 engineers *using* Claude Code, which is about 160 engineers, so only about 210 clear it (range 60–520). That's about $1.6M a year at full capture. Companies with 300–2,000 engineers give about 200 reachable accounts that all clear it, worth about $4.8M a year. That argues for moving the customer up, or for making onboarding self-serve. Workings and sources: [docs/market-size.md](docs/market-size.md).
+
 ## 4. Failure modes we will test
 
 1. **Easy start, hard later.** A conversation keeps its first tier unless the user repeats a prompt exactly within 30 minutes, or a cheaper model rejects the request.

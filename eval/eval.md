@@ -1,0 +1,234 @@
+# Evaluation plan
+
+> Owner of everything in `eval/`: **[teammate]**. Everything outside `eval/` (the gateway, training the router, production signals, market sizing, docs) is Calvin's. The interfaces between the two are in [Handoffs](#handoffs).
+
+The eval is the product's main evidence. It replays coding tasks on each Claude model, records which ones finished, and from that answers what each routing strategy would have cost and completed. It also produces the labels that train our own router.
+
+## What it has to answer
+
+The instructor approved the project with these asks for the final capstone:
+
+1. **Our own router vs Jev.** Train a router on which tasks the cheaper model finished, and compare it with Jev on held-out tasks.
+2. **Baselines.** Always-Opus, always-cheaper (always-Sonnet), and one simple rule, scored on tasks kept aside for the final evaluation. If always-Sonnet gets most of the savings, that's important to know.
+3. **The eval's own cost,** estimated before running it ([Budget](#budget)).
+
+For each strategy, on the held-out tasks, report:
+- cost per completed task, with a 95% interval
+- completion rate, with a 95% interval
+- savings against always-Opus
+- elapsed time per task
+
+## Design: run each task once per model, score strategies offline
+
+Run every task **once on each model** and record the result in `results.csv`. Do not run "routed" sessions as a separate arm. A strategy is scored by looking up the result of the model it would have picked for each task. That makes every extra strategy free, and it's why this fits the budget.
+
+**Why this is valid.** The gateway keeps a conversation on the model it first picked. An unattended `claude -p` run never repeats a prompt, so it never escalates. A routed run is therefore the same as a direct run on the routed model. Five live runs through the gateway confirm this ([step 6](#order-of-work)).
+
+**The one exception.** If a cheaper model rejects a request with a 400 or 404, the gateway resends it on the requested model. If a cheaper-model run fails on an API error like that, record it in the `error` column. Score it as "would have rounded up": cost of the cheap attempt plus the Opus run, with Opus's outcome.
+
+## Tasks
+
+About 65 tasks.
+
+| Source | Count | How |
+| --- | --- | --- |
+| [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) | ~50 | Real GitHub issues with hidden tests (`FAIL_TO_PASS`, `PASS_TO_PASS`) |
+| Our own repositories | ~15 | Take a past bug fix, revert it, keep its tests. The issue or commit message becomes the prompt |
+
+- **Stratify by difficulty.** SWE-bench Verified has a `difficulty` column (`<15 min fix`, `15 min - 1 hour`, `1-4 hours`, `>4 hours`). A set of only easy tasks overstates savings, so sample across buckets. Record the bucket for each task.
+- **Prefer repos whose environments build on our machines.** See [Risks](#risks).
+- **Split once, before any run.** 40 `train` and 25 `test`, stratified by source and difficulty. Commit it to `tasks.json`. That file is the only source of truth for the split. Nobody tunes anything on `test`, including thresholds, rule cut-offs, prompts and effort settings. Pilot tasks come from `train`.
+- **The prompt is part of the task.** Store the exact text the agent receives in `tasks.json`. Both routers read that text, so it must be identical in the runs, the labels and the scoring. Use one fixed template, e.g. the issue text plus "Fix this issue. Don't modify the tests."
+- **Drop broken tasks first.** Run `PASS_TO_PASS` on the untouched repo. If it already fails, drop the task.
+
+## Models
+
+Run all four rungs the gateway can pick. The Haiku runs cost pennies, and Jev often picks the second Haiku rung for code.
+
+| Rung | `--model` | `--effort` | Runs on |
+| --- | --- | --- | --- |
+| haiku | `claude-haiku-5-5` | `medium` | train + test |
+| haiku-high | `claude-haiku-5-5` | `high` | train + test |
+| sonnet | `claude-sonnet-5-5` | *E* | train + test |
+| opus | `claude-opus-5-5` | *E* | test only |
+
+*E* is one effort level used for both Sonnet and Opus. When the gateway swaps Opus for Sonnet, it keeps the effort level Claude Code sent, so the eval must do the same. Use Claude Code's default if you can find it in the pilot. If the budget is tight, use `medium`, and write down the choice either way.
+
+**Why no Opus on train tasks.** The router's label is "did Sonnet finish it?", which doesn't need Opus. Opus is only needed to score the always-Opus baseline and the strategies that pick it, and that happens on `test`.
+
+## Running one task
+
+Point Claude Code **directly at the Claude API**, not at the gateway; the gateway would re-route the request. Use the key from the eval workspace ([Budget](#budget)).
+
+```sh
+claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
+  --output-format json --max-budget-usd 1.50 --dangerously-skip-permissions
+```
+
+- **Inside the task's container only.** `--dangerously-skip-permissions` lets the agent run anything, so never run it on your own filesystem.
+- **Clean Claude Code config.** Install a fresh Claude Code inside the container. Nobody's personal settings, memory, CLAUDE.md, hooks or plugins may reach the runs, because they change behaviour and cost.
+- **Fresh checkout per run.** No state carries between runs, and no session is resumed.
+- **Hidden tests stay hidden.** Apply `test_patch` only after the agent exits. Then run `FAIL_TO_PASS` and `PASS_TO_PASS`. `passed` means all of them pass.
+- **Cost:**
+  - Take the token usage per model from the JSON output and price it with `gateway.pricing.cost_usd`. That includes Claude Code's own background Haiku calls.
+  - Keep Claude Code's `total_cost_usd` as a cross-check.
+  - Print one result in the pilot to confirm the field names before writing the parser.
+- **Per-run cap:** `--max-budget-usd` of 3.00 for Opus, 1.50 for Sonnet and 0.50 for Haiku. A run that hits its cap counts as failed, and its spend still counts.
+
+## Files
+
+```
+eval/
+  eval.md       this plan
+  tasks.json    task id, source, difficulty, split, prompt. Committed before any run
+  run.py        one task × one rung → one row appended to results.csv
+  results.csv   every run, append-only
+  labels.csv    for train_router.py (format below)
+  score.py      every strategy on the test split → the results table
+  report.md     final numbers, for the README, brief and deck
+```
+
+`results.csv` has one row per run, and is never edited. A rerun gets the next `run` number.
+
+```
+task_id,split,rung,model,effort,run,passed,cost_usd,turns,seconds,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,error
+```
+
+`labels.csv` has one row per task. `sonnet_enough` is 1 if Sonnet's first run passed, else 0:
+
+```
+task_id,split,prompt,sonnet_enough
+```
+
+## Strategies to score
+
+Score these on `test` only, each picking one rung per task:
+
+| Strategy | How it picks |
+| --- | --- |
+| Always Opus | opus |
+| Always Sonnet | sonnet |
+| Always Haiku | haiku |
+| Simple rule | Sonnet if the prompt is under *N* words, else Opus. Choose *N* on `train` |
+| Jev | `choose_tier(answers, confidence)` on Jev's answers for the prompt |
+| Our router | `own_tier(p, confidence)`, where `p` comes from Calvin's `router.joblib` |
+| Sonnet, then Opus if tests fail | Cost is Sonnet's, plus Opus's when Sonnet failed. **An upper bound only:** it uses the hidden tests, which production doesn't have |
+
+- **Confidence.** For Jev and our router, sweep `confidence` from 0.5 to 0.99 on `train` and plot cost against completion. Pick the operating point on `train`, then report `test` at that point. Calvin sets the chosen value as `CONFIDENCE` in `policy.py`.
+- **Calling Jev.** Call it once per task and save the answers to `jev_answers.json`, so scoring never calls it twice.
+
+## Metrics and statistics
+
+Report all of these per strategy, on the 25 test tasks.
+
+**Completion rate.** Passed tasks ÷ 25, with a Wilson 95% interval from `gateway.tuning.wilson`.
+
+**Cost per completed task.** Total spend on all tasks, failures included, ÷ passed tasks. Give a 95% interval by bootstrapping over tasks (resample the 25 tasks with replacement, 10,000 times).
+
+**Savings.** 1 − (this strategy's cost per completed task ÷ always-Opus's).
+
+**Paired comparison with Opus.** Count:
+- *b*: tasks Opus passed and the strategy failed
+- *c*: tasks the strategy passed and Opus failed
+
+With 25 tasks, *b* and *c* say more than any percentage. Add the exact McNemar test.
+
+**Elapsed time and turns.** The median per task.
+
+**The proposal's 5-point rule.** A strategy passes if the lower bound of the paired 95% interval on its completion rate minus Opus's is at least −5 points. If the interval is wider than that, report the result as **inconclusive**, not as a pass. With 25 tasks this will very likely be inconclusive, and the report should say so plainly.
+
+**Noise.** Rerun 8 test tasks once more on Sonnet and Opus. Report how often the same task on the same model flips between pass and fail. A high flip rate means the single-run labels are noisy; say so next to the router results.
+
+## Decision rules
+
+Write these here, and commit them, **before scoring `test`**:
+
+1. **Default router.**
+   - If our router is within the noise of Jev, ship our own: overlapping intervals, *b* and *c* close, McNemar not significant. It has no third-party dependency, keeps prompts in the gateway and costs nothing per request.
+   - If Jev is clearly better, Jev stays the default, and the report says so.
+2. **Always-Sonnet.** If always-Sonnet's completion rate is not clearly below Opus's, and it gets at least 80% of the best router's savings, the headline becomes "replay report plus a recommended default model". The router is then secondary.
+3. **Haiku.** If the Haiku rungs pass fewer than 10% of `train` tasks, our router stays Sonnet-or-Opus.
+
+## Budget
+
+Calvin has about **$100 of Claude credit in total**, shared with development. The eval gets about $90, and other providers' credit is separate. Estimates per run, to be replaced by the pilot's measured numbers: **Opus $1.10, Sonnet $0.50, Haiku $0.05.**
+
+**The plan as first proposed** (70 tasks, 3 runs on Opus and 3 routed, plus a 200-prompt judge test):
+
+| Part | Runs | Cost |
+| --- | --- | --- |
+| Opus runs (70 × 3) | 210 | ~$231 |
+| Routed runs (70 × 3) | 210 | ~$95 |
+| Judge test | | ~$15 |
+| **Total** | | **~$340** (~$170–680 if per-run costs are half or double) |
+
+That doesn't fit, which is why the design changed.
+
+**This plan:**
+
+| Step | Runs | Cost |
+| --- | --- | --- |
+| Debug the harness on Haiku only | ~30 | ~$2 |
+| Pilot: 5 train tasks × 4 rungs | 20 | ~$9 |
+| Train: 35 more tasks × haiku, haiku-high, sonnet | 105 | ~$21 |
+| Test: 25 tasks × 4 rungs | 100 | ~$43 |
+| Noise: 8 test tasks × sonnet + opus | 16 | ~$13 |
+| Live check: 5 tasks through the gateway | 5 | ~$4 |
+| Jev: one call per task, on DigitalOcean credit | 65 | <$0.01 |
+| **Total** | | **~$92** |
+
+**Kill switches:**
+- **A separate eval workspace** in the Claude Console, with its own API key and a **spend limit of $90**.
+- **Never debug on Sonnet or Opus.** Get the harness fully working on Haiku first.
+- **`--max-budget-usd` on every run** (caps above).
+- **`run.py` stops** once the summed `cost_usd` in `results.csv` passes $85.
+- **Count every dollar,** including debugging runs and failed runs.
+
+**Pilot gate.** After the pilot, put the measured cost per run into this file.
+- If Opus averages more than $1.50, cut `test` to 20 tasks and drop the noise reruns.
+- If it averages under $0.80, add `test` tasks.
+
+**If money is left, spend it in this order:**
+1. More `test` tasks, which tighten every interval.
+2. Opus at `--effort low` on `test` (~$14). It's the first question a reviewer will ask: did you just need a lower effort setting?
+3. Judge noise check (~$5): 100 short prompts, two Opus answers each, judged by `gateway.judge`. This is the proposal's failure mode 3.
+
+## Handoffs
+
+**From Calvin to you:**
+
+| What | Where |
+| --- | --- |
+| Prices | `gateway.pricing.cost_usd(model, usage)` |
+| Routing rules | `gateway.policy.choose_tier(answers, confidence)` and `own_tier(p, confidence)` |
+| Jev, exactly as production asks it | `await gateway.router.jev_answers(http, {"messages": [{"role": "user", "content": prompt}]}, prompt)`. Set `DB_PATH=:memory:` and `MODEL_ACCESS_KEY` before importing |
+| Wilson interval | `gateway.tuning.wilson(passed, n)` |
+| Trained router | `backend/router.joblib`, trained on `train` rows only; `joblib.load(...).predict_proba([prompt])[0][1]` |
+| Gateway for the live check | `ROUTER=own`. Calvin runs it |
+| DigitalOcean key for Jev | From Calvin |
+
+Install with `pip install -e "backend[dev]"` from the repo root.
+
+**From you to Calvin:**
+- **`tasks.json` with the split, as early as possible.** Calvin also trains on free SWE-bench difficulty labels, which must exclude every `test` task.
+- **Measured cost per run after the pilot,** for the eval-cost line in the brief.
+- **`labels.csv`** after the train runs.
+- **`results.csv` and `report.md`** at the end.
+
+## Order of work
+
+1. **One SWE-bench task, end to end, in Docker, on Haiku.** This is the biggest risk, so do it first.
+2. **Choose the tasks and the split.** Commit `tasks.json` and send it to Calvin.
+3. **Pilot,** then update the budget with the measured costs.
+4. **Train runs,** then send `labels.csv` to Calvin, who trains the router.
+5. **Commit the decision rules,** then run `test`.
+6. **Live check.** Five `test` tasks through the gateway with `ROUTER=own`. The rung it picks and the outcome should match the lookup.
+7. **Score,** write `report.md`, and send the headline table to Calvin for the README, brief and deck.
+
+## Risks
+
+- **SWE-bench environments on Apple Silicon.** Most images are x86 and slow or broken under emulation. If step 1 takes more than a day, shift tasks toward our own repos. Their sessions are also shorter, so they cost less.
+- **Leaks:** hidden tests visible to the agent, personal Claude Code config inside a run, or any tuning on `test`. Each one invalidates the result.
+- **Flaky tests.** The pre-check above catches tests that already fail. The noise reruns measure the rest.
+- **Rate limits.** Run one at a time, or two or three in parallel at most.
+- **Small numbers.** 25 test tasks give wide intervals. Report what the data supports, and use "inconclusive" when that's the honest answer.

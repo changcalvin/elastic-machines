@@ -23,9 +23,8 @@ Python, because the gateway spends almost all its time waiting on the network. M
 backend/
   gateway/
     main.py       HTTP: /v1/messages, /v1/models, count_tokens, /usage, /admin, the streaming relay
-    providers.py  OpenAI and Gemini behind the Claude Messages API, text only
-    router.py     conversation tracking, re-ask detection, Jev client
-    policy.py     each provider's tiers, Jev questions, answers to tier (pure, the eval imports this)
+    router.py     conversation tracking, re-ask detection, test-run signal, Jev client, our own router
+    policy.py     the four tiers, Jev questions, both routers' answers to tier (pure, the eval imports this)
     pricing.py    prices and cost from a usage block (the eval imports this too)
     store.py      SQLite: conversation state, request log, quality checks
     sse.py        reads Claude's event stream for the relay and for checks
@@ -34,31 +33,34 @@ backend/
     tuning.py     the sequential test and the strictness ladder (pure)
   tests/
   simulate_drift.py   drift demo and sample rate table, through the real gateway code
+  train_router.py     trains our own router from the eval's labels
+eval/             the replay eval, owned separately: see eval/eval.md
 frontend/         chat and per-chat savings: React, Vite
 ```
 
-The eval can run `pip install -e backend`, then `from gateway.policy import choose_tier`.
+The eval can run `pip install -e backend`, then `from gateway.policy import choose_tier, own_tier`.
 
-## Providers
+## Our own router
 
-Every provider has four tiers, one per Jev complexity level, and a request is only ever routed within the provider of the model it asked for. A GPT request is never answered by Claude, so "as good as the model you picked" stays a comparison within one family.
+The instructor's point: with Jev deciding, the core of the product is a third-party API. The replay already tells us, for each task, whether Sonnet finished it, which is enough to train a router of our own.
 
-OpenAI and Gemini sit behind `providers.py`. It translates a Claude Messages request into Chat Completions or `generateContent`, and translates the answer, streamed or not, back into Claude's message and event format. Everything downstream, from the relay to cost logging to quality checks, sees Claude-shaped data and doesn't branch on provider.
-
-- **Text only.** Tools, images and files are refused for GPT and Gemini with a 400, rather than silently dropped. Claude requests with them pass through unrouted, as before.
-- **Thinking is billed, not shown.** Gemini thought parts are dropped from the answer, and their tokens count as output, as Google bills them.
-- **No effort settings.** Claude's two Haiku tiers differ by effort. The GPT and Gemini tiers are four distinct models, so no provider-specific reasoning parameters are sent.
-- **The judge stays on Claude.** Quality checks re-ask the requested GPT or Gemini model through the same translation, and the Claude judge compares the two answers.
+- **What it predicts:** the chance that Sonnet finishes the session, from the prompt that starts it. Claude Code's injected `<system-reminder>` context is stripped first, for both routers.
+- **Model:** TF-IDF and logistic regression, trained by `train_router.py`. No class weighting, so the output stays a usable probability. Embeddings are the upgrade if this loses to Jev.
+- **Decision:** `own_tier` in `policy.py` picks Sonnet when that chance clears the same confidence bar Jev's answers use (90% by default), and Opus otherwise. It never picks Haiku until the eval shows Haiku finishing coding tasks.
+- **Feedback loop:** it reads the strictness ladder of the `code` task, so quality checks tighten it exactly as they tighten Jev.
+- **Cost and privacy:** it runs in the gateway in about a millisecond, costs nothing per request, and the prompt never leaves the gateway.
+- **Training data:** only `train` rows. Held-out test rows are skipped, so the eval's comparison with Jev stays honest.
+- **Jev stays** as the comparison, behind `ROUTER=jev`. The eval decides the default.
 
 ## Request flow
 
 1. Check the gateway key, which identifies the team.
-2. Pass through untouched if the model isn't a routable ceiling (`CEILINGS` in `policy.py`), or the request has images or files. GPT and Gemini requests that aren't plain text are refused.
+2. Pass through untouched if the model isn't a routable ceiling (`CEILINGS` in `policy.py`), or the request has images or files.
 3. Identify the conversation from the team, the Claude Code session and the first message.
 4. **Known conversation:** reuse its tier, so no Jev call. If the same prompt was already answered, move up one tier and log it.
-5. **New conversation:** ask Jev three questions and apply the policy at the current strictness for that task and team. If Jev fails, times out, or the prompt is too long, keep the requested model.
+5. **New conversation:** ask the router (`ROUTER=own` or `jev`) and apply the policy at the current strictness for that task and team. If the router fails, times out, or the prompt is too long for Jev, keep the requested model.
 6. Send to Claude. If a cheaper model rejects the request with a 400 or 404, resend the original bytes on the requested model and stay there.
-7. Relay the answer event by event with the requested model's name in it, then log metadata only.
+7. Relay the answer event by event with the requested model's name in it, then log metadata only. If the request carried a test run's output back (pytest, jest, vitest or cargo summary lines), log only whether it passed or failed.
 8. If this answer was sampled and finished normally, start a quality check in the background.
 
 ## Quality checks
@@ -111,7 +113,7 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 **Known limits:**
 
 - **Judge noise is the biggest risk.** Two Opus answers to the same prompt will sometimes be rated as different. If that happens on 2% or more of requests, the loop tightens forever regardless of routing. See the open items.
-- **Coverage is partial.** Only finished text answers are checked. Tool-call turns, refusals and long prompts aren't, so a coding agent's traffic is mostly represented by its final answers.
+- **Coverage is partial.** Only finished text answers are checked. Tool-call turns, refusals and long prompts aren't, so a coding agent's traffic is mostly represented by its final answers. Two signals cover the rest at no cost: re-asks, and whether each conversation's last test run passed, per starting model, in `/admin/summary`. The replay before rollout is the main evidence; these only show whether production drifts from it.
 - **Quality here means down-routed answers.** Requests that stayed on the requested model aren't in the estimate, which makes it stricter than a figure over all traffic.
 - **Busy periods are under-sampled,** because checks drop under load.
 - **Low-traffic segments move slowly.** A segment needs hundreds of checks to loosen, which can take weeks at 3%. It stays on the safe side until then.
@@ -134,8 +136,8 @@ The gateway checks a sample of cheaper answers against the requested model, and 
 - [ ] Run against the live Claude API and Jev. Everything so far used fakes, so no real keys have been exercised.
 - [ ] Measure the judge's noise before trusting automatic tightening. In the eval, answer each request with Opus twice and have the judge compare the two. If that rate is near 2%, raise `TARGET` and `ALARM_RATE` in `tuning.py` to sit above it.
 - [ ] Replace the assumed cost of a check in the sample rate table with measured shadow and judge costs.
-- [ ] Run GPT and Gemini against their live APIs. The translation in `providers.py` is tested against fakes built from their documented formats.
-- [ ] Add a row to the proposal's risk table: the gateway sends prompt text to Jev, a third party hosted on DigitalOcean. That goes beyond "log only metadata".
+- [ ] With `ROUTER=jev`, the gateway sends prompt text to Jev, a third party hosted on DigitalOcean. That goes beyond "log only metadata". `ROUTER=own` avoids it.
+- [ ] Train the router on real labels once the eval's training runs exist, and set the default `ROUTER` from the held-out comparison.
 - [ ] Confirm Jev's price on DigitalOcean. Its docs list `typesafe-jev-1.13.0`, while the proposal's $0.042 comes from an article about TypeSafe's own 1.14 pricing.
 - [ ] Test the Haiku tiers with real traffic. Requests that use tools Haiku rejects fall back through the 400 path, which pins that conversation to the requested model and gives up its savings.
 - [ ] Decide how admins and gateway keys are managed beyond the `.env` file.

@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 import httpx
 
-from . import judge, providers, store
+from . import judge, store
 from .pricing import cost_usd
 from .router import text_of
 from .sse import Meter, events
@@ -33,12 +33,11 @@ class Check(NamedTuple):
     rung: int | None
     tier: str
     requested: str
-    provider: str = "anthropic"
 
 
 def harmless(body: dict) -> bool:
     """Client tools are safe to repeat because nobody runs a shadow call's tool requests. Server
-    tools and MCP connectors run on the provider's side, so a shadow call would really act."""
+    tools and MCP connectors run on Anthropic's side, so a shadow call would really act."""
     tools = body.get("tools") or []
     if body.get("mcp_servers") or body.get("container") or not isinstance(tools, list):
         return False
@@ -71,8 +70,7 @@ async def reference_answer(http: httpx.AsyncClient, check: Check) -> tuple[str, 
         if upstream.status_code != 200:
             return "", 0.0
         meter = Meter(check.requested, capture=True)
-        claude = check.provider == "anthropic"
-        async for event in events(upstream) if claude else providers.claude_events(check.provider, upstream):
+        async for event in events(upstream):
             meter.read(event)
     finally:
         await upstream.aclose()

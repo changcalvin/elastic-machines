@@ -3,57 +3,32 @@ from typing import NamedTuple
 
 
 class Tier(NamedTuple):
-    name: str  # unique across providers, because the request log stores it
+    name: str  # the request log stores it
     model: str
     label: str
     effort: str | None = None  # None keeps whatever the client sent
 
 
-LEVELS = 4  # one tier per Jev complexity level, in every provider
+LEVELS = 4  # one tier per Jev complexity level
 
-# Each provider routes within its own models, cheapest first. A request never crosses providers.
-TIERS = {
-    "anthropic": [
-        Tier("haiku", "claude-haiku-5-5", "Haiku 5.5", "medium"),
-        Tier("haiku-high", "claude-haiku-5-5", "Haiku 5.5, high effort", "high"),
-        Tier("sonnet", "claude-sonnet-5-5", "Sonnet 5.5"),
-        Tier("opus", "claude-opus-5-5", "Opus 5.5"),
-    ],
-    "openai": [
-        Tier("gpt-luna", "gpt-6-luna", "GPT-6 Luna"),
-        Tier("gpt-terra", "gpt-6.1-terra", "GPT-6.1 Terra"),
-        Tier("gpt-sol", "gpt-6.1-sol", "GPT-6.1 Sol"),
-        Tier("gpt-astra", "gpt-6-astra", "GPT-6 Astra"),
-    ],
-    "gemini": [
-        Tier("gemini-flash-lite", "gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite"),
-        Tier("gemini-flash-lite-3.5", "gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"),
-        Tier("gemini-flash", "gemini-3.8-flash", "Gemini 3.8 Flash"),
-        Tier("gemini-carbon", "gemini-4-carbon", "Gemini 4 Carbon"),
-    ],
-}
+# Cheapest first.
+TIERS = [
+    Tier("haiku", "claude-haiku-5-5", "Haiku 5.5", "medium"),
+    Tier("haiku-high", "claude-haiku-5-5", "Haiku 5.5, high effort", "high"),
+    Tier("sonnet", "claude-sonnet-5-5", "Sonnet 5.5"),
+    Tier("opus", "claude-opus-5-5", "Opus 5.5"),
+]
 
 # The model a client asks for is a ceiling, and is always the model on that rung. Others pass through.
-CEILINGS = {
-    "claude-opus-5-5": 3,
-    "claude-sonnet-5-5": 2,
-    "gpt-6-astra": 3,
-    "gpt-6.1-sol": 2,
-    "gemini-4-carbon": 3,
-    "gemini-3.8-flash": 2,
-}
+CEILINGS = {"claude-opus-5-5": 3, "claude-sonnet-5-5": 2}
 
-LEVEL_OF = {tier.name: level for tiers in TIERS.values() for level, tier in enumerate(tiers)}
-LABEL_OF = {tier.name: tier.label for tiers in TIERS.values() for tier in tiers}
-
-
-def provider_of(model: str) -> str:
-    return "openai" if model.startswith("gpt-") else "gemini" if model.startswith("gemini-") else "anthropic"
+LEVEL_OF = {tier.name: level for level, tier in enumerate(TIERS)}
+LABEL_OF = {tier.name: tier.label for tier in TIERS}
 
 
 def model_label(model: str) -> str:
     """A ceiling model's display name, or the raw id for anything else."""
-    return TIERS[provider_of(model)][CEILINGS[model]].label if model in CEILINGS else model
+    return TIERS[CEILINGS[model]].label if model in CEILINGS else model
 
 
 QUESTIONS = {
@@ -106,3 +81,10 @@ def choose_tier(answers: dict, confidence: float = CONFIDENCE, floor: int = 0) -
     if answers["stakes"]["noul"] >= STAKES_BUMP:
         tier += 1
     return min(tier, LEVELS - 1)
+
+
+def own_tier(p_sonnet_enough: float, confidence: float = CONFIDENCE, floor: int = 0) -> int:
+    """Our own router: Sonnet when we're `confidence` sure it finishes the task, otherwise Opus.
+    Same round-up rule and knobs as choose_tier, so the strictness ladder drives both routers."""
+    # ponytail: Sonnet or Opus only. Add a "Haiku is enough" model if the eval shows Haiku finishing coding tasks.
+    return max(floor, 2 if p_sonnet_enough >= confidence else 3)
