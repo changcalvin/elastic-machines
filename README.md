@@ -181,6 +181,7 @@ As of November 30, 2026.
 - **Tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
 - **Runs from a clean checkout:** in Docker with one command, or locally from the pinned dependencies. Without API keys, it shows simulated traffic. Checked on a fresh clone.
 - **Buyer dashboard:** the replay report, live savings per team, quality signals, judge coverage and verdicts.
+- **Course write-ups:** the product brief, the technical appendix, and a 12-slide deck (link in [demo/README.md](demo/README.md)). Eval numbers are marked pending.
 - **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size ([docs/market-size.md](docs/market-size.md)). The market size moved the target customer from 50–300 engineers to 150–2,000.
 
 **Next**
