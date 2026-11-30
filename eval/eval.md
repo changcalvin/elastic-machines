@@ -190,7 +190,7 @@ That doesn't fit, which is why the design changed.
 | Test: 25 tasks × 4 rungs | 100 | ~$43 |
 | Noise: 8 test tasks × sonnet + opus | 16 | ~$13 |
 | Live check: 5 tasks through the gateway | 5 | ~$4 |
-| Jev: one call per task, on DigitalOcean credit | 65 | <$0.01 |
+| Jev: one call per task, on TypeSafe credit | 65 | <$0.01 |
 | **Total** | | **~$92** |
 
 **Kill switches:**
@@ -217,11 +217,11 @@ That doesn't fit, which is why the design changed.
 | --- | --- |
 | Prices | `gateway.pricing.cost_usd(model, usage)` |
 | Routing rules | `gateway.policy.choose_tier(answers, confidence)` and `own_tier(p, confidence)` |
-| Jev, exactly as production asks it | `await gateway.router.jev_answers(http, {"messages": [{"role": "user", "content": prompt}]}, prompt)`. Set `DB_PATH=:memory:` and `MODEL_ACCESS_KEY` before importing |
+| Jev, exactly as production asks it | `await gateway.router.jev_answers(http, {"messages": [{"role": "user", "content": prompt}]}, prompt)`. Set `DB_PATH=:memory:` and `JEV_API_KEY` before importing |
 | Wilson interval | `gateway.tuning.wilson(passed, n)` |
 | Trained router | `backend/router.joblib`, trained on `train` rows only; `joblib.load(...).predict_proba([prompt])[0][1]` |
 | Gateway for the live check | `ROUTER=own`. Calvin runs it |
-| DigitalOcean key for Jev | From Calvin |
+| Jev key (`JEV_API_KEY`) | From Calvin |
 
 Install with `pip install -r backend/requirements.txt -e "backend[dev]"` from the repo root.
 

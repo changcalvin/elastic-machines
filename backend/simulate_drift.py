@@ -30,7 +30,7 @@ if __name__ == "__main__":
 TEAMS = ["Platform", "Support", "Sales ops", "Finance", "Legal"]
 os.environ.update(
     ANTHROPIC_API_KEY="simulated",
-    MODEL_ACCESS_KEY="simulated",
+    JEV_API_KEY="simulated",
     ADMIN_TOKEN="simulated",
     GATEWAY_KEYS=",".join(f"{team}:{team}" for team in TEAMS),
 )
