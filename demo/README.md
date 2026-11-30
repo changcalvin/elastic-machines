@@ -51,7 +51,7 @@ From a live check on November 30, 2026. Opus was requested, and the task was the
 | Jev | Sonnet | Passed | $0.044 | $0.088 |
 | Our router | Sonnet | Passed | $0.022 | $0.044 |
 
-The second run cost less because the prompt cache was warm. One task proves the path works end to end, not that routing saves money in general. That's the eval's job.
+Haiku 5.5 also fixed the same test with Claude Code's tools, at medium and at high effort, for about $0.003 a session. The second router run cost less because the prompt cache was warm. One task proves the path works end to end, not that routing saves money in general. That's the eval's job.
 
 ## Still to do
 
