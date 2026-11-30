@@ -66,7 +66,8 @@ CREATE TABLE IF NOT EXISTS requests (
     cache_write_tokens INTEGER,
     cost_usd REAL,
     baseline_usd REAL,
-    tests TEXT  -- passed or failed, when this request carried a test run's output back
+    tests TEXT,  -- passed or failed, when this request carried a test run's output back
+    coverage TEXT  -- for cheaper answers: checkable, or why the judge can't check it
 );
 """
 
@@ -76,7 +77,7 @@ db.row_factory = sqlite3.Row
 db.execute("PRAGMA journal_mode=WAL")
 db.execute("PRAGMA synchronous=NORMAL")
 db.executescript(SCHEMA)
-for column in {"session", "tests"} - {c["name"] for c in db.execute("PRAGMA table_info(requests)")}:
+for column in {"session", "tests", "coverage"} - {c["name"] for c in db.execute("PRAGMA table_info(requests)")}:
     db.execute(f"ALTER TABLE requests ADD COLUMN {column} TEXT")  # databases made before these were logged
 db.execute("CREATE INDEX IF NOT EXISTS requests_by_session ON requests (session)")
 
@@ -182,6 +183,20 @@ ORDER BY conversations DESC
 """
 
 
+# What share of cheaper answers, and of their spend, the judge can check, and why the rest can't be.
+# in_tested_sessions: of those, how many belong to a conversation whose test outcome we know.
+COVERAGE = """
+SELECT coverage,
+    COUNT(*) AS requests,
+    COALESCE(SUM(cost_usd), 0) AS spend_usd,
+    COALESCE(SUM(conversation IN (SELECT conversation FROM requests WHERE tests IS NOT NULL)), 0) AS in_tested_sessions
+FROM requests
+WHERE coverage IS NOT NULL
+GROUP BY coverage
+ORDER BY requests DESC
+"""
+
+
 def summary() -> dict:
     mix: dict[str, dict[str, int]] = {}
     for row in db.execute("SELECT team, tier, COUNT(*) AS n FROM requests WHERE tier IS NOT NULL GROUP BY team, tier"):
@@ -195,6 +210,7 @@ def summary() -> dict:
             for row in map(dict, teams)
         ],
         "signals": [dict(row) for row in db.execute(SIGNALS)],
+        "coverage": [dict(row) for row in db.execute(COVERAGE)],
     }
 
 
@@ -258,11 +274,4 @@ REQUEST_COLUMNS = """id, at, team, requested_model, model, tier, route, status, 
 
 def recent(limit: int) -> list[dict]:
     rows = db.execute(f"SELECT {REQUEST_COLUMNS} FROM requests ORDER BY id DESC LIMIT ?", (limit,))
-    return [dict(row) for row in rows]
-
-
-def session_requests(team: str, session: str) -> list[dict]:
-    rows = db.execute(
-        f"SELECT {REQUEST_COLUMNS} FROM requests WHERE session = ? AND team = ? ORDER BY id", (session, team)
-    )
     return [dict(row) for row in rows]

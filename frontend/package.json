@@ -1,5 +1,5 @@
 {
-  "name": "elastic-machines-chat",
+  "name": "elastic-machines-dashboard",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,8 +10,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
