@@ -2,6 +2,12 @@
 
 The basics for the Demo Day demo and the 3–5 minute fallback video. Neither the video nor a rehearsed script exists yet.
 
+## The deck
+
+12 slides, with speaker notes: [Elastic Machines: Demo Day deck](https://claude.ai/artifact/JkuQ9MkmtEqer6Ujyjjvfc). It covers the problem, customer and market, what we built, a diagram of how it works, the demo, the evidence, the eval, what measurement changed, the business, and where it goes.
+
+The link is private until it's shared from the deck's Share menu. To submit a file, download it as PPTX or PDF from that page and commit it here as `demo/deck.pdf`. The eval slide has bracketed placeholders, `[__ of 25]` and `[$__]`, to fill from `eval/report.json`.
+
 ## What it shows, in about 7 minutes
 
 1. **The problem (30 s).** A 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Would a cheaper model have finished the same tasks?
@@ -50,5 +56,6 @@ The second run cost less because the prompt cache was warm. One task proves the 
 ## Still to do
 
 - Record the fallback video, 3–5 minutes.
+- Fill in the deck's eval slide, then export the deck to `demo/deck.pdf`.
 - Fill in part 2 with the eval's numbers once `eval/report.json` exists.
 - Rehearse against the clock.
