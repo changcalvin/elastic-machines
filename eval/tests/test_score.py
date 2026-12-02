@@ -81,6 +81,15 @@ class Score(unittest.TestCase):
         self.assertIn("| Always Opus | 20 of 25", md)
         self.assertIn("$42.00", md)
 
+    def test_sonnet_takes_the_headline_when_routers_save_nothing(self):
+        for i, t in enumerate(self.test):  # Sonnet finishes what Opus does; both routers always pick Opus
+            self.runs[(t["task_id"], "sonnet")] = s.Run(i < 20, 0.5, 250, 22, "")
+            self.own[t["task_id"]] = 0.3
+            self.jev[t["task_id"]] = {"answers": answers(3)}
+        table, summary = self.report()
+        rules = score.decisions(summary, table, self.points)
+        self.assertIn("**Always-Sonnet saves 58% against the better router's 0%", rules[1])
+
 
 if __name__ == "__main__":
     unittest.main()

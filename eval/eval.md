@@ -177,7 +177,7 @@ Written here, and committed, **before scoring `test`**. `score.py` applies them 
 1. **Default router.** Compare our router with Jev on the same test tasks: *b* = tasks Jev passed and ours failed, *c* = the reverse.
    - **Jev is clearly better** if the exact McNemar test gives p < 0.05 and *b* > *c*. Jev then stays the default, and the report says so.
    - **Otherwise our router is within the noise of Jev, and we ship our own.** It has no third-party dependency, keeps prompts in the gateway and costs nothing per request. The report also says whether their cost-per-completed intervals overlap.
-2. **Always-Sonnet.** Always-Sonnet is "clearly below Opus" if the whole paired 95% interval on its completion rate minus Opus's is below 0. If it is not clearly below, and its savings are at least 80% of the better router's savings, the headline becomes "replay report plus a recommended default model". The router is then secondary.
+2. **Always-Sonnet.** Always-Sonnet is "clearly below Opus" if the whole paired 95% interval on its completion rate minus Opus's is below 0. If it is not clearly below, saves something, and its savings are at least 80% of the better router's savings (compared as savings ≥ 0.8 × the router's, so a router that saves nothing still gives a verdict), the headline becomes "replay report plus a recommended default model". The router is then secondary.
 3. **Haiku.** If the better Haiku rung passes fewer than 10% of `train` tasks, our router stays Sonnet-or-Opus.
 
 **The 5-point rule.** *Pass* if the lower bound of the paired 95% interval (bootstrap over tasks) on completion minus Opus's is at least −5 points. *Fail* if the whole interval is below −5 points. Otherwise *inconclusive*.
