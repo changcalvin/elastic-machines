@@ -142,18 +142,20 @@ def decisions(summary: list[dict], table: list[dict], points: dict) -> list[str]
         lines.append("1. Default router: not decided, one of the routers has no scores.")
 
     # 2. Always-Sonnet.
-    best = max((r for r in summary if r.get("role") == "ours" or r["name"].startswith("Jev")),
-               key=lambda r: r["savings_vs_opus"] or -1, default=None)
+    best = max((r["savings_vs_opus"] for r in summary if (r.get("role") == "ours" or r["name"].startswith("Jev"))
+                and r["savings_vs_opus"] is not None), default=None)
+    mine = sonnet["savings_vs_opus"]
     clearly_below = sonnet["completion_diff_high"] < 0
-    share = (sonnet["savings_vs_opus"] / best["savings_vs_opus"]
-             if best and best["savings_vs_opus"] and sonnet["savings_vs_opus"] is not None else None)
-    if not clearly_below and share is not None and share >= 0.8:
-        lines.append(f"2. **Always-Sonnet gets {share:.0%} of the best router's savings and is not clearly below "
-                     "Opus. The headline becomes \"replay report plus a recommended default model\"; the router is "
-                     "secondary.**")
+    # "At least 80% of the better router's savings", compared without dividing, so a router that saves
+    # nothing or costs more than Opus still gives a verdict. Always-Sonnet has to save something itself.
+    enough = best is not None and mine is not None and mine > 0 and mine >= 0.8 * best
+    savings = "–" if mine is None else f"{mine:.0%}"
+    versus = "no router has a cost" if best is None else f"the better router's {best:.0%}"
+    if not clearly_below and enough:
+        lines.append(f"2. **Always-Sonnet saves {savings} against {versus}, and is not clearly below Opus. The "
+                     "headline becomes \"replay report plus a recommended default model\"; the router is secondary.**")
     else:
-        why = "its completion is clearly below Opus's" if clearly_below else (
-            f"it gets {share:.0%} of the best router's savings" if share is not None else "savings can't be compared")
+        why = "its completion is clearly below Opus's" if clearly_below else f"it saves {savings} against {versus}"
         lines.append(f"2. Always-Sonnet does not take the headline: {why}.")
 
     # 3. Haiku (decided on train by sweep.py).
