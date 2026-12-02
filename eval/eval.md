@@ -228,6 +228,8 @@ That doesn't fit, which is why the design changed.
 
 ## How to run it
 
+> **Status (December 2, 2026).** Tested (`eval/tests`, no API or Docker): `common.py`, `select_tasks.py`, `labels.py`, `strategies.py`, `sweep.py`, `score.py`, and `run.py`'s output parsing, pricing and kill switches. **Never run yet:** `docker/Dockerfile`, `run.py`'s Docker, agent and grading steps, and `routers.py` (only compile-checked). Expect to fix these on the Haiku debugging runs, before any Sonnet or Opus run. Not done: `own_tasks.json`, the precheck, `tasks.json`, and every paid run.
+
 All from the repo root. Python 3.12 with `pip install -r backend/requirements.txt -e "backend[dev]" swebench`, Docker, and `EVAL_ANTHROPIC_API_KEY` set to the eval workspace's key. Check any command first with `--dry-run`.
 
 ```sh
