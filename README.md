@@ -101,6 +101,8 @@ To add 500 free stand-in labels from SWE-bench Verified's difficulty ratings, le
 
 Add `--compare` to `train_router.py` to see how other features would do instead of saving a model.
 
+When the eval scores the router (`eval/routers.py own`), pass it the same stand-in file with `--extra swebench_labels.csv`. Its train-split scores come from models refit without each task, and those must be trained on the same mix as the shipped model, or the confidence it picks on train won't match the test scores.
+
 ### 4. Start the backend
 
 ```sh
@@ -182,10 +184,11 @@ As of November 30, 2026.
 - **Runs from a clean checkout:** in Docker with one command, or locally from the pinned dependencies. Without API keys, it shows simulated traffic. Checked on a fresh clone.
 - **Buyer dashboard:** the replay report, live savings per team, quality signals, judge coverage and verdicts.
 - **Course write-ups:** the product brief, the technical appendix, and a 12-slide deck (link in [demo/README.md](demo/README.md)). Eval numbers are marked pending.
+- **Eval harness** (`eval/`, two teammates): task selection, a Docker runner, labels, router scores, the operating-point sweep and scoring, with 37 tests. On synthetic results it runs end to end, through router training, into `report.json` and the dashboard. No paid run yet.
 - **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size ([docs/market-size.md](docs/market-size.md)). The market size moved the target customer from 50–300 engineers to 150–2,000.
 
 **Next**
-- **Eval:** choose the task split, run the pilot, then the training runs. Two teammates own this.
+- **Eval:** get one SWE-bench task through the Docker harness on Haiku, freeze the split, run the pilot, then the training runs. Two teammates own this.
 - **Router:** train it on the first real labels, then compare it with Jev on held-out tasks.
 
 **Blocking**
