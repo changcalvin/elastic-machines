@@ -247,7 +247,7 @@ for t in $(jq -r '.tasks[] | select(.split=="train" and (.pilot|not)) | .task_id
   for r in haiku haiku-high sonnet; do python eval/run.py $t --rung $r; done; done       # 4. train runs
 python eval/labels.py                                            #    labels.csv → Calvin trains router.joblib
 python eval/routers.py jev                                       #    JEV_API_KEY from Calvin
-python eval/routers.py own --model backend/router.joblib
+python eval/routers.py own --model backend/router.joblib --extra backend/swebench_labels.csv  # --extra: whatever Calvin trained with
 python eval/sweep.py                                             #    operating points → Calvin sets CONFIDENCE
 
 for t in $(jq -r '.tasks[] | select(.split=="test") | .task_id' eval/tasks.json); do   # 5. test runs
