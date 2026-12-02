@@ -35,6 +35,16 @@ from common import (  # noqa: E402
 AGENT_TIMEOUT_S = 45 * 60
 SWEBENCH_DATASET = "SWE-bench/SWE-bench_Verified"  # swebench 5.x needs the image and eval_script columns this copy has
 PRECHECK_FIELDS = ["task_id", "ok", "detail"]
+CLAUDE_VERSION = "2.1.334"  # pinned; bump only between phases, and say so in eval.md
+# A fresh user per container (containers are never reused), so no one's settings reach a run.
+AGENT_SETUP = ("useradd --create-home --shell /bin/bash agent && chown -R agent:agent /testbed"
+               " && git config --system --add safe.directory /testbed"
+               " && git config --system user.email agent@eval.invalid && git config --system user.name agent")
+AGENT_ENV = {
+    "HOME": "/home/agent", "DISABLE_AUTOUPDATER": "1",
+    "PATH": "/opt/claude:/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin"
+            ":/usr/sbin:/usr/bin:/sbin:/bin",
+}
 LIVECHECK_FIELDS = ["task_id", "requested", "models_used", "passed", "cost_usd", "seconds", "error"]
 
 
@@ -169,29 +179,39 @@ def swebench_image(task_id: str) -> str:
     return f"swebench/sweb.eval.x86_64.{task_id.replace('__', '_1776_')}:latest".lower()
 
 
-def agent_image(task: dict) -> str:
-    """Build (once) the agent image for this task: its environment plus a fresh Claude Code."""
-    tag = "em-agent:" + re.sub(r"[^a-z0-9_.-]", "-", task["task_id"].lower())[:120]
-    if sh(["docker", "image", "inspect", tag]).returncode == 0:
-        return tag
-    base = task.get("image") or swebench_image(task["task_id"])
-    build = sh(["docker", "build", "--platform", "linux/amd64", "-f", str(EVAL_DIR / "docker" / "Dockerfile"),
-                "--build-arg", f"BASE={base}", "-t", tag, str(EVAL_DIR / "docker")])
+def claude_volume() -> str:
+    """The pinned Claude Code in a Docker volume, built once and mounted read-only into every task."""
+    volume = f"em-claude-{CLAUDE_VERSION}"
+    if sh(["docker", "volume", "inspect", volume]).returncode == 0:
+        return volume
+    build = sh(["docker", "build", "--platform", "linux/amd64", "--build-arg", f"CLAUDE_VERSION={CLAUDE_VERSION}",
+                "-t", f"em-claude:{CLAUDE_VERSION}", str(EVAL_DIR / "docker")])
     if build.returncode:
-        raise RuntimeError(f"docker build failed for {task['task_id']}:\n{build.stderr[-3000:]}")
-    return tag
+        raise RuntimeError(f"docker build failed:\n{build.stderr[-3000:]}")
+    copy = sh(["docker", "run", "--rm", "--platform", "linux/amd64", "-v", f"{volume}:/out",
+               f"em-claude:{CLAUDE_VERSION}", "cp", "/opt/claude/claude", "/out/claude"])
+    if copy.returncode:
+        sh(["docker", "volume", "rm", volume])
+        raise RuntimeError(f"copying Claude Code into {volume} failed:\n{copy.stderr[-2000:]}")
+    return volume
 
 
 def start(task: dict, env: dict[str, str]) -> str:
-    args = ["docker", "run", "-d", "--rm", "--platform", "linux/amd64"]
+    """The task's own image with Claude Code mounted in, and a fresh `agent` user with an empty home."""
+    args = ["docker", "run", "-d", "--rm", "--platform", "linux/amd64", "-v", f"{claude_volume()}:/opt/claude:ro"]
     for key, value in env.items():
         args += ["-e", f"{key}={value}"]
     if any("host.docker.internal" in v for v in env.values()):
         args += ["--add-host", "host.docker.internal:host-gateway"]
-    started = sh(args + [agent_image(task)])
+    image = task.get("image") or swebench_image(task["task_id"])
+    started = sh(args + [image, "sleep", "infinity"])
     if started.returncode:
         raise RuntimeError(started.stderr)
     container = started.stdout.strip()
+    user = sh(["docker", "exec", "-u", "root", container, "bash", "-c", AGENT_SETUP])
+    if user.returncode:
+        stop(container)
+        raise RuntimeError(f"agent setup failed: {user.stderr[-2000:]}")
     if task.get("source") == "own":
         prepare_own(container, task)
     return container
@@ -225,10 +245,12 @@ def stop(container: str) -> None:
 
 def agent(container: str, prompt: str, rung, timeout: int = AGENT_TIMEOUT_S,
           effort: str | None = None) -> tuple[list[str], float, bool]:
-    cmd = ["docker", "exec", "-w", "/testbed", container, "claude", "-p", prompt,
+    env = [arg for k, v in AGENT_ENV.items() for arg in ("-e", f"{k}={v}")]
+    cmd = ["docker", "exec", "-u", "agent", "-w", "/testbed", *env, container, "/opt/claude/claude", "-p", prompt,
            "--model", rung.model, "--effort", effort or rung.effort,
            "--output-format", "stream-json", "--verbose", "--max-budget-usd", f"{rung.cap_usd:.2f}",
-           "--dangerously-skip-permissions"]
+           "--dangerously-skip-permissions",
+           "--disallowedTools", "WebSearch,WebFetch"]  # no looking up the upstream fix
     began = time.monotonic()
     try:
         done = sh(cmd, timeout=timeout)
