@@ -5,7 +5,7 @@
 > - We built our own router, with Jev as the comparison.
 > - The eval runs each task once per model instead of three runs per arm ([eval/eval.md](eval/eval.md)).
 > - The gateway is Claude only.
-> - We didn't interview buyers.
+> - We didn't interview buyers. change
 > 
 > The current picture is in [docs/brief.md](docs/brief.md).
 
