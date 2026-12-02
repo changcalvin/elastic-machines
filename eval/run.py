@@ -7,7 +7,7 @@
     python eval/run.py TASK_ID --rung haiku --dry-run          # print what would run, spend nothing
 
 Needs Docker, and EVAL_ANTHROPIC_API_KEY set to the eval workspace's key (never a personal one). SWE-bench
-tasks are graded by the official harness: `pip install swebench`. Run from the repo root, one at a time or
+tasks are graded by the official harness: `pip install swebench==5.0.2`. Run from the repo root, one at a time or
 two or three in parallel at most.
 
 Claude Code runs inside the task's container only, with a fresh install and an empty home. The hidden tests
@@ -33,7 +33,7 @@ from common import (  # noqa: E402
 )
 
 AGENT_TIMEOUT_S = 45 * 60
-SWEBENCH_DATASET = "princeton-nlp/SWE-bench_Verified"
+SWEBENCH_DATASET = "SWE-bench/SWE-bench_Verified"  # swebench 5.x needs the image and eval_script columns this copy has
 PRECHECK_FIELDS = ["task_id", "ok", "detail"]
 LIVECHECK_FIELDS = ["task_id", "requested", "models_used", "passed", "cost_usd", "seconds", "error"]
 
@@ -251,6 +251,12 @@ def diff(container: str, task: dict) -> str:
 def grade_swebench(task_id: str, patch: str | None, run_id: str) -> tuple[bool, str]:
     """Official SWE-bench grading: applies test_patch, runs FAIL_TO_PASS and PASS_TO_PASS.
     `patch=None` grades the gold patch, which is what --precheck uses."""
+    image = swebench_image(task_id)
+    if sh(["docker", "image", "inspect", image]).returncode:
+        # The harness's own pull asks for the host's platform, and on Apple Silicon there is no arm64 image.
+        pulled = sh(["docker", "pull", "--platform", "linux/amd64", image])
+        if pulled.returncode:
+            return False, f"grading_error: pull failed: {pulled.stderr[-200:]}"
     with tempfile.TemporaryDirectory() as tmp:
         if patch is None:
             predictions = "gold"
