@@ -66,6 +66,7 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
 ```
 
 - **Inside the task's container only.** `--dangerously-skip-permissions` lets the agent run anything, so never run it on your own filesystem.
+- **No web lookups.** Runs pass `--disallowedTools WebSearch,WebFetch`, so the agent can't look up the upstream fix.
 - **Clean Claude Code config.** Install a fresh Claude Code inside the container. Nobody's personal settings, memory, CLAUDE.md, hooks or plugins may reach the runs, because they change behaviour and cost.
 - **Fresh checkout per run.** No state carries between runs, and no session is resumed.
 - **Hidden tests stay hidden.** Apply `test_patch` only after the agent exits. Then run `FAIL_TO_PASS` and `PASS_TO_PASS`. `passed` means all of them pass.
@@ -81,7 +82,7 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
 eval/
   eval.md              this plan
   common.py            rungs, caps, file paths, prompt template, CSV helpers
-  docker/Dockerfile    the agent's image: task environment + fresh, pinned Claude Code, empty home
+  docker/Dockerfile    the pinned Claude Code, installed once and mounted read-only into each task's own image
   select_tasks.py      candidates (SWE-bench sample + own_tasks.json) → candidates.json; freeze → tasks.json
   candidates.json      the sampled candidates, before the precheck
   own_tasks.json       our own repos' tasks, written by hand (fields in select_tasks.py)
