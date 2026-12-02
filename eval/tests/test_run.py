@@ -102,6 +102,11 @@ class Guards(unittest.TestCase):
         run.check_allowed({**self.task, "pilot": True}, "opus", [self.row()], False)
         run.check_allowed({"task_id": "t2", "split": "test"}, "opus", [self.row()], False)
 
+    def test_debugging_on_a_candidate(self):
+        run.check_allowed({"task_id": "c1"}, "haiku", [], False)
+        with self.assertRaises(SystemExit):
+            run.check_allowed({"task_id": "c1"}, "opus", [self.row()], False)
+
     def test_reruns_need_the_flag(self):
         rows = [self.row(), self.row(task_id="t1")]
         with self.assertRaises(SystemExit):

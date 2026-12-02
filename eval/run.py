@@ -296,7 +296,7 @@ def check_allowed(task: dict, rung_name: str, rows: list[dict], rerun: bool) -> 
         sys.exit(f"Stopped: results.csv has spent ${spent:.2f}, past the ${KILL_SWITCH_USD:.0f} kill switch.")
     if rung_name in ("sonnet", "opus") and not any(r["rung"].startswith("haiku") and not r["error"] for r in rows):
         sys.exit("Stopped: never debug on Sonnet or Opus. Get a clean Haiku run in results.csv first.")
-    if rung_name == "opus" and task["split"] != "test" and not task.get("pilot"):
+    if rung_name == "opus" and task.get("split") != "test" and not task.get("pilot"):
         sys.exit("Stopped: Opus runs on test tasks and the pilot only.")
     done = [r for r in rows if r["task_id"] == task["task_id"] and r["rung"] == rung_name]
     if done and not rerun:
@@ -351,7 +351,7 @@ def do_run(task: dict, rung_name: str, rerun: bool, dry_run: bool) -> None:
         cost = max(cost, rung.cap_usd)  # no final tally: count the cap, so the kill switch stays honest
     raw = save_raw(f"{task['task_id']}--{rung_name}--{run}", lines)
     row = {
-        "task_id": task["task_id"], "split": task["split"], "rung": rung_name, "model": rung.model,
+        "task_id": task["task_id"], "split": task.get("split", "debug"), "rung": rung_name, "model": rung.model,
         "effort": rung.effort, "run": run, "passed": int(passed), "cost_usd": f"{cost:.6f}",
         "turns": priced["turns"] if priced["turns"] is not None else "", "seconds": f"{seconds:.1f}",
         "input_tokens": priced["input_tokens"], "output_tokens": priced["output_tokens"],
@@ -389,7 +389,7 @@ def do_precheck(task: dict) -> None:
 def do_livecheck(task: dict, gateway_url: str, effort: str) -> None:
     """Step 6: run the task through the gateway (ROUTER=own), asking for Opus, and record which models
     answered. score.py compares that with the rung our router picks in the lookup."""
-    if task["split"] != "test":
+    if task.get("split") != "test":
         sys.exit("The live check uses test tasks.")
     if spent_usd(read_csv(RESULTS)) + spent_usd(read_csv(LIVECHECK)) >= KILL_SWITCH_USD:
         sys.exit("Stopped: past the kill switch.")
