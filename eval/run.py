@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -59,7 +60,7 @@ def parse_stream(lines: list[str]) -> dict:
 
     An assistant message can arrive as several events that share one message id and one usage block,
     so each id is counted once."""
-    responses, seen, result = [], set(), None
+    responses, seen, result, session = [], set(), None, None
     for line in lines:
         line = line.strip()
         if not line.startswith("{"):
@@ -77,7 +78,8 @@ def parse_stream(lines: list[str]) -> dict:
             responses.append({"model": message.get("model", ""), "usage": message["usage"]})
         elif event.get("type") == "result":
             result = event
-    return {"responses": responses, "result": result}
+        session = session or event.get("session_id")
+    return {"responses": responses, "result": result, "session_id": session}
 
 
 def base_model(model: str, known: list[str]) -> str:
@@ -418,9 +420,19 @@ def do_precheck(task: dict) -> None:
     print(f"{task['task_id']}: {'ok' if ok else 'DROP'} {detail}")
 
 
+def served(gateway_url: str, session_id: str | None) -> tuple[list[str], float]:
+    """The models the gateway really answered a session with, and what they cost. The gateway puts the requested
+    model's name on every answer, so the transcript can't tell. Asks its admin API from this machine."""
+    url = gateway_url.replace("host.docker.internal", "localhost") + "/admin/requests?limit=500"
+    request = urllib.request.Request(url, headers={"x-api-key": os.environ["EVAL_GATEWAY_ADMIN_TOKEN"]})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        rows = [r for r in json.load(response) if session_id and r["session"] == session_id]
+    return sorted({r["model"] for r in rows}), sum(r["cost_usd"] or 0 for r in rows)
+
+
 def do_livecheck(task: dict, gateway_url: str, effort: str) -> None:
     """Step 6: run the task through the gateway (ROUTER=own), asking for Opus, and record which models
-    answered. score.py compares that with the rung our router picks in the lookup."""
+    answered, as the gateway logged it. score.py compares that with the rung our router picks in the lookup."""
     if task.get("split") != "test":
         sys.exit("The live check uses test tasks.")
     if spent_usd(read_csv(RESULTS)) + spent_usd(read_csv(LIVECHECK)) >= KILL_SWITCH_USD:
@@ -428,7 +440,9 @@ def do_livecheck(task: dict, gateway_url: str, effort: str) -> None:
     key = os.environ.get("EVAL_GATEWAY_KEY")
     if not key:
         sys.exit("Set EVAL_GATEWAY_KEY to a key from the gateway's GATEWAY_KEYS.")
-    cost_usd, prices = cost_function()
+    if not os.environ.get("EVAL_GATEWAY_ADMIN_TOKEN"):
+        sys.exit("Set EVAL_GATEWAY_ADMIN_TOKEN to the gateway's ADMIN_TOKEN: the gateway, not the transcript, "
+                 "knows which model answered.")
     opus = RUNG["opus"]
     container = start(task, {"ANTHROPIC_BASE_URL": gateway_url, "ANTHROPIC_AUTH_TOKEN": key})
     try:
@@ -439,14 +453,14 @@ def do_livecheck(task: dict, gateway_url: str, effort: str) -> None:
         passed, grade_error = grade(container, task, patch, f"live-{task['task_id']}")
     finally:
         stop(container)
-    priced = price_run(parsed, cost_usd, prices)
+    models, cost = served(gateway_url, parsed["session_id"])
     save_raw(f"{task['task_id']}--live", lines)
     append_csv(LIVECHECK, LIVECHECK_FIELDS, {
-        "task_id": task["task_id"], "requested": opus.model, "models_used": " ".join(priced["models"]),
-        "passed": int(passed), "cost_usd": f"{priced['cost_usd']:.6f}", "seconds": f"{seconds:.1f}",
+        "task_id": task["task_id"], "requested": opus.model, "models_used": " ".join(models),
+        "passed": int(passed), "cost_usd": f"{cost:.6f}", "seconds": f"{seconds:.1f}",
         "error": error or grade_error,
     })
-    print(f"{task['task_id']} live: models {priced['models']}, {'PASSED' if passed else 'failed'}")
+    print(f"{task['task_id']} live: models {models}, {'PASSED' if passed else 'failed'}")
 
 
 def main() -> None:

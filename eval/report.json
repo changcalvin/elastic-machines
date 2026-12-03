@@ -1,0 +1,256 @@
+{
+ "tasks": 52,
+ "note": "Held-out test split, one run per task per model, December 2026.",
+ "strategies": [
+  {
+   "name": "Always Opus",
+   "completed": 47,
+   "completion_low": 0.7939,
+   "completion_high": 0.9582,
+   "cost_per_completed_usd": 0.1436,
+   "cost_low_usd": 0.1187,
+   "cost_high_usd": 0.1724,
+   "lost_vs_opus": 0,
+   "won_vs_opus": 0,
+   "completion": 0.9038,
+   "total_cost_usd": 6.7481,
+   "savings_vs_opus": 0.0,
+   "mcnemar_p": 1.0,
+   "completion_diff_low": 0.0,
+   "completion_diff_high": 0.0,
+   "five_point_rule": "pass",
+   "median_seconds": 35.4,
+   "median_turns": 6.0,
+   "rungs": {
+    "opus": 52
+   },
+   "role": "baseline"
+  },
+  {
+   "name": "Always Sonnet",
+   "completed": 41,
+   "completion_low": 0.6597,
+   "completion_high": 0.8776,
+   "cost_per_completed_usd": 0.0796,
+   "cost_low_usd": 0.0574,
+   "cost_high_usd": 0.1134,
+   "lost_vs_opus": 7,
+   "won_vs_opus": 1,
+   "completion": 0.7885,
+   "total_cost_usd": 3.2623,
+   "savings_vs_opus": 0.4458,
+   "mcnemar_p": 0.0703,
+   "completion_diff_low": -0.2115,
+   "completion_diff_high": -0.0192,
+   "five_point_rule": "inconclusive",
+   "median_seconds": 19.4,
+   "median_turns": 5.0,
+   "rungs": {
+    "sonnet": 52
+   }
+  },
+  {
+   "name": "Always Haiku",
+   "completed": 41,
+   "completion_low": 0.6597,
+   "completion_high": 0.8776,
+   "cost_per_completed_usd": 0.0103,
+   "cost_low_usd": 0.0079,
+   "cost_high_usd": 0.0135,
+   "lost_vs_opus": 7,
+   "won_vs_opus": 1,
+   "completion": 0.7885,
+   "total_cost_usd": 0.4239,
+   "savings_vs_opus": 0.928,
+   "mcnemar_p": 0.0703,
+   "completion_diff_low": -0.2115,
+   "completion_diff_high": -0.0192,
+   "five_point_rule": "inconclusive",
+   "median_seconds": 46.3,
+   "median_turns": 9.0,
+   "rungs": {
+    "haiku": 52
+   }
+  },
+  {
+   "name": "Simple rule (Sonnet under 463 words)",
+   "completed": 43,
+   "completion_low": 0.7027,
+   "completion_high": 0.9062,
+   "cost_per_completed_usd": 0.094,
+   "cost_low_usd": 0.0679,
+   "cost_high_usd": 0.1292,
+   "lost_vs_opus": 5,
+   "won_vs_opus": 1,
+   "completion": 0.8269,
+   "total_cost_usd": 4.0433,
+   "savings_vs_opus": 0.3451,
+   "mcnemar_p": 0.2188,
+   "completion_diff_low": -0.1731,
+   "completion_diff_high": 0.0,
+   "five_point_rule": "inconclusive",
+   "median_seconds": 21.1,
+   "median_turns": 5.0,
+   "rungs": {
+    "opus": 7,
+    "sonnet": 45
+   }
+  },
+  {
+   "name": "Jev (confidence 0.5)",
+   "completed": 47,
+   "completion_low": 0.7939,
+   "completion_high": 0.9582,
+   "cost_per_completed_usd": 0.1392,
+   "cost_low_usd": 0.1143,
+   "cost_high_usd": 0.168,
+   "lost_vs_opus": 0,
+   "won_vs_opus": 0,
+   "completion": 0.9038,
+   "total_cost_usd": 6.5441,
+   "savings_vs_opus": 0.0302,
+   "mcnemar_p": 1.0,
+   "completion_diff_low": 0.0,
+   "completion_diff_high": 0.0,
+   "five_point_rule": "pass",
+   "median_seconds": 35.4,
+   "median_turns": 6.0,
+   "rungs": {
+    "opus": 46,
+    "sonnet": 6
+   }
+  },
+  {
+   "name": "Our router (confidence 0.94)",
+   "completed": 46,
+   "completion_low": 0.7703,
+   "completion_high": 0.946,
+   "cost_per_completed_usd": 0.1377,
+   "cost_low_usd": 0.1111,
+   "cost_high_usd": 0.1678,
+   "lost_vs_opus": 1,
+   "won_vs_opus": 0,
+   "completion": 0.8846,
+   "total_cost_usd": 6.3356,
+   "savings_vs_opus": 0.0407,
+   "mcnemar_p": 1.0,
+   "completion_diff_low": -0.0577,
+   "completion_diff_high": 0.0,
+   "five_point_rule": "inconclusive",
+   "median_seconds": 34.9,
+   "median_turns": 5.0,
+   "rungs": {
+    "opus": 44,
+    "sonnet": 8
+   },
+   "role": "ours"
+  },
+  {
+   "name": "Sonnet, then Opus if tests fail",
+   "completed": 48,
+   "completion_low": 0.8183,
+   "completion_high": 0.9697,
+   "cost_per_completed_usd": 0.1013,
+   "cost_low_usd": 0.0725,
+   "cost_high_usd": 0.1377,
+   "lost_vs_opus": 0,
+   "won_vs_opus": 1,
+   "completion": 0.9231,
+   "total_cost_usd": 4.8632,
+   "savings_vs_opus": 0.2943,
+   "mcnemar_p": 1.0,
+   "completion_diff_low": 0.0,
+   "completion_diff_high": 0.0577,
+   "five_point_rule": "pass",
+   "median_seconds": 25.6,
+   "median_turns": 6.0,
+   "rungs": {
+    "sonnet": 41,
+    "sonnet+opus": 11
+   },
+   "role": "upper_bound"
+  }
+ ],
+ "decisions": [
+  "1. **Ship our own router as the default.** It is within the noise of Jev: on test, Jev passed 1 task(s) ours failed and ours passed 0 Jev failed (exact McNemar p = 1.000); cost intervals overlap.",
+  "2. Always-Sonnet does not take the headline: its completion is clearly below Opus's.",
+  "3. Haiku passes at least 10% of train: consider a Haiku rung (best Haiku rung passed 72% of train)."
+ ],
+ "noise": {
+  "pairs": 16,
+  "flips": 0,
+  "rate": 0.0
+ },
+ "live_check": [
+  {
+   "task_id": "astropy__astropy-13579",
+   "expected_rung": "opus",
+   "models_used": [
+    "claude-opus-5-5"
+   ],
+   "rung_matches": true,
+   "live_passed": true,
+   "lookup_passed": true,
+   "outcome_matches": true
+  },
+  {
+   "task_id": "django__django-11885",
+   "expected_rung": "opus",
+   "models_used": [
+    "claude-opus-5-5"
+   ],
+   "rung_matches": true,
+   "live_passed": true,
+   "lookup_passed": true,
+   "outcome_matches": true
+  },
+  {
+   "task_id": "sympy__sympy-17630",
+   "expected_rung": "sonnet",
+   "models_used": [
+    "claude-sonnet-5-5"
+   ],
+   "rung_matches": true,
+   "live_passed": false,
+   "lookup_passed": false,
+   "outcome_matches": true
+  },
+  {
+   "task_id": "pydata__xarray-6721",
+   "expected_rung": "sonnet",
+   "models_used": [
+    "claude-sonnet-5-5"
+   ],
+   "rung_matches": true,
+   "live_passed": true,
+   "lookup_passed": true,
+   "outcome_matches": true
+  },
+  {
+   "task_id": "django__django-10554",
+   "expected_rung": "opus",
+   "models_used": [
+    "claude-opus-5-5"
+   ],
+   "rung_matches": true,
+   "live_passed": true,
+   "lookup_passed": true,
+   "outcome_matches": true
+  }
+ ],
+ "operating_points": {
+  "rule_max_words": 463,
+  "jev_confidence": 0.5,
+  "own_confidence": 0.94,
+  "train_tasks": 46,
+  "opus_estimate": {
+   "pass_rate": 0.8,
+   "cost_usd": 0.08430299999999999
+  },
+  "always_opus_completion_estimate": 0.7999999999999999,
+  "haiku_best_train_completion": 0.717391304347826,
+  "haiku_rule_3": "Haiku passes at least 10% of train: consider a Haiku rung",
+  "criterion": "lowest estimated cost per completed task with completion >= always-Opus - 0.05"
+ },
+ "eval_spend_usd": 17.29
+}

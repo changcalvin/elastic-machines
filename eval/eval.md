@@ -235,7 +235,7 @@ That doesn't fit, which is why the design changed.
 
 ## How to run it
 
-> **Status (December 3, 2026).** The harness works end to end: Docker, agent, grading and pricing. Done: the precheck (74 of 75 pass), `tasks.json` (74 tasks), `jev_answers.json`, and both Haiku rungs on all 74 tasks (148 runs, $1.92). No Sonnet or Opus run yet. Not done: `own_tasks.json` (the sample is SWE-bench only).
+> **Status (December 3, 2026): done.** Every phase ran: 98 tasks (46 train, 52 test, after 24 test tasks were added at the pilot gate), all four rungs on test, the noise reruns and the live check. Results are in [report.md](report.md). Not done: `own_tasks.json`, so every task is from SWE-bench.
 
 All from the repo root. Python 3.12 with `pip install -r backend/requirements.txt -e "backend[dev]" swebench==5.0.2`, Docker, and `EVAL_ANTHROPIC_API_KEY` set to the eval workspace's key. Check any command first with `--dry-run`.
 
@@ -260,7 +260,7 @@ python eval/sweep.py                                             #    operating_
 python eval/batch.py test                                        # 5. test runs
 python eval/batch.py noise                                       #    8 test tasks × sonnet, opus, once more
 
-python eval/run.py <test task> --via-gateway http://host.docker.internal:8000   # 6. live check, ×5, needs EVAL_GATEWAY_KEY
+python eval/run.py <test task> --via-gateway http://host.docker.internal:8000   # 6. live check, ×5, needs EVAL_GATEWAY_KEY and EVAL_GATEWAY_ADMIN_TOKEN
 python eval/score.py                                             # 7. report.json and report.md
 ```
 
@@ -295,7 +295,7 @@ Install with `pip install -r backend/requirements.txt -e "backend[dev]"` from th
 3. **Pilot,** then update the budget with the measured costs.
 4. **Train runs,** then send `labels.csv` to Calvin, who trains the router.
 5. **Commit the decision rules,** then run `test`.
-6. **Live check.** Five `test` tasks through the gateway with `ROUTER=own`. The rung it picks and the outcome should match the lookup.
+6. **Live check.** Five `test` tasks through the gateway with `ROUTER=own`. The rung it picks and the outcome should match the lookup. The tasks are the first three in `tasks.json` that our router sends to Opus and the first two it sends to Sonnet, so both routes are checked. The gateway labels every answer with the requested model's name, so `run.py` takes the models and cost from the gateway's admin API, not the transcript. On December 3 the first four rows were recorded from the transcript, which showed Opus for all of them. They were corrected from the gateway's log before scoring.
 7. **Score,** write `report.md`, and send the headline table to Calvin for the README, brief and deck.
 
 ## Risks
