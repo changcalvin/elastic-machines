@@ -75,7 +75,7 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
   - Keep Claude Code's `total_cost_usd` as a cross-check.
   - Print one result in the pilot to confirm the field names before writing the parser.
 - **Per-run cap:** `--max-budget-usd` of 3.00 for Opus, 1.50 for Sonnet and 0.50 for Haiku. A run that hits its cap counts as failed, and its spend still counts.
-- **Frozen runs.** Under x86 emulation on Apple Silicon, Claude Code sometimes freezes: alive, no child process, no transcript write, for up to half an hour. `watchdog.sh` stops such a run after 12 minutes, before `run.py` records it, and the pair is run again later. So a freeze is never scored as a failure. The stopped run's partial spend (cents) is not in `results.csv`. Every stop is in `stalls.log`: 12 in the first 146 Haiku runs. An agent that is working, for example waiting on a slow test suite, is left alone. Emulation makes those suites slower, so such a run can reach the 45-minute timeout, which counts as failed at the cap.
+- **Frozen runs.** Under x86 emulation on Apple Silicon, Claude Code sometimes freezes: alive, no child process, no transcript write, for up to half an hour. `watchdog.sh` stops such a run after 12 minutes, before `run.py` records it, and the pair is run again later. So a freeze is never scored as a failure. The stopped run's partial spend (cents) is not in `results.csv`. Every stop is in `stalls.log`: 12 in the first 146 Haiku runs. The frozen runs were waiting on an API request that never got an answer. From 2026-12-03 14:30, partway through the test runs, `run.py` sets `API_TIMEOUT_MS` to 2 minutes (Claude Code's default is 10), so such a request is retried inside the run. A request that gets an answer is unaffected. That made stops rarer without ending them: 15 in the test phase's 167 attempts, 9 of them after the change. An agent that is working, for example waiting on a slow test suite, is left alone. Emulation makes those suites slower, so such a run can reach the 45-minute timeout, which counts as failed at the cap.
 
 ## Files
 
@@ -147,7 +147,7 @@ Score these on `test` only, each picking one rung per task:
 | Our router | `own_tier(p, confidence)`, where `p` comes from Calvin's `router.joblib` |
 | Sonnet, then Opus if tests fail | Cost is Sonnet's, plus Opus's when Sonnet failed. **An upper bound only:** it uses the hidden tests, which production doesn't have |
 
-- **Confidence.** For Jev and our router, sweep `confidence` from 0.5 to 0.99 on `train` and plot cost against completion. Pick the operating point on `train`, then report `test` at that point. Calvin sets the chosen value as `CONFIDENCE` in `policy.py`.
+- **Confidence.** For Jev and our router, sweep `confidence` from 0.5 to 0.99 on `train` and plot cost against completion. Pick the operating point on `train`, then report `test` at that point. The gateway takes the chosen value from its `CONFIDENCE` environment variable; `score.py` reads it from `operating_points.json`.
 - **Calling Jev.** Call it once per task and save the answers to `jev_answers.json`, so scoring never calls it twice.
 - **Expect the prompt-length rule to be a strong baseline.** On SWE-bench's difficulty ratings, prompt length alone predicts difficulty as well as our classifier does (AUC 0.61 vs 0.56; see `docs/architecture.md`).
 
@@ -226,6 +226,8 @@ That doesn't fit, which is why the design changed.
 - If Opus averages more than $1.50, cut `test` to 20 tasks and drop the noise reruns.
 - If it averages under $0.80, add `test` tasks.
 
+**Measured (December 3, 2026).** Per run, mean: Haiku $0.007, Haiku-high $0.018 (148 runs), Sonnet $0.035 and Opus $0.084 (pilot, 5 each). Sonnet and Opus take a median of 3–4 turns; Haiku 8, Haiku-high 11. At these prices the rest of the plan (41 train Sonnet runs, 28 test tasks × Sonnet and Opus, the noise reruns and the live check) costs about $6. Opus is far under $0.80, so the gate says add `test` tasks. The limit is disk and time, not money: each SWE-bench image is about 2 GB and only about 23 GB is free.
+
 **If money is left, spend it in this order:**
 1. More `test` tasks, which tighten every interval.
 2. Opus at `--effort low` on `test` (~$14). It's the first question a reviewer will ask: did you just need a lower effort setting?
@@ -233,7 +235,7 @@ That doesn't fit, which is why the design changed.
 
 ## How to run it
 
-> **Status (December 3, 2026).** The harness works end to end: Docker, agent, grading and pricing. Done: the precheck (74 of 75 pass), `tasks.json` (74 tasks), `jev_answers.json`, and both Haiku rungs on all 74 tasks (148 runs, $1.92). No Sonnet or Opus run yet. Not done: `own_tasks.json` (the sample is SWE-bench only).
+> **Status (December 3, 2026): done.** Every phase ran: 98 tasks (46 train, 52 test, after 24 test tasks were added at the pilot gate), all four rungs on test, the noise reruns and the live check. Results are in [report.md](report.md). Not done: `own_tasks.json`, so every task is from SWE-bench.
 
 All from the repo root. Python 3.12 with `pip install -r backend/requirements.txt -e "backend[dev]" swebench==5.0.2`, Docker, and `EVAL_ANTHROPIC_API_KEY` set to the eval workspace's key. Check any command first with `--dry-run`.
 
@@ -253,12 +255,12 @@ python eval/batch.py train                                       # 4. train runs
 python eval/labels.py                                            #    labels.csv → Calvin trains router.joblib
 python eval/routers.py jev                                       #    JEV_API_KEY from Calvin
 python eval/routers.py own --model backend/router.joblib --extra backend/swebench_labels.csv  # --extra: whatever Calvin trained with
-python eval/sweep.py                                             #    operating points → Calvin sets CONFIDENCE
+python eval/sweep.py                                             #    operating_points.json; commit it before test
 
 python eval/batch.py test                                        # 5. test runs
 python eval/batch.py noise                                       #    8 test tasks × sonnet, opus, once more
 
-python eval/run.py <test task> --via-gateway http://host.docker.internal:8000   # 6. live check, ×5, needs EVAL_GATEWAY_KEY
+python eval/run.py <test task> --via-gateway http://host.docker.internal:8000   # 6. live check, ×5, needs EVAL_GATEWAY_KEY and EVAL_GATEWAY_ADMIN_TOKEN
 python eval/score.py                                             # 7. report.json and report.md
 ```
 
@@ -293,7 +295,7 @@ Install with `pip install -r backend/requirements.txt -e "backend[dev]"` from th
 3. **Pilot,** then update the budget with the measured costs.
 4. **Train runs,** then send `labels.csv` to Calvin, who trains the router.
 5. **Commit the decision rules,** then run `test`.
-6. **Live check.** Five `test` tasks through the gateway with `ROUTER=own`. The rung it picks and the outcome should match the lookup.
+6. **Live check.** Five `test` tasks through the gateway with `ROUTER=own`. The rung it picks and the outcome should match the lookup. The tasks are the first three in `tasks.json` that our router sends to Opus and the first two it sends to Sonnet, so both routes are checked. The gateway labels every answer with the requested model's name, so `run.py` takes the models and cost from the gateway's admin API, not the transcript. On December 3 the first four rows were recorded from the transcript, which showed Opus for all of them. They were corrected from the gateway's log before scoring.
 7. **Score,** write `report.md`, and send the headline table to Calvin for the README, brief and deck.
 
 ## Risks

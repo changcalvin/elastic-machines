@@ -23,7 +23,7 @@ The model you pick is a ceiling. A router rates each new conversation, and the g
 
 There are two routers, chosen with `ROUTER`:
 
-- **`own`**: a classifier trained by `backend/train_router.py` on which tasks Sonnet finished in our replays. It picks Sonnet when it's at least 90% sure Sonnet is enough, and Opus otherwise.
+- **`own`**: a classifier trained by `backend/train_router.py` on which tasks Sonnet finished in our replays. It picks Sonnet when it's at least `CONFIDENCE` sure Sonnet is enough (default 0.9; the eval set 0.94 on its training tasks), and Opus otherwise.
 - **`jev`**: Jev, TypeSafe AI's routing model, answers three questions about the prompt and can pick any rung.
 
 A conversation stays on one rung. If you ask the same thing again, it quietly moves up one. If the router fails, the request stays on the model you picked. When quality checks find cheaper answers slipping, the bar rises automatically for that task type or team, whichever router is on.
@@ -78,6 +78,7 @@ Open `backend/.env` and fill it in:
 | `ANTHROPIC_API_KEY` | Yes | Claude models, and the judge used for quality checks |
 | `ROUTER` | No | `own` or `jev`. Default `jev` |
 | `ROUTER_MODEL` | For `own` | The file `train_router.py` wrote. Default `router.joblib` |
+| `CONFIDENCE` | No | The router's operating point, from `eval/sweep.py` (`own_confidence` in `operating_points.json`). Between 0.80 and 0.95. Default `0.9` |
 | `JEV_API_KEY` | For `jev` | TypeSafe API key for Jev. Without it every request stays on the model you picked |
 | `GATEWAY_KEYS` | Yes | Keys your users and tools present, as `key:team` pairs |
 | `ADMIN_TOKEN` | Yes | Unlocks the `/admin` endpoints |
@@ -169,7 +170,7 @@ compose.yaml        the gateway and dashboard in Docker
 
 ## Status
 
-As of November 30, 2026.
+As of December 3, 2026.
 
 **Done**
 - **The gateway works with the live Claude API and Jev.** Live check: Claude Code was asked to fix a failing test through the gateway, with Opus requested.
@@ -183,16 +184,25 @@ As of November 30, 2026.
 - **Tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
 - **Runs from a clean checkout:** in Docker with one command, or locally from the pinned dependencies. Without API keys, it shows simulated traffic. Checked on a fresh clone.
 - **Buyer dashboard:** the replay report, live savings per team, quality signals, judge coverage and verdicts.
-- **Course write-ups:** the product brief, the technical appendix, and a 12-slide deck (link in [demo/README.md](demo/README.md)). Eval numbers are marked pending.
-- **Eval harness** (`eval/`, two teammates): task selection, a Docker runner, labels, router scores, the operating-point sweep and scoring, with 37 tests. On synthetic results it runs end to end, through router training, into `report.json` and the dashboard. No paid run yet.
+- **Course write-ups:** the product brief, the technical appendix, and a 12-slide deck (link in [demo/README.md](demo/README.md)), with the eval's numbers.
+- **The eval ran** (`eval/`, harness by two teammates; [report](eval/report.md)). 98 SWE-bench Verified tasks, each run by Claude Code in the benchmark's Docker image: 46 to train the router and set operating points, 52 held out. $17.29 in all, failures and debugging included.
+
+  | On 52 held-out tasks | Finished | Cost per finished task |
+  | --- | --- | --- |
+  | Always Opus | 47 | $0.144 |
+  | Always Sonnet | 41 | $0.080 (45% less) |
+  | Always Haiku | 41 | $0.010 (93% less) |
+  | Prompt-length rule | 43 | $0.094 (35% less) |
+  | Jev | 47 | $0.139 (3% less) |
+  | Our router | 46 | $0.138 (4% less) |
+  | Sonnet, then Opus if the tests fail (upper bound) | 48 | $0.101 (29% less) |
+
+  Cheaper models finish most tasks but clearly fewer than Opus, and the prompt doesn't say which ones they'll miss: our router's AUC on held-out tasks is 0.51. So both routers stayed on Opus and saved 3–4%. The committed rule picks our router over Jev, since Jev isn't clearly better (`ROUTER=own`, `CONFIDENCE=0.94`). The replay report, which shows each team that trade on its own tasks, is the product. Live check: 5 held-out tasks ran through the gateway with our router and Opus requested. It chose the same model as the lookup on all 5 (3 Opus, 2 Sonnet), and each outcome matched.
 - **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size ([docs/market-size.md](docs/market-size.md)). The market size moved the target customer from 50–300 engineers to 150–2,000.
 
 **Next**
-- **Eval:** get one SWE-bench task through the Docker harness on Haiku, freeze the split, run the pilot, then the training runs. Two teammates own this.
-- **Router:** train it on the first real labels, then compare it with Jev on held-out tasks.
-
-**Blocking**
-- **Credits.** The eval needs about $92 of the roughly $100 we have, which leaves little for live testing and the demo.
+- **Check the work instead of predicting it:** start on a cheaper model and move up when the session's own test run fails. The eval's upper bound for this is 29% saved with no task lost.
+- **Replay on a customer's own code:** every eval task is from SWE-bench, and the trade differs by codebase.
 
 Prices in `backend/gateway/pricing.py` are list prices from November 2026.
 

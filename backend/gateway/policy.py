@@ -1,4 +1,7 @@
-"""Turns Jev's answers into a tier. No I/O, so the eval replays exactly what production ran."""
+"""Turns Jev's answers into a tier. No I/O (one setting from the environment), so the eval replays exactly
+what production ran: it passes its own confidence.
+"""
+import os
 from typing import NamedTuple
 
 
@@ -60,7 +63,8 @@ QUESTIONS = {
 }
 
 TASK_FLOOR = {"transform": 0, "answer": 0, "code": 1, "analysis": 2}
-CONFIDENCE = 0.9  # sweep this for the cost-quality curves
+# The operating point. eval/sweep.py picks one per router on train; set it with the CONFIDENCE env var.
+CONFIDENCE = float(os.environ.get("CONFIDENCE", "0.9"))
 # Bump a tier only when Jev thinks high stakes more likely than not. At 0.3, live Claude Code sessions
 # (Jev scores even a one-line fix at 0.35-0.39) all went to Opus, and nothing was saved.
 STAKES_BUMP = 0.5

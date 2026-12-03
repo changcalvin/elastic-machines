@@ -6,13 +6,17 @@ The basics for the Demo Day demo and the 3–5 minute fallback video. Neither th
 
 12 slides, with speaker notes: [Elastic Machines: Demo Day deck](https://claude.ai/artifact/JkuQ9MkmtEqer6Ujyjjvfc). It covers the problem, customer and market, what we built, a diagram of how it works, the demo, the evidence, the eval, what measurement changed, the business, and where it goes.
 
-The link is private until it's shared from the deck's Share menu. To submit a file, download it as PPTX or PDF from that page and commit it here as `demo/deck.pdf`. The eval slide has bracketed placeholders, `[__ of 25]` and `[$__]`, to fill from `eval/report.json`.
+The link is private until it's shared from the deck's Share menu. To submit a file, download it as PPTX or PDF from that page and commit it here as `demo/deck.pdf`. The eval slides carry the December 3 results from `eval/report.md`.
 
 ## What it shows, in about 7 minutes
 
 1. **The problem (30 s).** A 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Would a cheaper model have finished the same tasks?
-2. **Before rollout (2 min).** The dashboard's replay section: each strategy's cost per finished task and completion rate on held-out tasks. The strategies are always Opus, always Sonnet, a prompt-length rule, Jev, and our router. This needs `eval/report.json` from the eval.
-3. **Live (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. The router sends the session to Sonnet, the test passes, and the dashboard shows the saving and the passing test run.
+2. **Before rollout (2 min).** The dashboard's replay section, from `eval/report.json`: each strategy's cost per finished task and completion rate on 52 held-out tasks. Opus finished 47 at $0.144 per finished task. Sonnet and Haiku each finished 41, at 45% and 93% less. Both routers stayed on Opus for 44–46 tasks and saved 3–4%, because the prompt didn't predict which tasks the cheaper models fail.
+3. **Live (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. Which model answers depends on the confidence setting. Our router scores this prompt 0.935:
+   - At the default `CONFIDENCE=0.9` it sends the session to Sonnet. The test passes, and the dashboard shows the saving and the passing test run.
+   - At the eval's operating point, `CONFIDENCE=0.94`, it keeps the session on Opus. That was measured on December 3: test passed, $0.127.
+
+   Say on stage which one you're running. Showing 0.9 shows the mechanism, but the eval's setting is 0.94.
 4. **After rollout (1 min).** The dashboard's quality section:
    - re-asks and test outcomes per model
    - how much of the traffic the judge can check: tool calls are most of it, and the judge can't check those
@@ -21,7 +25,7 @@ The link is private until it's shared from the deck's Share menu. To submit a fi
 
 ## Run it live
 
-This needs `ANTHROPIC_API_KEY` in `backend/.env`, plus `JEV_API_KEY` for `ROUTER=jev` or a trained `router.joblib` for `ROUTER=own`. From the repo root:
+This needs `ANTHROPIC_API_KEY` in `backend/.env`, plus `JEV_API_KEY` for `ROUTER=jev` or a trained `router.joblib` for `ROUTER=own`. For our router set `ROUTER=own` and `CONFIDENCE` (see part 3) in `backend/.env`. From the repo root:
 
 ```sh
 docker compose up --build          # or run the gateway and dashboard as in the main README
@@ -44,18 +48,19 @@ The [main README](../README.md#without-api-keys) shows the dashboard with simula
 
 ## Measured so far
 
-From a live check on November 30, 2026. Opus was requested, and the task was the failing test in `bugfix/`:
+Live checks with Opus requested, on the failing test in `bugfix/`:
 
-| Router | Sent the session to | Test | Cost | Same session on Opus |
-| --- | --- | --- | --- | --- |
-| Jev | Sonnet | Passed | $0.044 | $0.088 |
-| Our router | Sonnet | Passed | $0.022 | $0.044 |
+| Date | Router | Sent the session to | Test | Cost | Same session on Opus |
+| --- | --- | --- | --- | --- | --- |
+| Nov 30 | Jev | Sonnet | Passed | $0.044 | $0.088 |
+| Nov 30 | Our router, before eval training, confidence 0.9 | Sonnet | Passed | $0.022 | $0.044 |
+| Dec 3 | Our router, trained on the eval, confidence 0.94 | Opus | Passed | $0.127 | $0.127 |
 
-Haiku 5.5 also fixed the same test with Claude Code's tools, at medium and at high effort, for about $0.003 a session. The second router run cost less because the prompt cache was warm. One task proves the path works end to end, not that routing saves money in general. That's the eval's job.
+Haiku 5.5 also fixed the same test with Claude Code's tools, at medium and at high effort, for about $0.003 a session. The second router run cost less because the prompt cache was warm. One task proves the path works end to end, not that routing saves money in general. The eval's 52 held-out tasks answer that (part 2).
 
 ## Still to do
 
 - Record the fallback video, 3–5 minutes.
-- Fill in the deck's eval slide, then export the deck to `demo/deck.pdf`.
-- Fill in part 2 with the eval's numbers once `eval/report.json` exists.
+- Export the deck to `demo/deck.pdf`.
+- Decide which confidence to run live (part 3).
 - Rehearse against the clock.

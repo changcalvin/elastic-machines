@@ -4,6 +4,12 @@
     python eval/run.py <task_id> --precheck           # for each candidate (Docker; costs no API credit)
     python eval/select_tasks.py freeze                # → tasks.json, the split. Once, before any scored run
 
+More test tasks, only before any test run (eval.md's pilot gate: Opus came in under $0.80/run):
+
+    python eval/select_tasks.py extra --n 25          # → candidates_extra.json, new seed, nothing already sampled
+    python eval/run.py <task_id> --precheck --tasks eval/candidates_extra.json
+    python eval/select_tasks.py add-test              # appends those that passed to tasks.json as test
+
 SWE-bench tasks are sampled across difficulty buckets, with more than needed so tasks whose environment
 won't build can be dropped. `freeze` keeps tasks that passed the precheck, takes each bucket's quota in
 the sampled order, splits 40 train / 25 test stratified by source and difficulty, and marks 5 train
@@ -58,14 +64,14 @@ def fetch() -> list[dict]:
 
 
 def sample_swebench(rows: list[dict], quota: dict[str, int], seed: int = SEED,
-                    exclude_repos: set[str] = frozenset()) -> list[dict]:
+                    exclude_repos: set[str] = frozenset(), buckets: list[str] = BUCKETS) -> list[dict]:
     """Candidates per bucket, in a seeded random order that `freeze` follows."""
     rng = random.Random(seed)
     wanted = {b: math.ceil(n * OVERSAMPLE) for b, n in quota.items()}
     limit = max(1, int(MAX_PER_REPO * sum(wanted.values())))
     per_repo: dict[str, int] = defaultdict(int)
     chosen = []
-    for bucket in BUCKETS:
+    for bucket in buckets:
         pool = sorted((r for r in rows if r["difficulty"] == bucket and r["repo"] not in exclude_repos),
                       key=lambda r: r["instance_id"])
         rng.shuffle(pool)
@@ -137,6 +143,36 @@ def cmd_candidates(args) -> None:
     print("Next: python eval/run.py <task_id> --precheck for each, then select_tasks.py freeze.")
 
 
+EXTRA = EVAL_DIR / "candidates_extra.json"
+EXTRA_SEED = SEED + 1
+
+
+def cmd_extra(args) -> None:
+    seen = {t["task_id"] for t in load_tasks(CANDIDATES) + load_tasks(TASKS)}
+    quota = {b: round(n * args.n / sum(QUOTA.values())) for b, n in QUOTA.items()}  # the same bucket mix
+    # Hardest first: the first sample used every hard task outside Django, so the easy buckets would
+    # otherwise fill Django's per-repo cap before the hard ones get a turn.
+    extra = sample_swebench([r for r in fetch() if r["instance_id"] not in seen], quota, seed=EXTRA_SEED,
+                            buckets=BUCKETS[::-1])
+    EXTRA.write_text(json.dumps({"seed": EXTRA_SEED, "quota": quota, "tasks": extra}, indent=1) + "\n")
+    print(f"Wrote {len(extra)} candidates to {EXTRA.name} for a quota of {quota}.")
+
+
+def cmd_add_test(_args) -> None:
+    data = json.loads(TASKS.read_text())
+    have = {t["task_id"] for t in data["tasks"]}
+    with open(PRECHECK, newline="") as f:
+        passed = {r["task_id"] for r in csv.DictReader(f) if r["ok"] == "1"}
+    extra = json.loads(EXTRA.read_text())
+    new = [{**t, "split": "test", "pilot": False} for t in freeze(extra["tasks"], passed, extra["quota"])
+           if t["task_id"] not in have]
+    data["tasks"] = sorted(data["tasks"] + new, key=lambda t: (t["split"], t["source"], t["difficulty"], t["task_id"]))
+    data["note"] += (f" Later, after the pilot and before any test run, {len(new)} test tasks were added from "
+                     f"{EXTRA.name} (seed {extra['seed']}) under eval.md's pilot gate.")
+    TASKS.write_text(json.dumps(data, indent=1) + "\n")
+    print(f"Added {len(new)} test tasks; tasks.json now has {len(data['tasks'])}.")
+
+
 def cmd_freeze(args) -> None:
     if TASKS.exists() and not args.force:
         sys.exit("tasks.json exists. The split is made once; pass --force only if no run has used it yet.")
@@ -162,8 +198,10 @@ def main() -> None:
     f = sub.add_parser("freeze")
     f.add_argument("--force", action="store_true")
     f.add_argument("--keep-spares", action="store_true", help="keep every candidate that passed, not just the quota")
+    sub.add_parser("extra").add_argument("--n", type=int, default=25)
+    sub.add_parser("add-test")
     args = parser.parse_args()
-    cmd_candidates(args) if args.cmd == "candidates" else cmd_freeze(args)
+    {"candidates": cmd_candidates, "freeze": cmd_freeze, "extra": cmd_extra, "add-test": cmd_add_test}[args.cmd](args)
 
 
 if __name__ == "__main__":

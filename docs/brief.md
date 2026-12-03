@@ -65,11 +65,26 @@ flowchart TB
 
 One task shows the path works end to end, not that routing saves money.
 
-**Can a router see difficulty?** On the 500 SWE-bench Verified tasks, with human difficulty ratings as stand-in labels, the cross-validated AUC is 0.56 for words, 0.62 for character n-grams and 0.61 for prompt length alone, where 0.5 is guessing. The issue text says little about how hard a task is. We expect our router to behave much like always-Sonnet. That makes the replay report the core of the product, more than the router.
+**The eval.** 52 held-out tasks from SWE-bench Verified. Claude Code ran each one once on Haiku, Sonnet and Opus, in the benchmark's Docker images, and the benchmark's hidden tests graded the result. Strategies are scored by lookup. Their operating points were set on 46 separate training tasks before any test run, and the decision rules were committed before scoring.
 
-**The eval** (*pending*). It covers 25 held-out tasks from SWE-bench Verified and our own repositories. Every task runs once on each model, every strategy is scored by lookup, and the results give cost per finished task and completion rate with 95% intervals, plus tasks lost and won against Opus.
+| Strategy | Finished | Cost per finished task | Vs always Opus |
+| --- | --- | --- | --- |
+| Always Opus | 47 of 52 | $0.144 | – |
+| Always Sonnet | 41 of 52 | $0.080 | 45% less |
+| Always Haiku | 41 of 52 | $0.010 | 93% less |
+| Prompt-length rule | 43 of 52 | $0.094 | 35% less |
+| Jev | 47 of 52 | $0.139 | 3% less |
+| Our router | 46 of 52 | $0.138 | 4% less |
+| Sonnet, then Opus if the tests fail (upper bound: reads the hidden tests) | 48 of 52 | $0.101 | 29% less |
 
-The decision rules are committed before the test set is scored. Our router ships as the default unless Jev is clearly better. If always-Sonnet gets most of the savings without finishing clearly fewer tasks, we say so, and the product becomes "replay report plus a recommended default".
+Intervals, tasks lost and won, and the tests behind each claim are in [eval/report.md](../eval/report.md).
+- **Cheaper models finish most tasks, not all.** Sonnet and Haiku each lost 7 tasks Opus finished and won 1, so they finish clearly fewer. Haiku does it at a fourteenth of the cost per finished task.
+- **Neither router can tell which tasks those are.** On the held-out tasks our router's AUC is 0.51, where 0.5 is guessing. Before the eval, on SWE-bench's difficulty ratings, words scored 0.56 and prompt length alone 0.61. To stay within 5 points of Opus, both routers kept 44–46 of the 52 tasks on Opus and saved 3–4%.
+- **The committed rules:** our router ships as the default, since Jev isn't clearly better, and always-Sonnet doesn't take the headline, since it finishes clearly fewer tasks.
+- **What that makes the product:** the replay report. It shows a buyer the trade on their own code, for example 93% off for 6 fewer finished tasks in 52, and checking the work beats predicting it.
+- **Noise:** 16 task–model pairs ran twice, and none flipped between pass and fail.
+- **Live:** 5 held-out tasks ran through the gateway with our router and Opus requested. It chose the same model as the lookup on all 5 (3 Opus, 2 Sonnet), and each outcome matched.
+- **Cost:** the whole eval, failures and debugging included, cost $17.29, against the $92 budgeted.
 
 ## Business
 
@@ -78,7 +93,7 @@ The decision rules are committed before the test set is scored. Our router ships
 | Example account | Value | Basis |
 | --- | --- | --- |
 | Claude Code spend | $36,000 a month | 180 users at $200 a month |
-| Customer saves | $4,500 a month | Assumes 50% of spend in scope and a 25% net saving. The eval measures the saving |
+| Customer saves | $4,500 a month | Assumes 50% of spend in scope and a 25% net saving. In the eval the routers saved 3–4%, so 25% needs a cheaper default the buyer accepts (Sonnet saved 45%) or checking the work (29% at best) |
 | Our fee | $900 a month | 20% of the saving |
 | Cost to serve | $470 a month | 20 hours of onboarding a year and 3 hours of support a month, at $100 an hour |
 
@@ -116,13 +131,14 @@ The full list, including Python over Rust, with model choices and prompt strateg
 
 1. **The eval's cost.** As proposed, about $340 against $100. We moved to running each task once per model.
 2. **The market size.** It moved the customer up to 150–2,000 engineers.
-3. **The router's features.** Their weak AUC moved the product's weight from the router to the replay report.
+3. **The router's signal.** A weak AUC on stand-in labels moved the product's weight from the router to the replay report. On real labels it was 0.51, and both routers stayed on Opus.
 4. **Running the product.** Live runs moved Jev's stakes bump from 0.3 to 0.5, after it sent every coding session to Opus. They also found two signal bugs, and simulated load found a 7-second dashboard query. All three are fixed, each with a test that fails on the old code.
 
 ## Limits
 
 - **Untested assumptions:** the buyer hypothesis, and the share of companies that pay per token.
-- **A weak router signal:** the issue text predicts difficulty only slightly better than chance.
-- **Estimated production savings:** they assume a cheaper model uses the same tokens as the requested one. The eval measures the true difference.
+- **No router signal:** on held-out tasks the issue text didn't predict which ones a cheaper model fails.
+- **One benchmark:** all 98 eval tasks are Python repositories from SWE-bench Verified, not a customer's code, and each task ran once per model.
+- **Estimated production savings:** they assume a cheaper model uses the same tokens as the requested one. The eval measured it on benchmark tasks: Haiku took a median of 9 turns to Opus's 6.
 - **Partial quality coverage:** the judge sees only text answers, and the test-run signal sees only pytest, jest, vitest and cargo runs. The dashboard shows both shares.
 - **No dashboard sign-in:** it's bound to localhost.

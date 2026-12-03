@@ -1,0 +1,14 @@
+{
+ "rule_max_words": 463,
+ "jev_confidence": 0.5,
+ "own_confidence": 0.94,
+ "train_tasks": 46,
+ "opus_estimate": {
+  "pass_rate": 0.8,
+  "cost_usd": 0.08430299999999999
+ },
+ "always_opus_completion_estimate": 0.7999999999999999,
+ "haiku_best_train_completion": 0.717391304347826,
+ "haiku_rule_3": "Haiku passes at least 10% of train: consider a Haiku rung",
+ "criterion": "lowest estimated cost per completed task with completion >= always-Opus - 0.05"
+}

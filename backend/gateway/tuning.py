@@ -22,6 +22,8 @@ LOOSEN_AT = 4.0  # about 400 clean checks in a row, so loosening is rare right a
 # measured and a segment could never come back down.
 LADDER = [(0.70, 0), (0.80, 0), (CONFIDENCE, 0), (0.95, 0), (0.98, 0), (0.99, 1), (0.99, 2)]
 DEFAULT_RUNG = 2
+if not LADDER[DEFAULT_RUNG - 1][0] < CONFIDENCE < LADDER[DEFAULT_RUNG + 1][0]:
+    raise ValueError(f"CONFIDENCE {CONFIDENCE} must sit between its neighbours on the ladder, 0.80 and 0.95")
 TOP_RUNG = len(LADDER) - 1
 
 
