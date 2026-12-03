@@ -42,6 +42,10 @@ AGENT_SETUP = ("useradd --create-home --shell /bin/bash agent && chown -R agent:
                " && git config --system user.email agent@eval.invalid && git config --system user.name agent")
 AGENT_ENV = {
     "HOME": "/home/agent", "DISABLE_AUTOUPDATER": "1",
+    # Under Docker Desktop on Apple Silicon some API requests never get an answer. Claude Code drops a stream
+    # that goes quiet after 3 minutes, but waits 10 for one that never starts; at 2 it retries within the run.
+    # From 2026-12-03 14:30, partway through the test runs. It changes nothing for a request that gets an answer.
+    "API_TIMEOUT_MS": "120000",
     "PATH": "/opt/claude:/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin"
             ":/usr/sbin:/usr/bin:/sbin:/bin",
 }
