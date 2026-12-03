@@ -1,6 +1,6 @@
 # Demo
 
-The basics for the Demo Day demo and the 3–5 minute fallback video. Neither the video nor a rehearsed script exists yet.
+The basics for the Demo Day demo and the 3–5 minute fallback video. The video's script is in [video-script.md](video-script.md). The video isn't recorded yet.
 
 ## The deck
 
@@ -12,20 +12,21 @@ The link is private until it's shared from the deck's Share menu. To submit a fi
 
 1. **The problem (30 s).** A 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Would a cheaper model have finished the same tasks?
 2. **Before rollout (2 min).** The dashboard's replay section, from `eval/report.json`: each strategy's cost per finished task and completion rate on 52 held-out tasks. Opus finished 47 at $0.144 per finished task. Sonnet and Haiku each finished 41, at 45% and 93% less. Both routers stayed on Opus for 44–46 tasks and saved 3–4%, because the prompt didn't predict which tasks the cheaper models fail.
-3. **Live (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. Which model answers depends on the confidence setting. Our router scores this prompt 0.935:
-   - At the default `CONFIDENCE=0.9` it sends the session to Sonnet. The test passes, and the dashboard shows the saving and the passing test run.
-   - At the eval's operating point, `CONFIDENCE=0.94`, it keeps the session on Opus. That was measured on December 3: test passed, $0.127.
+3. **Live (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. We run our router at the eval's setting, `CONFIDENCE=0.94`. It scores this prompt 0.935, just under the bar, so the session stays on Opus. That was measured on December 3: test passed, $0.127.
 
-   Say on stage which one you're running. Showing 0.9 shows the mechanism, but the eval's setting is 0.94.
-4. **After rollout (1 min).** The dashboard's quality section:
-   - re-asks and test outcomes per model
-   - how much of the traffic the judge can check: tool calls are most of it, and the judge can't check those
-   - the judge's verdicts
+   Say it on stage: when the router isn't sure, it keeps the model you asked for. At 0.9 this session would go to Sonnet. But on the 52 held-out tasks, 0.9 sent 50 to Sonnet and finished 41, six fewer than Opus. That's always-Sonnet, which the eval rejected.
+4. **After rollout (1 min).** The dashboard's quality section shows re-asks and the last test run per model, and this session's test run passed. Tool calls are most of Claude Code's traffic and the judge can't check them, so these signals do. The judge panels stay empty, because nothing went to a cheaper model.
 5. **Business (30 s).** About 410 US companies clear break-even. We charge 20% of verified net savings ([market size](../docs/market-size.md)).
 
 ## Run it live
 
-This needs `ANTHROPIC_API_KEY` in `backend/.env`, plus `JEV_API_KEY` for `ROUTER=jev` or a trained `router.joblib` for `ROUTER=own`. For our router set `ROUTER=own` and `CONFIDENCE` (see part 3) in `backend/.env`. From the repo root:
+This needs `ANTHROPIC_API_KEY`, `ROUTER=own` and `CONFIDENCE=0.94` in `backend/.env`, and a trained `backend/router.joblib`. A fresh clone doesn't have that file. This command rebuilds the eval's router exactly:
+
+```sh
+cd backend && .venv/bin/python train_router.py ../eval/labels.csv swebench_labels.csv --out router.joblib
+```
+
+Then, from the repo root:
 
 ```sh
 docker compose up --build          # or run the gateway and dashboard as in the main README
@@ -60,7 +61,6 @@ Haiku 5.5 also fixed the same test with Claude Code's tools, at medium and at hi
 
 ## Still to do
 
-- Record the fallback video, 3–5 minutes.
+- Record the fallback video from [video-script.md](video-script.md).
 - Export the deck to `demo/deck.pdf`.
-- Decide which confidence to run live (part 3).
 - Rehearse against the clock.
