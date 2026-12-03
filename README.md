@@ -78,6 +78,7 @@ Open `backend/.env` and fill it in:
 | `ANTHROPIC_API_KEY` | Yes | Claude models, and the judge used for quality checks |
 | `ROUTER` | No | `own` or `jev`. Default `jev` |
 | `ROUTER_MODEL` | For `own` | The file `train_router.py` wrote. Default `router.joblib` |
+| `CONFIDENCE` | No | The router's operating point, from `eval/sweep.py` (`own_confidence` in `operating_points.json`). Between 0.80 and 0.95. Default `0.9` |
 | `JEV_API_KEY` | For `jev` | TypeSafe API key for Jev. Without it every request stays on the model you picked |
 | `GATEWAY_KEYS` | Yes | Keys your users and tools present, as `key:team` pairs |
 | `ADMIN_TOKEN` | Yes | Unlocks the `/admin` endpoints |
