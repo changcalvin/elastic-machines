@@ -157,7 +157,7 @@ def main() -> None:
     SWEEP_SVG.write_text(svg(rows))
     OPERATING_POINTS.write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
-    print(f"Calvin: set CONFIDENCE = {summary['own_confidence']} in gateway/policy.py if our router ships "
+    print(f"If our router ships, run the gateway with CONFIDENCE={summary['own_confidence']} "
           f"(Jev's chosen point is {summary['jev_confidence']}).")
 
 
