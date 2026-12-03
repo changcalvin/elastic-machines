@@ -268,7 +268,7 @@ def quality() -> dict:
     }
 
 
-REQUEST_COLUMNS = """id, at, team, requested_model, model, tier, route, status, stop_reason,
+REQUEST_COLUMNS = """id, at, team, session, requested_model, model, tier, route, status, stop_reason,
     input_tokens, output_tokens, cache_read_tokens, cost_usd, baseline_usd, router_usd, router_ms"""
 
 

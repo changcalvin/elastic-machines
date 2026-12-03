@@ -30,3 +30,5 @@
 2026-12-03 15:35:12 stalled, stopped before recording: run.py pylint-dev__pylint-7080 --rung opus
 2026-12-03 15:45:17 stalled, stopped before recording: run.py sympy__sympy-13091 --rung sonnet
 2026-12-03 16:23:46 stalled, stopped before recording: run.py scikit-learn__scikit-learn-25232 --rung opus
+2026-12-03 17:21:36 stalled, stopped before recording: run.py django__django-10554 --via-gateway http://host.docker.internal:8000
+2026-12-03 17:42:33 stalled, stopped before recording: run.py django__django-10554 --via-gateway http://host.docker.internal:8000 (logged by hand: the live-check script stopped the watchdog before it wrote this line)
