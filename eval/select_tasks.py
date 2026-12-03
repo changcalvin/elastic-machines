@@ -142,7 +142,10 @@ def cmd_freeze(args) -> None:
         sys.exit("tasks.json exists. The split is made once; pass --force only if no run has used it yet.")
     with open(PRECHECK, newline="") as f:
         passed = {r["task_id"] for r in csv.DictReader(f) if r["ok"] == "1"}
-    tasks = stratified_split(freeze(load_tasks(CANDIDATES), passed, QUOTA), TEST_SHARE, PILOT)
+    candidates = load_tasks(CANDIDATES)
+    # --keep-spares: no own-repo tasks were made, so keep every SWE-bench candidate that passed instead.
+    quota = {b: sum(c["difficulty"] == b for c in candidates) for b in BUCKETS} if args.keep_spares else QUOTA
+    tasks = stratified_split(freeze(candidates, passed, quota), TEST_SHARE, PILOT)
     note = ("Frozen before any scored run. The only source of truth for the split: nothing is tuned on test, "
             "including thresholds, rule cut-offs, prompts and effort settings.")
     TASKS.write_text(json.dumps({"seed": SEED, "note": note, "tasks": tasks}, indent=1) + "\n")
@@ -158,6 +161,7 @@ def main() -> None:
     c.add_argument("--exclude-repo", action="append", help="e.g. astropy/astropy if its images won't build")
     f = sub.add_parser("freeze")
     f.add_argument("--force", action="store_true")
+    f.add_argument("--keep-spares", action="store_true", help="keep every candidate that passed, not just the quota")
     args = parser.parse_args()
     cmd_candidates(args) if args.cmd == "candidates" else cmd_freeze(args)
 

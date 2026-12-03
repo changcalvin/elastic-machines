@@ -1,0 +1,2740 @@
+{
+ "astropy__astropy-12907": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.53,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.53,
+     "3": 0.47
+    },
+    "score": 2.46,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.71,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 900
+ },
+ "astropy__astropy-13398": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.52,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.01,
+     "2": 0.46,
+     "3": 0.53
+    },
+    "score": 2.51,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.77,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 0.96,
+    "probabilities": {
+     "analysis": 0.02,
+     "answer": 0.0,
+     "code": 0.97,
+     "transform": 0.01
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1919
+ },
+ "astropy__astropy-13579": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.86,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.14,
+     "3": 0.86
+    },
+    "score": 2.86,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.82,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 2115
+ },
+ "astropy__astropy-13977": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.51,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.49,
+     "3": 0.51
+    },
+    "score": 2.5,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.73,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 0.97,
+    "probabilities": {
+     "analysis": 0.01,
+     "answer": 0.01,
+     "code": 0.98,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1544
+ },
+ "astropy__astropy-14369": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.63,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.37,
+     "3": 0.63
+    },
+    "score": 2.62,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.77,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1355
+ },
+ "astropy__astropy-7671": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.88,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.1,
+     "2": 0.88,
+     "3": 0.02
+    },
+    "score": 1.92,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.68,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1155
+ },
+ "astropy__astropy-8707": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.91,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.07,
+     "2": 0.91,
+     "3": 0.02
+    },
+    "score": 1.94,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.64,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 746
+ },
+ "django__django-10914": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.76,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.02,
+     "1": 0.07,
+     "2": 0.78,
+     "3": 0.13
+    },
+    "score": 2.02,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.64,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 773
+ },
+ "django__django-10999": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.57,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.37,
+     "1": 0.57,
+     "2": 0.06,
+     "3": 0.0
+    },
+    "score": 0.69,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.52,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 758
+ },
+ "django__django-11119": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.46,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.03,
+     "1": 0.47,
+     "2": 0.49,
+     "3": 0.01
+    },
+    "score": 1.49,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.54,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 625
+ },
+ "django__django-11163": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.66,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.21,
+     "1": 0.66,
+     "2": 0.13,
+     "3": 0.0
+    },
+    "score": 0.92,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.46,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 631
+ },
+ "django__django-11433": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.83,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.04,
+     "2": 0.83,
+     "3": 0.13
+    },
+    "score": 2.09,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.72,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 677
+ },
+ "django__django-11551": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.53,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.1,
+     "2": 0.53,
+     "3": 0.37
+    },
+    "score": 2.27,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.74,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1954
+ },
+ "django__django-12308": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.82,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.17,
+     "2": 0.82,
+     "3": 0.01
+    },
+    "score": 1.83,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.54,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 641
+ },
+ "django__django-13109": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.77,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.12,
+     "2": 0.77,
+     "3": 0.11
+    },
+    "score": 1.98,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.76,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1000
+ },
+ "django__django-13121": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.62,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.02,
+     "2": 0.62,
+     "3": 0.36
+    },
+    "score": 2.34,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.74,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 868
+ },
+ "django__django-13346": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.61,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.61,
+     "3": 0.36
+    },
+    "score": 2.32,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.83,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 683
+ },
+ "django__django-13551": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.91,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.91,
+     "3": 0.06
+    },
+    "score": 2.03,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.81,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 663
+ },
+ "django__django-13794": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.68,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.28,
+     "2": 0.69,
+     "3": 0.02
+    },
+    "score": 1.73,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.57,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 596
+ },
+ "django__django-14034": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.76,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.76,
+     "3": 0.21
+    },
+    "score": 2.18,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.7,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 862
+ },
+ "django__django-14534": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.43,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.05,
+     "1": 0.44,
+     "2": 0.48,
+     "3": 0.03
+    },
+    "score": 1.49,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.55,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 946
+ },
+ "django__django-14752": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.77,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.22,
+     "2": 0.77,
+     "3": 0.01
+    },
+    "score": 1.79,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.55,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1228
+ },
+ "django__django-14792": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.66,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.34,
+     "3": 0.66
+    },
+    "score": 2.66,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.84,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 987
+ },
+ "django__django-15104": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.42,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.06,
+     "1": 0.33,
+     "2": 0.48,
+     "3": 0.13
+    },
+    "score": 1.68,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.69,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1791
+ },
+ "django__django-15563": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.63,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.37,
+     "3": 0.63
+    },
+    "score": 2.63,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.85,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1037
+ },
+ "django__django-16333": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.61,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.02,
+     "1": 0.61,
+     "2": 0.37,
+     "3": 0.0
+    },
+    "score": 1.36,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.62,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 678
+ },
+ "django__django-16454": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.83,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.14,
+     "2": 0.83,
+     "3": 0.03
+    },
+    "score": 1.88,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.68,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1063
+ },
+ "django__django-16493": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.8,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.05,
+     "2": 0.8,
+     "3": 0.15
+    },
+    "score": 2.1,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.72,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 779
+ },
+ "django__django-16819": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.64,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.02,
+     "1": 0.13,
+     "2": 0.66,
+     "3": 0.19
+    },
+    "score": 2.02,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.65,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 563
+ },
+ "matplotlib__matplotlib-20826": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.69,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.01,
+     "2": 0.29,
+     "3": 0.7
+    },
+    "score": 2.7,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.7,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1313
+ },
+ "matplotlib__matplotlib-22865": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.63,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.01,
+     "2": 0.63,
+     "3": 0.36
+    },
+    "score": 2.34,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.56,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1015
+ },
+ "matplotlib__matplotlib-25775": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.69,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.69,
+     "3": 0.31
+    },
+    "score": 2.31,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.66,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 695
+ },
+ "matplotlib__matplotlib-26342": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.53,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.02,
+     "1": 0.43,
+     "2": 0.55,
+     "3": 0.0
+    },
+    "score": 1.54,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.47,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 709
+ },
+ "matplotlib__matplotlib-26466": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.71,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.01,
+     "2": 0.71,
+     "3": 0.28
+    },
+    "score": 2.26,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.66,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1014
+ },
+ "mwaskom__seaborn-3187": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.88,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.88,
+     "3": 0.12
+    },
+    "score": 2.11,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.64,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 983
+ },
+ "psf__requests-1142": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.76,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.11,
+     "2": 0.77,
+     "3": 0.11
+    },
+    "score": 1.98,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.68,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 617
+ },
+ "pydata__xarray-3993": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.87,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.06,
+     "2": 0.87,
+     "3": 0.07
+    },
+    "score": 2.01,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.62,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 775
+ },
+ "pydata__xarray-6744": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.63,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.05,
+     "2": 0.63,
+     "3": 0.32
+    },
+    "score": 2.26,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.71,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1019
+ },
+ "pydata__xarray-6992": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.61,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.61,
+     "3": 0.39
+    },
+    "score": 2.38,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.62,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 982
+ },
+ "pylint-dev__pylint-4551": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.69,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.69,
+     "3": 0.28
+    },
+    "score": 2.25,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.66,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 821
+ },
+ "pylint-dev__pylint-6903": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.72,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.2,
+     "2": 0.73,
+     "3": 0.06
+    },
+    "score": 1.84,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.67,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1526
+ },
+ "pylint-dev__pylint-7277": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.74,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.25,
+     "2": 0.74,
+     "3": 0.01
+    },
+    "score": 1.75,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.69,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 847
+ },
+ "pylint-dev__pylint-8898": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.82,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.06,
+     "2": 0.82,
+     "3": 0.12
+    },
+    "score": 2.05,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.71,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1606
+ },
+ "pytest-dev__pytest-10356": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.7,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.7,
+     "3": 0.3
+    },
+    "score": 2.29,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.72,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1865
+ },
+ "pytest-dev__pytest-5631": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.67,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.17,
+     "2": 0.68,
+     "3": 0.14
+    },
+    "score": 1.97,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.68,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1272
+ },
+ "pytest-dev__pytest-5787": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.65,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.65,
+     "3": 0.32
+    },
+    "score": 2.28,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.73,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1590
+ },
+ "pytest-dev__pytest-6197": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.56,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.13,
+     "2": 0.57,
+     "3": 0.29
+    },
+    "score": 2.14,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.77,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1549
+ },
+ "scikit-learn__scikit-learn-11578": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.7,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.13,
+     "2": 0.71,
+     "3": 0.15
+    },
+    "score": 2.01,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.68,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 2544
+ },
+ "scikit-learn__scikit-learn-12682": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.93,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.06,
+     "2": 0.93,
+     "3": 0.01
+    },
+    "score": 1.95,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.46,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 676
+ },
+ "scikit-learn__scikit-learn-13142": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.65,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.65,
+     "3": 0.32
+    },
+    "score": 2.29,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.71,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1602
+ },
+ "scikit-learn__scikit-learn-13496": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.75,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.25,
+     "2": 0.75,
+     "3": 0.0
+    },
+    "score": 1.75,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.56,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 898
+ },
+ "scikit-learn__scikit-learn-14894": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.76,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.16,
+     "2": 0.76,
+     "3": 0.08
+    },
+    "score": 1.92,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.66,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1195
+ },
+ "scikit-learn__scikit-learn-25102": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.65,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.65,
+     "3": 0.35
+    },
+    "score": 2.35,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.72,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1140
+ },
+ "scikit-learn__scikit-learn-25931": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.73,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.05,
+     "2": 0.73,
+     "3": 0.22
+    },
+    "score": 2.17,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.62,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1484
+ },
+ "sphinx-doc__sphinx-11510": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.57,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.02,
+     "2": 0.39,
+     "3": 0.59
+    },
+    "score": 2.56,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.79,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 0.99,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.01,
+     "code": 0.99,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 2192
+ },
+ "sphinx-doc__sphinx-7590": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.82,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.01,
+     "2": 0.82,
+     "3": 0.17
+    },
+    "score": 2.15,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.65,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 722
+ },
+ "sphinx-doc__sphinx-7757": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.81,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.05,
+     "2": 0.81,
+     "3": 0.14
+    },
+    "score": 2.09,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.46,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 773
+ },
+ "sphinx-doc__sphinx-8475": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.59,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.01,
+     "1": 0.39,
+     "2": 0.6,
+     "3": 0.0
+    },
+    "score": 1.6,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.46,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 731
+ },
+ "sphinx-doc__sphinx-8548": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.83,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.02,
+     "2": 0.83,
+     "3": 0.15
+    },
+    "score": 2.12,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.71,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 646
+ },
+ "sphinx-doc__sphinx-8638": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.69,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.31,
+     "3": 0.69
+    },
+    "score": 2.69,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.75,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1306
+ },
+ "sphinx-doc__sphinx-9229": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.7,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.3,
+     "3": 0.7
+    },
+    "score": 2.7,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.73,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1646
+ },
+ "sphinx-doc__sphinx-9281": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.83,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.07,
+     "2": 0.83,
+     "3": 0.1
+    },
+    "score": 2.02,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.58,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 765
+ },
+ "sphinx-doc__sphinx-9461": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.56,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.02,
+     "2": 0.56,
+     "3": 0.42
+    },
+    "score": 2.4,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.66,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1134
+ },
+ "sphinx-doc__sphinx-9673": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.51,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.02,
+     "2": 0.45,
+     "3": 0.53
+    },
+    "score": 2.52,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.72,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 928
+ },
+ "sympy__sympy-12481": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.65,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.35,
+     "2": 0.65,
+     "3": 0.0
+    },
+    "score": 1.64,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.53,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 633
+ },
+ "sympy__sympy-12489": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.59,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.59,
+     "3": 0.41
+    },
+    "score": 2.41,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.72,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 816
+ },
+ "sympy__sympy-13091": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.59,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.05,
+     "1": 0.22,
+     "2": 0.64,
+     "3": 0.09
+    },
+    "score": 1.78,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.63,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 997
+ },
+ "sympy__sympy-13878": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.58,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.42,
+     "3": 0.58
+    },
+    "score": 2.58,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.78,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1490
+ },
+ "sympy__sympy-16597": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.7,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.02,
+     "1": 0.19,
+     "2": 0.72,
+     "3": 0.07
+    },
+    "score": 1.85,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.47,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 622
+ },
+ "sympy__sympy-17318": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.56,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.02,
+     "1": 0.09,
+     "2": 0.58,
+     "3": 0.31
+    },
+    "score": 2.18,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.44,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1456
+ },
+ "sympy__sympy-17630": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.61,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.39,
+     "3": 0.61
+    },
+    "score": 2.6,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.63,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1741
+ },
+ "sympy__sympy-17655": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.71,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.02,
+     "2": 0.71,
+     "3": 0.27
+    },
+    "score": 2.25,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.63,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 1104
+ },
+ "sympy__sympy-18199": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.58,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.03,
+     "1": 0.58,
+     "2": 0.39,
+     "3": 0.0
+    },
+    "score": 1.36,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.55,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 637
+ },
+ "sympy__sympy-18211": {
+  "answers": {
+   "complexity": {
+    "confidence": 0.78,
+    "legend": {
+     "0": "Trivial: rewording, formatting, a one-step fact or formula",
+     "1": "Routine: a short summary, a simple script, a clear how-to",
+     "2": "Involved: several steps, tradeoffs, or non-trivial code",
+     "3": "Expert: hard reasoning, architecture, debugging across many parts"
+    },
+    "probabilities": {
+     "0": 0.0,
+     "1": 0.03,
+     "2": 0.78,
+     "3": 0.19
+    },
+    "score": 2.16,
+    "type": "score"
+   },
+   "stakes": {
+    "noul": 0.57,
+    "type": "noul"
+   },
+   "task": {
+    "choice": "code",
+    "confidence": 1.0,
+    "probabilities": {
+     "analysis": 0.0,
+     "answer": 0.0,
+     "code": 1.0,
+     "transform": 0.0
+    },
+    "type": "choice"
+   }
+  },
+  "input_tokens": 754
+ }
+}
