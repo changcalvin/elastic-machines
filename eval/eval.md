@@ -66,6 +66,7 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
 ```
 
 - **Inside the task's container only.** `--dangerously-skip-permissions` lets the agent run anything, so never run it on your own filesystem.
+- **No web lookups.** Runs pass `--disallowedTools WebSearch,WebFetch`, so the agent can't look up the upstream fix.
 - **Clean Claude Code config.** Install a fresh Claude Code inside the container. Nobody's personal settings, memory, CLAUDE.md, hooks or plugins may reach the runs, because they change behaviour and cost.
 - **Fresh checkout per run.** No state carries between runs, and no session is resumed.
 - **Hidden tests stay hidden.** Apply `test_patch` only after the agent exits. Then run `FAIL_TO_PASS` and `PASS_TO_PASS`. `passed` means all of them pass.
@@ -74,6 +75,7 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
   - Keep Claude Code's `total_cost_usd` as a cross-check.
   - Print one result in the pilot to confirm the field names before writing the parser.
 - **Per-run cap:** `--max-budget-usd` of 3.00 for Opus, 1.50 for Sonnet and 0.50 for Haiku. A run that hits its cap counts as failed, and its spend still counts.
+- **Frozen runs.** Under x86 emulation on Apple Silicon, Claude Code sometimes freezes: alive, no child process, no transcript write, for up to half an hour. `watchdog.sh` stops such a run after 12 minutes, before `run.py` records it, and the pair is run again later. So a freeze is never scored as a failure. The stopped run's partial spend (cents) is not in `results.csv`. Every stop is in `stalls.log`: 12 in the first 146 Haiku runs. An agent that is working, for example waiting on a slow test suite, is left alone. Emulation makes those suites slower, so such a run can reach the 45-minute timeout, which counts as failed at the cap.
 
 ## Files
 
@@ -81,15 +83,18 @@ claude -p "$PROMPT" --model claude-sonnet-5-5 --effort "$E" \
 eval/
   eval.md              this plan
   common.py            rungs, caps, file paths, prompt template, CSV helpers
-  docker/Dockerfile    the agent's image: task environment + fresh, pinned Claude Code, empty home
+  docker/Dockerfile    the pinned Claude Code, installed once and mounted read-only into each task's own image
   select_tasks.py      candidates (SWE-bench sample + own_tasks.json) → candidates.json; freeze → tasks.json
   candidates.json      the sampled candidates, before the precheck
   own_tasks.json       our own repos' tasks, written by hand (fields in select_tasks.py)
   precheck.csv         one row per candidate: did its environment build and its tests pass?
   tasks.json           task_id (SWE-bench's instance_id), source, difficulty, split, pilot, prompt. Committed before any run
   run.py               one task × one rung → one row appended to results.csv; also --precheck and --via-gateway
+  batch.py             one phase (haiku, pilot, train, test, noise) through run.py, 3 at a time, with a progress bar
   results.csv          every run, append-only
   runs/                Claude Code's raw output for every run, for checking the parser and costs
+  watchdog.sh          run it alongside run.py: stops frozen runs before they're recorded (Method)
+  stalls.log           every run the watchdog stopped
   labels.py            results.csv → labels.csv
   labels.csv           for train_router.py (format below)
   routers.py           jev → jev_answers.json; own → router_scores.json (out-of-fold on train)
@@ -166,7 +171,7 @@ With 25 tasks, *b* and *c* say more than any percentage. Add the exact McNemar t
 
 **The proposal's 5-point rule.** A strategy passes if the lower bound of the paired 95% interval on its completion rate minus Opus's is at least −5 points. If the interval is wider than that, report the result as **inconclusive**, not as a pass. With 25 tasks this will very likely be inconclusive, and the report should say so plainly.
 
-**Noise.** Rerun 8 test tasks once more on Sonnet and Opus. Report how often the same task on the same model flips between pass and fail. A high flip rate means the single-run labels are noisy; say so next to the router results.
+**Noise.** Rerun 8 test tasks once more on Sonnet and Opus (`random.Random(0).sample` of the sorted test task ids, in `batch.py`). Report how often the same task on the same model flips between pass and fail. A high flip rate means the single-run labels are noisy; say so next to the router results.
 
 ## Decision rules
 
@@ -177,7 +182,7 @@ Written here, and committed, **before scoring `test`**. `score.py` applies them 
 1. **Default router.** Compare our router with Jev on the same test tasks: *b* = tasks Jev passed and ours failed, *c* = the reverse.
    - **Jev is clearly better** if the exact McNemar test gives p < 0.05 and *b* > *c*. Jev then stays the default, and the report says so.
    - **Otherwise our router is within the noise of Jev, and we ship our own.** It has no third-party dependency, keeps prompts in the gateway and costs nothing per request. The report also says whether their cost-per-completed intervals overlap.
-2. **Always-Sonnet.** Always-Sonnet is "clearly below Opus" if the whole paired 95% interval on its completion rate minus Opus's is below 0. If it is not clearly below, and its savings are at least 80% of the better router's savings, the headline becomes "replay report plus a recommended default model". The router is then secondary.
+2. **Always-Sonnet.** Always-Sonnet is "clearly below Opus" if the whole paired 95% interval on its completion rate minus Opus's is below 0. If it is not clearly below, saves something, and its savings are at least 80% of the better router's savings (compared as savings ≥ 0.8 × the router's, so a router that saves nothing still gives a verdict), the headline becomes "replay report plus a recommended default model". The router is then secondary.
 3. **Haiku.** If the better Haiku rung passes fewer than 10% of `train` tasks, our router stays Sonnet-or-Opus.
 
 **The 5-point rule.** *Pass* if the lower bound of the paired 95% interval (bootstrap over tasks) on completion minus Opus's is at least −5 points. *Fail* if the whole interval is below −5 points. Otherwise *inconclusive*.
@@ -228,9 +233,9 @@ That doesn't fit, which is why the design changed.
 
 ## How to run it
 
-> **Status (December 2, 2026).** Tested (`eval/tests`, no API or Docker): `common.py`, `select_tasks.py`, `labels.py`, `strategies.py`, `sweep.py`, `score.py`, and `run.py`'s output parsing, pricing and kill switches. **Never run yet:** `docker/Dockerfile`, `run.py`'s Docker, agent and grading steps, and `routers.py` (only compile-checked). Expect to fix these on the Haiku debugging runs, before any Sonnet or Opus run. Not done: `own_tasks.json`, the precheck, `tasks.json`, and every paid run.
+> **Status (December 3, 2026).** The harness works end to end: Docker, agent, grading and pricing. Done: the precheck (74 of 75 pass), `tasks.json` (74 tasks), `jev_answers.json`, and both Haiku rungs on all 74 tasks (148 runs, $1.92). No Sonnet or Opus run yet. Not done: `own_tasks.json` (the sample is SWE-bench only).
 
-All from the repo root. Python 3.12 with `pip install -r backend/requirements.txt -e "backend[dev]" swebench`, Docker, and `EVAL_ANTHROPIC_API_KEY` set to the eval workspace's key. Check any command first with `--dry-run`.
+All from the repo root. Python 3.12 with `pip install -r backend/requirements.txt -e "backend[dev]" swebench==5.0.2`, Docker, and `EVAL_ANTHROPIC_API_KEY` set to the eval workspace's key. Check any command first with `--dry-run`.
 
 ```sh
 python3 -m unittest discover -s eval/tests                      # 0. the eval's own tests
@@ -240,19 +245,18 @@ for t in $(jq -r '.tasks[].task_id' eval/candidates.json); do python eval/run.py
 python eval/run.py <one candidate> --tasks eval/candidates.json --rung haiku   # harness debugging, Haiku only
 python eval/select_tasks.py freeze                               # 2. tasks.json; commit it, send it to Calvin
 
-for t in $(jq -r '.tasks[] | select(.pilot) | .task_id' eval/tasks.json); do   # 3. pilot, then update Budget
-  for r in haiku haiku-high sonnet opus; do python eval/run.py $t --rung $r; done; done
-
-for t in $(jq -r '.tasks[] | select(.split=="train" and (.pilot|not)) | .task_id' eval/tasks.json); do
-  for r in haiku haiku-high sonnet; do python eval/run.py $t --rung $r; done; done       # 4. train runs
+# batch.py runs a phase 3 at a time with a progress bar, the watchdog and the Mac kept awake, and skips
+# recorded pairs, so the same command again retries whatever didn't finish. --dry-run lists the runs first.
+python eval/batch.py haiku                                       #    both Haiku rungs on every task (cheap, done first)
+python eval/batch.py pilot                                       # 3. pilot, then update Budget
+python eval/batch.py train                                       # 4. train runs
 python eval/labels.py                                            #    labels.csv → Calvin trains router.joblib
 python eval/routers.py jev                                       #    JEV_API_KEY from Calvin
 python eval/routers.py own --model backend/router.joblib --extra backend/swebench_labels.csv  # --extra: whatever Calvin trained with
 python eval/sweep.py                                             #    operating points → Calvin sets CONFIDENCE
 
-for t in $(jq -r '.tasks[] | select(.split=="test") | .task_id' eval/tasks.json); do   # 5. test runs
-  for r in haiku haiku-high sonnet opus; do python eval/run.py $t --rung $r; done; done
-# noise: 8 test tasks, python eval/run.py <t> --rung sonnet --rerun, and the same for opus
+python eval/batch.py test                                        # 5. test runs
+python eval/batch.py noise                                       #    8 test tasks × sonnet, opus, once more
 
 python eval/run.py <test task> --via-gateway http://host.docker.internal:8000   # 6. live check, ×5, needs EVAL_GATEWAY_KEY
 python eval/score.py                                             # 7. report.json and report.md

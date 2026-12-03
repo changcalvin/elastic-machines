@@ -1,0 +1,17 @@
+2026-12-02 21:12:23 stalled, stopped before recording: run.py sphinx-doc__sphinx-9229 --rung haiku
+2026-12-02 21:12:23 stalled, stopped before recording: run.py pylint-dev__pylint-7277 --rung haiku
+2026-12-02 21:13:24 stalled, stopped before recording: run.py sympy__sympy-16597 --rung haiku
+2026-12-02 21:37:35 stalled, stopped before recording: run.py sphinx-doc__sphinx-8638 --rung haiku
+2026-12-02 21:38:36 stalled, stopped before recording: run.py sympy__sympy-12481 --rung haiku
+2026-12-02 21:41:38 stalled, stopped before recording: run.py django__django-13109 --rung haiku
+2026-12-02 21:45:41 stalled, stopped before recording: run.py pytest-dev__pytest-5787 --rung haiku-high
+2026-12-02 21:55:47 stalled, stopped before recording: run.py pydata__xarray-6992 --rung haiku
+2026-12-02 22:00:50 stalled, stopped before recording: run.py sphinx-doc__sphinx-9461 --rung haiku-high
+2026-12-02 22:02:51 stalled, stopped before recording: run.py sphinx-doc__sphinx-7757 --rung haiku-high
+2026-12-02 22:06:53 stalled, stopped before recording: run.py psf__requests-1142 --rung haiku-high
+2026-12-02 22:39:52 stalled, stopped before recording: run.py astropy__astropy-14369 --rung haiku-high
+2026-12-03 11:38:04 stalled, stopped before recording: run.py psf__requests-1142 --rung haiku-high
+2026-12-03 11:45:07 stalled, stopped before recording: run.py sphinx-doc__sphinx-8638 --rung haiku
+2026-12-03 12:00:14 stalled, stopped before recording: run.py sympy__sympy-16597 --rung haiku-high
+2026-12-03 12:24:02 stalled, stopped before recording: run.py sphinx-doc__sphinx-8638 --rung haiku-high
+2026-12-03 12:38:08 stalled, stopped before recording: run.py sphinx-doc__sphinx-7590 --rung haiku-high
