@@ -226,6 +226,8 @@ That doesn't fit, which is why the design changed.
 - If Opus averages more than $1.50, cut `test` to 20 tasks and drop the noise reruns.
 - If it averages under $0.80, add `test` tasks.
 
+**Measured (December 3, 2026).** Per run, mean: Haiku $0.007, Haiku-high $0.018 (148 runs), Sonnet $0.035 and Opus $0.084 (pilot, 5 each). Sonnet and Opus take a median of 3–4 turns; Haiku 8, Haiku-high 11. At these prices the rest of the plan (41 train Sonnet runs, 28 test tasks × Sonnet and Opus, the noise reruns and the live check) costs about $6. Opus is far under $0.80, so the gate says add `test` tasks. The limit is disk and time, not money: each SWE-bench image is about 2 GB and only about 23 GB is free.
+
 **If money is left, spend it in this order:**
 1. More `test` tasks, which tighten every interval.
 2. Opus at `--effort low` on `test` (~$14). It's the first question a reviewer will ask: did you just need a lower effort setting?
