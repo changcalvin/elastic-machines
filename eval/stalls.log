@@ -15,3 +15,20 @@
 2026-12-03 12:00:14 stalled, stopped before recording: run.py sympy__sympy-16597 --rung haiku-high
 2026-12-03 12:24:02 stalled, stopped before recording: run.py sphinx-doc__sphinx-8638 --rung haiku-high
 2026-12-03 12:38:08 stalled, stopped before recording: run.py sphinx-doc__sphinx-7590 --rung haiku-high
+2026-12-03 14:05:29 stalled, stopped before recording: run.py django__django-15128 --rung haiku-high
+2026-12-03 14:15:27 stalled, stopped before recording: run.py django__django-15957 --rung haiku-high
+2026-12-03 14:18:30 stalled, stopped before recording: run.py django__django-16631 --rung haiku
+2026-12-03 14:28:37 stalled, stopped before recording: run.py pytest-dev__pytest-5787 --rung sonnet
+2026-12-03 14:28:38 stalled, stopped before recording: run.py pytest-dev__pytest-10356 --rung opus
+2026-12-03 14:31:39 stalled, stopped before recording: run.py pytest-dev__pytest-5787 --rung opus
+2026-12-03 14:51:48 stalled, stopped before recording: run.py django__django-15973 --rung haiku
+2026-12-03 14:53:50 stalled, stopped before recording: run.py matplotlib__matplotlib-20488 --rung haiku
+2026-12-03 14:54:52 stalled, stopped before recording: run.py matplotlib__matplotlib-20488 --rung haiku-high
+2026-12-03 15:17:03 stalled, stopped before recording: run.py matplotlib__matplotlib-20826 --rung sonnet
+2026-12-03 15:18:04 stalled, stopped before recording: run.py pydata__xarray-6721 --rung haiku-high
+2026-12-03 15:30:09 stalled, stopped before recording: run.py pylint-dev__pylint-6528 --rung haiku-high
+2026-12-03 15:35:12 stalled, stopped before recording: run.py pylint-dev__pylint-7080 --rung opus
+2026-12-03 15:45:17 stalled, stopped before recording: run.py sympy__sympy-13091 --rung sonnet
+2026-12-03 16:23:46 stalled, stopped before recording: run.py scikit-learn__scikit-learn-25232 --rung opus
+2026-12-03 17:21:36 stalled, stopped before recording: run.py django__django-10554 --via-gateway http://host.docker.internal:8000
+2026-12-03 17:42:33 stalled, stopped before recording: run.py django__django-10554 --via-gateway http://host.docker.internal:8000 (logged by hand: the live-check script stopped the watchdog before it wrote this line)

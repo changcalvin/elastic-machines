@@ -53,7 +53,7 @@ That's **about $6.4M a year** at full capture, or $4.1M after serving costs (ran
 
 - **US only.** Claude Code is used at work by 39% of developers worldwide, against 47% in the US, so other countries add to this.
 - **These are ceilings, not forecasts.** ARR assumes we win every reachable account.
-- **The savings figures are assumptions.** The 25% net savings rate and the 50% of spend in scope are what the eval measures. If always-Sonnet gets most of the savings, a customer can capture them by changing one setting, and our fee base shrinks.
+- **The savings figures are assumptions, and the eval didn't bear out 25% for the routers.** On 52 held-out tasks both routers saved 3–4% while matching Opus's completion. Always-Sonnet saved 45% and always-Haiku 93%, but each finished 6 fewer tasks in 52. Starting on Sonnet and retrying on Opus when the tests fail saved 29% at best. The 50% of spend in scope is still unmeasured. If always-Sonnet gets most of the savings, a customer can capture them by changing one setting, and our fee base shrinks.
 - **Some figures come from secondary summaries.** The BLS developer count and the Stack Overflow 16% came through summaries. Check both against the originals before the brief.
 
 ## Competition from Anthropic itself

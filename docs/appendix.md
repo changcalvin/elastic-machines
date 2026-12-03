@@ -1,6 +1,6 @@
 # Technical appendix
 
-Model choices, data sources, context and prompt strategy, and the engineering decisions behind Elastic Machines. The design in full is in [architecture.md](architecture.md), and the evaluation in [eval/eval.md](../eval/eval.md). Numbers marked *pending* come from the eval, which hasn't run yet.
+Model choices, data sources, context and prompt strategy, and the engineering decisions behind Elastic Machines. The design in full is in [architecture.md](architecture.md), and the evaluation in [eval/eval.md](../eval/eval.md). Eval numbers are from the run finished on December 3, 2026 ([eval/report.md](../eval/report.md)).
 
 ## Model choices
 
@@ -27,14 +27,14 @@ Model choices, data sources, context and prompt strategy, and the engineering de
 | Cost per decision | About $0.00002 (537 input tokens at $0.042 per million) | Nothing |
 | Prompt leaves the gateway | Yes, to TypeSafe | No |
 
-We built our own because, with Jev deciding, the core of the product was a third-party API. Jev stays as the comparison. Which one ships as the default is decided by the eval's rule: *pending*.
+We built our own because, with Jev deciding, the core of the product was a third-party API. Jev stays as the comparison. Which one ships as the default was decided by the eval's committed rule: ours, because Jev wasn't clearly better on the 52 held-out tasks (47 finished against our 46, exact McNemar p = 1.0). Neither saved much: 3% for Jev and 4% for ours, because both kept 44–46 of the 52 tasks on Opus.
 
 **Features for our router.** TF-IDF words, not embeddings:
 - **No accuracy cost:** on 500 SWE-bench tasks, every feature set we tried scored about the same.
 - **Lighter:** it adds only scikit-learn to the gateway, with no PyTorch.
 - **Faster:** it runs in under a millisecond.
 
-Embeddings are the upgrade if it loses to Jev on held-out tasks.
+Embeddings were the upgrade if it lost to Jev on held-out tasks. It didn't lose, but it also found no signal: AUC 0.51 on the held-out tasks, so a better text model of the same prompt is unlikely to help much.
 
 **The judge.** Opus 5.5 compares two answers blind. The routed answer and the requested model's answer are assigned to A and B at random, it returns structured output, and server-side refusal fallback is on.
 - We picked Opus for consistency with the proposal's comparison.
@@ -119,11 +119,12 @@ Only an exact re-ask within 30 minutes moves a conversation up, one rung, as doe
    - Running the dashboard on 9,000 simulated conversations exposed a third: a 7-second query, now 0.024 s.
 
    All three are fixed, each with a test that fails on the old code.
-5. **The eval results** decide the default router, the confidence threshold, and whether always-Sonnet is the honest recommendation: *pending*.
+5. **The eval results.** On 52 held-out tasks Opus finished 47, Sonnet and Haiku 41 each, at 45% and 93% less per finished task. Our router (confidence 0.94, set on train) finished 46 and saved 4%; Jev finished 47 and saved 3%. Under the committed rules our router ships as the default, and always-Sonnet isn't the headline because it finishes clearly fewer tasks. Since the prompt didn't predict which tasks the cheaper models fail, the product's weight moves further to the replay report, and the next routing work is checking the work, not predicting it: starting on Sonnet and retrying on Opus when the tests fail finished 48 at 29% less, an upper bound because it reads the hidden tests.
 
 ## Known failure modes
 
-- **Difficulty is hard to see.** The issue text predicts difficulty only slightly better than chance. A router can still be right on average and wrong on the task that matters.
+- **Difficulty is hard to see.** On SWE-bench's ratings the issue text predicts difficulty only slightly better than chance, and on the eval's held-out tasks it didn't predict which ones Sonnet would fail at all (AUC 0.51). A router that keeps Opus's completion therefore stays on Opus.
+- **One benchmark, one run each.** All eval tasks are Python repositories from SWE-bench Verified, run under x86 emulation. Each task ran once per model; 16 pairs run twice didn't flip, which bounds but doesn't rule out run-to-run noise.
 - **Easy start, hard later.** A conversation keeps its first rung, and only an exact re-ask or a rejection moves it up.
 - **Unmeasured traffic.**
   - The judge sees only finished text answers, and tool calls are most of Claude Code's traffic.

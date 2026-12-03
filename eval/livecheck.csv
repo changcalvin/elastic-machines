@@ -1,0 +1,6 @@
+task_id,requested,models_used,passed,cost_usd,seconds,error
+astropy__astropy-13579,claude-opus-5-5,claude-opus-5-5,1,0.171026,29.2,
+django__django-11885,claude-opus-5-5,claude-opus-5-5,1,0.296519,68.1,
+sympy__sympy-17630,claude-opus-5-5,claude-sonnet-5-5,0,0.070867,15.1,
+pydata__xarray-6721,claude-opus-5-5,claude-sonnet-5-5,1,0.033937,9.9,
+django__django-10554,claude-opus-5-5,claude-opus-5-5,1,0.271614,58.3,
