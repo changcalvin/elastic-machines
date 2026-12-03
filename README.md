@@ -100,6 +100,8 @@ To add 500 free stand-in labels from SWE-bench Verified's difficulty ratings, le
 .venv/bin/python train_router.py ../eval/labels.csv swebench_labels.csv --out router.joblib
 ```
 
+This second command rebuilds the router the eval scored, exactly. Run it at `CONFIDENCE=0.94`.
+
 Add `--compare` to `train_router.py` to see how other features would do instead of saving a model.
 
 When the eval scores the router (`eval/routers.py own`), pass it the same stand-in file with `--extra swebench_labels.csv`. Its train-split scores come from models refit without each task, and those must be trained on the same mix as the shipped model, or the confidence it picks on train won't match the test scores.
