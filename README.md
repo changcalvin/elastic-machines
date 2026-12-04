@@ -208,7 +208,7 @@ As of December 3, 2026.
 
 Prices in `backend/gateway/pricing.py` are list prices from November 2026.
 
-[docs/brief.md](docs/brief.md) is the product brief. [docs/architecture.md](docs/architecture.md) covers the design, and [docs/appendix.md](docs/appendix.md) is the technical appendix: model choices, data sources, prompt strategy and the decisions behind them. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
+[docs/brief.md](docs/brief.md) is the product brief, also as a [4-page PDF](docs/brief.pdf). [docs/architecture.md](docs/architecture.md) covers the design, and [docs/appendix.md](docs/appendix.md) is the technical appendix: model choices, data sources, prompt strategy and the decisions behind them. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
 
 ## License
 
