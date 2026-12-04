@@ -39,7 +39,7 @@ About 65 tasks.
 - **Prefer repos whose environments build on our machines.** See [Risks](#risks).
 - **Split once, before any run.** 40 `train` and 25 `test`, stratified by source and difficulty. Commit it to `tasks.json`. That file is the only source of truth for the split. Nobody tunes anything on `test`, including thresholds, rule cut-offs, prompts and effort settings. Pilot tasks come from `train`.
 - **The prompt is part of the task.** Store the exact text the agent receives in `tasks.json`. Both routers read that text, so it must be identical in the runs, the labels and the scoring. Use one fixed template, e.g. the issue text plus "Fix this issue. Don't modify the tests."
-- **Drop broken tasks first.** For SWE-bench tasks, `run.py --precheck` grades the gold patch with the official harness. It must resolve the task, which needs the environment to build and `PASS_TO_PASS` to pass, so it is stricter than running `PASS_TO_PASS` on the untouched repo. For our own tasks it runs the task's `precheck_cmd` on the untouched repo. Drop any task that fails.
+- **Drop broken tasks first.** For SWE-bench tasks, `run.py --precheck` grades the gold patch with the official harness. It must resolve the task, which needs the environment to build and `PASS_TO_PASS` to pass, so it is stricter than running `PASS_TO_PASS` on the untouched repo. Drop any task that fails.
 
 ## Models
 
@@ -84,9 +84,8 @@ eval/
   eval.md              this plan
   common.py            rungs, caps, file paths, prompt template, CSV helpers
   docker/Dockerfile    the pinned Claude Code, installed once and mounted read-only into each task's own image
-  select_tasks.py      candidates (SWE-bench sample + own_tasks.json) → candidates.json; freeze → tasks.json
+  select_tasks.py      candidates (a SWE-bench sample) → candidates.json; freeze → tasks.json
   candidates.json      the sampled candidates, before the precheck
-  own_tasks.json       our own repos' tasks, written by hand (fields in select_tasks.py)
   precheck.csv         one row per candidate: did its environment build and its tests pass?
   tasks.json           task_id (SWE-bench's instance_id), source, difficulty, split, pilot, prompt. Committed before any run
   run.py               one task × one rung → one row appended to results.csv; also --precheck and --via-gateway
@@ -235,14 +234,14 @@ That doesn't fit, which is why the design changed.
 
 ## How to run it
 
-> **Status (December 3, 2026): done.** Every phase ran: 98 tasks (46 train, 52 test, after 24 test tasks were added at the pilot gate), all four rungs on test, the noise reruns and the live check. Results are in [report.md](report.md). Not done: `own_tasks.json`, so every task is from SWE-bench.
+> **Status (December 3, 2026): done.** Every phase ran: 98 tasks (46 train, 52 test, after 24 test tasks were added at the pilot gate), all four rungs on test, the noise reruns and the live check. Results are in [report.md](report.md). Not done: our own repos' tasks, so every task is from SWE-bench. The harness's untested code for them was removed on December 3; `git log -S prepare_own` finds it.
 
 All from the repo root. Python 3.12 with `pip install -r backend/requirements.txt -e "backend[dev]" swebench==5.0.2`, Docker, and `EVAL_ANTHROPIC_API_KEY` set to the eval workspace's key. Check any command first with `--dry-run`.
 
 ```sh
 python3 -m unittest discover -s eval/tests                      # 0. the eval's own tests
 
-python eval/select_tasks.py candidates                           # 1. sample candidates (+ own_tasks.json)
+python eval/select_tasks.py candidates                           # 1. sample candidates
 for t in $(jq -r '.tasks[].task_id' eval/candidates.json); do python eval/run.py $t --precheck; done
 python eval/run.py <one candidate> --tasks eval/candidates.json --rung haiku   # harness debugging, Haiku only
 python eval/select_tasks.py freeze                               # 2. tasks.json; commit it, send it to Calvin

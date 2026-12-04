@@ -209,8 +209,7 @@ def start(task: dict, env: dict[str, str]) -> str:
         args += ["-e", f"{key}={value}"]
     if any("host.docker.internal" in v for v in env.values()):
         args += ["--add-host", "host.docker.internal:host-gateway"]
-    image = task.get("image") or swebench_image(task["task_id"])
-    started = sh(args + [image, "sleep", "infinity"])
+    started = sh(args + [swebench_image(task["task_id"]), "sleep", "infinity"])
     if started.returncode:
         raise RuntimeError(started.stderr)
     container = started.stdout.strip()
@@ -218,42 +217,17 @@ def start(task: dict, env: dict[str, str]) -> str:
     if user.returncode:
         stop(container)
         raise RuntimeError(f"agent setup failed: {user.stderr[-2000:]}")
-    if task.get("source") == "own":
-        prepare_own(container, task)
     return container
-
-
-def prepare_own(container: str, task: dict) -> None:
-    """Our own tasks: copy the repo in at the commit before the fix, then run its setup."""
-    repo = Path(task["repo_path"]).expanduser()
-    if not repo.is_absolute():
-        repo = (EVAL_DIR / repo).resolve()
-    with tempfile.TemporaryDirectory() as tmp:
-        archive = Path(tmp) / "repo.tar"
-        sh(["git", "-C", str(repo), "archive", "--format=tar", "-o", str(archive), task["base_commit"]], check=True)
-        sh(["docker", "cp", str(archive), f"{container}:/tmp/repo.tar"], check=True)
-    script = "cd /testbed && tar xf /tmp/repo.tar && git init -q && git add -A && git commit -qm base"
-    if task.get("setup"):
-        script += f" && ({task['setup']})"
-    done = sh(["docker", "exec", "-u", "root", container, "bash", "-lc",
-               f"chown -R agent:agent /testbed; su agent -c {quote(script)}"])
-    if done.returncode:
-        raise RuntimeError(f"setup failed: {done.stderr[-2000:]}")
-
-
-def quote(text: str) -> str:
-    return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
 def stop(container: str) -> None:
     sh(["docker", "rm", "-f", container])
 
 
-def agent(container: str, prompt: str, rung, timeout: int = AGENT_TIMEOUT_S,
-          effort: str | None = None) -> tuple[list[str], float, bool]:
+def agent(container: str, prompt: str, rung, timeout: int = AGENT_TIMEOUT_S) -> tuple[list[str], float, bool]:
     env = [arg for k, v in AGENT_ENV.items() for arg in ("-e", f"{k}={v}")]
     cmd = ["docker", "exec", "-u", "agent", "-w", "/testbed", *env, container, "/opt/claude/claude", "-p", prompt,
-           "--model", rung.model, "--effort", effort or rung.effort,
+           "--model", rung.model, "--effort", rung.effort,
            "--output-format", "stream-json", "--verbose", "--max-budget-usd", f"{rung.cap_usd:.2f}",
            "--dangerously-skip-permissions",
            "--disallowedTools", "WebSearch,WebFetch"]  # no looking up the upstream fix
@@ -269,8 +243,7 @@ def agent(container: str, prompt: str, rung, timeout: int = AGENT_TIMEOUT_S,
 
 def diff(container: str, task: dict) -> str:
     """Everything the agent changed, new files included, against the task's starting commit."""
-    base = task.get("base_commit") if task.get("source") != "own" else "HEAD"
-    script = f"cd /testbed && git add -A >/dev/null && git diff --cached {base or 'HEAD'}"
+    script = f"cd /testbed && git add -A >/dev/null && git diff --cached {task['base_commit']}"
     return sh(["docker", "exec", container, "bash", "-lc", script]).stdout
 
 
@@ -302,23 +275,6 @@ def grade_swebench(task_id: str, patch: str | None, run_id: str) -> tuple[bool, 
         if task_id in report.get("error_ids", []):
             return False, "grading_error: harness error"
         return task_id in report.get("resolved_ids", []), ""
-
-
-def grade_own(container: str, task: dict) -> tuple[bool, str]:
-    """Our own tasks: apply the fix's test changes, then the task's test command must exit 0."""
-    patch = task.get("test_patch", "")
-    script = ("cd /testbed && cat > /tmp/test.patch && "
-              "(git apply --whitespace=nowarn /tmp/test.patch || git apply --3way /tmp/test.patch) && "
-              f"({task['test_cmd']})")
-    done = subprocess.run(["docker", "exec", "-i", container, "bash", "-lc", script], input=patch, text=True,
-                          capture_output=True, timeout=30 * 60)
-    return done.returncode == 0, ""
-
-
-def grade(container: str | None, task: dict, patch: str, run_id: str) -> tuple[bool, str]:
-    if task.get("source") == "own":
-        return grade_own(container, task)
-    return grade_swebench(task["task_id"], patch, run_id)
 
 
 # ---------- guards ----------
@@ -375,8 +331,8 @@ def do_run(task: dict, rung_name: str, rerun: bool, dry_run: bool) -> None:
         patch = diff(container, task)
         parsed = parse_stream(lines)
         error = run_error(parsed["result"], timed_out)
-        passed, grade_error = (False, "") if error in ("budget_cap", "timeout") else grade(
-            container, task, patch, f"{task['task_id']}-{rung_name}-{run}")
+        passed, grade_error = (False, "") if error in ("budget_cap", "timeout") else grade_swebench(
+            task["task_id"], patch, f"{task['task_id']}-{rung_name}-{run}")
     finally:
         stop(container)
     priced = price_run(parsed, cost_usd, prices)
@@ -404,18 +360,9 @@ def do_run(task: dict, rung_name: str, rerun: bool, dry_run: bool) -> None:
 
 
 def do_precheck(task: dict) -> None:
-    """SWE-bench: the gold patch must resolve the task, which needs the environment to build and
-    PASS_TO_PASS to pass. Our own tasks: the untouched repo must pass `precheck_cmd` (the tests that should
-    already pass). A task that fails is dropped before the split."""
-    if task.get("source") == "own":
-        container = start(task, {})
-        try:
-            done = sh(["docker", "exec", container, "bash", "-lc", f"cd /testbed && ({task['precheck_cmd']})"])
-            ok, detail = done.returncode == 0, (done.stdout + done.stderr)[-200:].replace("\n", " ")
-        finally:
-            stop(container)
-    else:
-        ok, detail = grade_swebench(task["task_id"], None, f"precheck-{task['task_id']}")
+    """The gold patch must resolve the task, which needs the environment to build and PASS_TO_PASS to pass.
+    A task that fails is dropped before the split."""
+    ok, detail = grade_swebench(task["task_id"], None, f"precheck-{task['task_id']}")
     append_csv(PRECHECK, PRECHECK_FIELDS, {"task_id": task["task_id"], "ok": int(ok), "detail": detail})
     print(f"{task['task_id']}: {'ok' if ok else 'DROP'} {detail}")
 
@@ -430,7 +377,7 @@ def served(gateway_url: str, session_id: str | None) -> tuple[list[str], float]:
     return sorted({r["model"] for r in rows}), sum(r["cost_usd"] or 0 for r in rows)
 
 
-def do_livecheck(task: dict, gateway_url: str, effort: str) -> None:
+def do_livecheck(task: dict, gateway_url: str) -> None:
     """Step 6: run the task through the gateway (ROUTER=own), asking for Opus, and record which models
     answered, as the gateway logged it. score.py compares that with the rung our router picks in the lookup."""
     if task.get("split") != "test":
@@ -446,11 +393,11 @@ def do_livecheck(task: dict, gateway_url: str, effort: str) -> None:
     opus = RUNG["opus"]
     container = start(task, {"ANTHROPIC_BASE_URL": gateway_url, "ANTHROPIC_AUTH_TOKEN": key})
     try:
-        lines, seconds, timed_out = agent(container, task["prompt"], opus, effort=effort)
+        lines, seconds, timed_out = agent(container, task["prompt"], opus)
         patch = diff(container, task)
         parsed = parse_stream(lines)
         error = run_error(parsed["result"], timed_out)
-        passed, grade_error = grade(container, task, patch, f"live-{task['task_id']}")
+        passed, grade_error = grade_swebench(task["task_id"], patch, f"live-{task['task_id']}")
     finally:
         stop(container)
     models, cost = served(gateway_url, parsed["session_id"])
@@ -483,7 +430,7 @@ def main() -> None:
     if args.precheck:
         do_precheck(task)
     elif args.via_gateway:
-        do_livecheck(task, args.via_gateway, RUNG["opus"].effort)
+        do_livecheck(task, args.via_gateway)
     elif args.rung:
         do_run(task, args.rung, args.rerun, args.dry_run)
     else:

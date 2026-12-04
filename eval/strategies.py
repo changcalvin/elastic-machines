@@ -13,6 +13,8 @@ import random
 import statistics
 from typing import Callable, NamedTuple, Optional
 
+from common import RUNG_NAMES as RUNGS  # cheapest first, the same order as gateway.policy.TIERS
+
 ROUND_UP_ERRORS = ("api_400", "api_404")
 
 
@@ -73,9 +75,6 @@ def _add(a, b):
 
 # ---------- the pickers ----------
 
-RUNGS = ["haiku", "haiku-high", "sonnet", "opus"]  # same order as gateway.policy.TIERS
-
-
 def words(prompt: str) -> int:
     return len(prompt.split())
 
@@ -101,14 +100,10 @@ def bootstrap_indices(n: int, draws: int = 10_000, seed: int = 0) -> list[list[i
     return [[rng.randrange(n) for _ in range(n)] for _ in range(draws)]
 
 
-def percentile(values: list[float], q: float) -> float:
-    """Linear-interpolated percentile, q in [0, 1]."""
-    ordered = sorted(values)
-    if not ordered:
-        return math.nan
-    pos = q * (len(ordered) - 1)
-    lo, hi = math.floor(pos), math.ceil(pos)
-    return ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo)
+def middle_95(values: list[float]) -> tuple[float, float]:
+    """The 2.5th and 97.5th percentiles, interpolated between the sorted values."""
+    cuts = statistics.quantiles(values, n=40, method="inclusive")
+    return cuts[0], cuts[-1]
 
 
 def cost_per_completed(outcomes: list[Outcome]) -> Optional[float]:
@@ -126,14 +121,13 @@ def cost_interval(outcomes: list[Outcome], draws: list[list[int]]) -> tuple[Opti
             values.append(sum(outcomes[i].cost for i in idx) / passed)
     if not values:
         return None, None
-    return percentile(values, 0.025), percentile(values, 0.975)
+    return middle_95(values)
 
 
 def paired_difference_interval(ours: list[Outcome], opus: list[Outcome], draws: list[list[int]]) -> tuple[float, float]:
     """95% bootstrap interval on (completion rate − Opus's), resampling tasks so the pairing is kept."""
     n = len(ours)
-    diffs = [sum(ours[i].passed - opus[i].passed for i in idx) / n for idx in draws]
-    return percentile(diffs, 0.025), percentile(diffs, 0.975)
+    return middle_95([sum(ours[i].passed - opus[i].passed for i in idx) / n for idx in draws])
 
 
 def discordant(ours: list[Outcome], opus: list[Outcome]) -> tuple[int, int]:

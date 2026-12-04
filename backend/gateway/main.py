@@ -216,7 +216,7 @@ async def admin_replay():
 
 @app.get("/admin/quality", dependencies=[Depends(require_admin)])
 async def admin_quality():
-    return {**store.quality(), "sample_rate": shadow.RATE, "daily_budget_usd": shadow.DAILY_BUDGET_USD}
+    return {**store.quality(), "sample_rate": shadow.RATE}
 
 
 @app.get("/admin/requests", dependencies=[Depends(require_admin)])
