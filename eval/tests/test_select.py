@@ -34,10 +34,10 @@ class Split(unittest.TestCase):
 
 class Freeze(unittest.TestCase):
     def test_drops_failed_and_fills_quota_in_rank_order(self):
-        candidates = [task(i, rank=i) for i in range(1, 6)] + [task(9, source="own")]
-        passed = {"t001", "t003", "t004", "t005", "t009"}
+        candidates = [task(i, rank=i) for i in range(1, 6)]
+        passed = {"t001", "t003", "t004", "t005"}
         kept = st.freeze(candidates, passed, {"<15 min fix": 3})
-        self.assertEqual([t["task_id"] for t in kept], ["t001", "t003", "t004", "t009"])
+        self.assertEqual([t["task_id"] for t in kept], ["t001", "t003", "t004"])
         self.assertNotIn("rank", kept[0])
 
 

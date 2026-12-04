@@ -1,4 +1,3 @@
-import math
 import unittest
 
 from helpers import gateway_module
@@ -68,9 +67,9 @@ class Stats(unittest.TestCase):
         self.assertEqual(s.five_point_verdict(-0.2, 0.1), "inconclusive")
         self.assertEqual(s.five_point_verdict(-0.4, -0.1), "fail")
 
-    def test_percentile(self):
-        self.assertEqual(s.percentile([1, 2, 3, 4, 5], 0.5), 3)
-        self.assertAlmostEqual(s.percentile([0, 10], 0.25), 2.5)
+    def test_middle_95(self):
+        self.assertEqual(s.middle_95(list(range(41))), (1, 39))
+        self.assertEqual(s.middle_95([0, 40]), (1, 39))
 
     def test_bootstrap_cost_interval_brackets_point(self):
         outs = [s.Outcome(str(i), "sonnet", i % 3 != 0, 0.5 + i / 100, 1, 1) for i in range(25)]
@@ -90,7 +89,6 @@ class Stats(unittest.TestCase):
         outs = [s.Outcome("a", "haiku", False, 0.1, 1, 1)]
         self.assertIsNone(s.cost_per_completed(outs))
         self.assertEqual(s.cost_interval(outs, s.bootstrap_indices(1, 10)), (None, None))
-        self.assertTrue(math.isnan(s.percentile([], 0.5)))
 
 
 if __name__ == "__main__":
