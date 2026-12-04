@@ -1,6 +1,6 @@
 """Choose the eval's tasks, then freeze the train/test split. Two steps, with the precheck between them:
 
-    python eval/select_tasks.py candidates            # → candidates.json, SWE-bench sample + own_tasks.json
+    python eval/select_tasks.py candidates            # → candidates.json, a SWE-bench sample
     python eval/run.py <task_id> --precheck           # for each candidate (Docker; costs no API credit)
     python eval/select_tasks.py freeze                # → tasks.json, the split. Once, before any scored run
 
@@ -14,12 +14,6 @@ SWE-bench tasks are sampled across difficulty buckets, with more than needed so 
 won't build can be dropped. `freeze` keeps tasks that passed the precheck, takes each bucket's quota in
 the sampled order, splits 40 train / 25 test stratified by source and difficulty, and marks 5 train
 tasks as the pilot. Everything is seeded, so the same inputs give the same files.
-
-Own-repo tasks go in own_tasks.json, a list of objects with: task_id, source "own", difficulty (same
-buckets), repo_path, base_commit (the commit before the fix), image (a Docker image with the project's
-runtime), setup (shell, optional), prompt (the issue or commit message through PROMPT_TEMPLATE),
-test_patch (the fix's test changes, as a diff), test_cmd (exits 0 when the fix's tests and the rest of the
-suite pass) and precheck_cmd (exits 0 on the untouched repo for the tests that should already pass).
 """
 from __future__ import annotations
 
@@ -47,7 +41,6 @@ BUCKETS = ["<15 min fix", "15 min - 1 hour", "1-4 hours", ">4 hours"]
 QUOTA = {"<15 min fix": 16, "15 min - 1 hour": 20, "1-4 hours": 12, ">4 hours": 2}
 OVERSAMPLE = 1.5  # spares per bucket, for tasks the precheck drops
 MAX_PER_REPO = 0.3  # Django is 46% of Verified; keep any one repo under this share of the candidates
-OWN_TASKS = EVAL_DIR / "own_tasks.json"
 TEST_SHARE = 25 / 65
 PILOT = 5
 
@@ -127,13 +120,11 @@ def freeze(candidates: list[dict], passed: set[str], quota: dict[str, int]) -> l
     for bucket in BUCKETS:
         ranked = sorted((c for c in swe if c["difficulty"] == bucket), key=lambda c: c["rank"])
         keep += ranked[: quota.get(bucket, 0)]
-    keep += [c for c in candidates if c["source"] == "own" and c["task_id"] in passed]
     return [{k: v for k, v in task.items() if k != "rank"} for task in keep]
 
 
 def cmd_candidates(args) -> None:
-    own = load_tasks(OWN_TASKS) if OWN_TASKS.exists() else []
-    candidates = sample_swebench(fetch(), QUOTA, exclude_repos=set(args.exclude_repo or [])) + own
+    candidates = sample_swebench(fetch(), QUOTA, exclude_repos=set(args.exclude_repo or []))
     CANDIDATES.write_text(json.dumps({"seed": SEED, "quota": QUOTA, "tasks": candidates}, indent=1) + "\n")
     by_bucket = defaultdict(int)
     for c in candidates:
@@ -179,7 +170,7 @@ def cmd_freeze(args) -> None:
     with open(PRECHECK, newline="") as f:
         passed = {r["task_id"] for r in csv.DictReader(f) if r["ok"] == "1"}
     candidates = load_tasks(CANDIDATES)
-    # --keep-spares: no own-repo tasks were made, so keep every SWE-bench candidate that passed instead.
+    # --keep-spares: keep every candidate that passed, not just the quota.
     quota = {b: sum(c["difficulty"] == b for c in candidates) for b in BUCKETS} if args.keep_spares else QUOTA
     tasks = stratified_split(freeze(candidates, passed, quota), TEST_SHARE, PILOT)
     note = ("Frozen before any scored run. The only source of truth for the split: nothing is tuned on test, "

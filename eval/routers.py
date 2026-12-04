@@ -64,7 +64,6 @@ def read_labels(path: Path) -> list[dict]:
 def out_of_fold(train: list[dict], extra: list[dict]) -> dict[str, float]:
     """Each train task's score from a model that never saw it."""
     gateway_path()
-    sys.path.insert(0, str(EVAL_DIR.parent / "backend"))
     from sklearn.model_selection import StratifiedKFold
     from train_router import pipeline
 

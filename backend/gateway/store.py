@@ -4,7 +4,7 @@ import os
 import sqlite3
 import time
 
-from .tuning import DEFAULT_RUNG, TARGET, TIGHTEN_AT, TOP_RUNG, Segment, wilson
+from .tuning import DEFAULT_RUNG, Segment, wilson
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS conversations (
@@ -198,15 +198,12 @@ ORDER BY requests DESC
 
 
 def summary() -> dict:
-    mix: dict[str, dict[str, int]] = {}
-    for row in db.execute("SELECT team, tier, COUNT(*) AS n FROM requests WHERE tier IS NOT NULL GROUP BY team, tier"):
-        mix.setdefault(row["team"], {})[row["tier"]] = row["n"]
     checks = dict(db.execute("SELECT team, SUM(shadow_usd + judge_usd) FROM checks GROUP BY team").fetchall())
     teams = db.execute(TOTALS + " GROUP BY team ORDER BY spend_usd DESC")
     return {
         "total": {**db.execute(TOTALS).fetchone(), "checks_usd": sum(checks.values())},
         "teams": [
-            {**row, "tiers": mix.get(row["team"], {}), "checks_usd": checks.get(row["team"], 0.0)}
+            {**row, "checks_usd": checks.get(row["team"], 0.0)}
             for row in map(dict, teams)
         ],
         "signals": [dict(row) for row in db.execute(SIGNALS)],
@@ -245,7 +242,7 @@ def quality() -> dict:
     ]
 
     segments = []
-    for row in db.execute("SELECT name, rung, tighten FROM segments ORDER BY name LIKE 'team:%', rung DESC, name"):
+    for row in db.execute("SELECT name, rung FROM segments ORDER BY name LIKE 'team:%', rung DESC, name"):
         kind, _, name = row["name"].partition(":")
         matching = [r for r in recent if r[kind] == name]
         segments.append({
@@ -253,18 +250,14 @@ def quality() -> dict:
             "name": name,
             "rung": row["rung"],
             "default_rung": DEFAULT_RUNG,
-            "at_limit": row["rung"] == TOP_RUNG and row["tighten"] >= TIGHTEN_AT,
             **estimate(sum(r["verdict"] == "worse" for r in matching), len(matching)),
         })
 
     return {
-        "target": TARGET,
-        "rolling": ROLLING_CHECKS,
         "overall": estimate(sum(r["verdict"] == "worse" for r in recent), len(recent)),
         "segments": segments,
         "trend": trend,
         "moves": moves,
-        "spent_today_usd": spent_today(),
     }
 
 
