@@ -1066,3 +1066,10 @@ def test_coverage_labels_cut_off_and_long_prompt_cheaper_answers(net, stop_reaso
     net.usage = usage
     ask()
     assert last_logged()["coverage"] == expected
+
+
+# --- haiku's long-prompt output rate, which the existing pricing test never asserts with output ---
+
+def test_haiku_long_prompt_charges_the_long_output_rate():
+    cost = cost_usd("claude-haiku-5-5", {"input_tokens": 100_001, "output_tokens": 1_000})
+    assert cost == pytest.approx((100_001 * 0.50 + 1_000 * 2.50) / 1e6)
