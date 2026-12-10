@@ -1050,3 +1050,19 @@ def test_judge_declining_is_recorded_as_failed_and_does_not_move_the_router(chec
     assert row["judge_usd"] > 0  # the judge was paid: a decline, not a transport error
     assert store.db.execute("SELECT COUNT(*) FROM segments").fetchone()[0] == 0  # learn() never ran
     assert store.db.execute("SELECT COUNT(*) FROM moves").fetchone()[0] == 0
+
+
+# --- the two coverage labels the existing coverage test doesn't exercise ---
+
+@pytest.mark.parametrize(
+    "stop_reason, usage, expected",
+    [
+        ("max_tokens", {"input_tokens": 100, "output_tokens": 50}, "unfinished"),
+        ("end_turn", {"input_tokens": 60_000, "output_tokens": 50}, "long_prompt"),
+    ],
+)
+def test_coverage_labels_cut_off_and_long_prompt_cheaper_answers(net, stop_reason, usage, expected):
+    net.stop_reason = stop_reason
+    net.usage = usage
+    ask()
+    assert last_logged()["coverage"] == expected
