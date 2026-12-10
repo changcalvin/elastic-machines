@@ -386,6 +386,14 @@ def test_unrouted_models_and_images_pass_through_as_received(net):
     assert net.jev_calls == []
 
 
+def test_document_content_passes_through_unrouted(net):
+    document = {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": "AA=="}}
+    ask(messages=[{"role": "user", "content": [document]}])
+    assert net.sent()["model"] == "claude-opus-5-5"  # unchanged: a document request is never routed down
+    assert last_logged()["route"] == "passthrough"
+    assert net.jev_calls == []
+
+
 def test_gateway_key_is_swapped_and_anthropic_headers_are_forwarded(net):
     ask(headers={"anthropic-beta": "new-capability-2099", "authorization": "Bearer also-client"})
     sent = net.claude_calls[-1]
