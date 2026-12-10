@@ -578,6 +578,52 @@
         line-height: 1.45;
       }
 
+      /* Reserved 16:9 frame for the demo video (dropped in later). Height-driven so it keeps
+         its ratio and always fits the viewport; the real <video> reuses .videoframe sizing. */
+      .videoslot,
+      .videoframe {
+        width: auto;
+        height: min(58vh, 520px);
+        aspect-ratio: 16 / 9;
+        max-width: 94vw;
+        border-radius: 14px;
+        margin: clamp(0.4rem, 1.5vh, 1rem) 0 0;
+      }
+      .videoslot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(0.4rem, 1.2vh, 0.9rem);
+        border: 2px dashed var(--accent);
+        background: repeating-linear-gradient(-45deg, var(--accent-soft) 0 10px, transparent 10px 20px);
+        color: var(--muted);
+        text-align: center;
+      }
+      .videoslot .play {
+        width: clamp(2.6rem, 6vw, 4.2rem);
+        height: clamp(2.6rem, 6vw, 4.2rem);
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--paper);
+        display: grid;
+        place-items: center;
+        font-size: clamp(1rem, 2.4vw, 1.6rem);
+        padding-left: 0.12em;
+      }
+      .videoslot .vhint {
+        font-family: var(--font-mono);
+        font-size: var(--small-size);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .videoframe {
+        display: block;
+        background: #000;
+        object-fit: contain;
+        border: 1px solid var(--rule);
+      }
+
       /* ===========================================
          CHROME — progress, dots, counter, hint, theme toggle
          =========================================== */
@@ -878,20 +924,24 @@
     </section>
 
     <!-- =======================================================================
-         SLIDE 5 — DEMO NARRATIVE
+         SLIDE 5 — DEMO (video reserved; dropped in later)
          ======================================================================= -->
     <section class="slide">
       <div class="slide-content">
-        <p class="eyebrow reveal">Demo narrative · ~7 minutes</p>
-        <h2 class="reveal">What to show, live and in order</h2>
-        <ol class="steps reveal">
-          <li><b>Problem (30s).</b> $36k/month, mostly Opus. Would a cheaper model have finished?</li>
-          <li><b>Before rollout (2m).</b> Dashboard replay on 52 held-out tasks: Opus 47 @ $0.144; Sonnet &amp; Haiku each 41, at 45% &amp; 93% less.</li>
-          <li><b>Live (3m).</b> Claude Code fixes a failing test through the gateway, Opus requested, <span class="mono">CONFIDENCE=0.94</span>. It scores 0.935 — just under the bar — so it stays on Opus. Test passed, $0.127.</li>
-          <li><b>After rollout (1m).</b> Quality section: re-asks and each session's last test run, per model.</li>
-          <li><b>Business (30s).</b> ~410 US accounts clear break-even; we charge 20% of verified net savings.</li>
-        </ol>
-        <p class="foot reveal">Say it on stage: when the router isn't sure, it keeps the model you asked for. At 0.9 this session would go to Sonnet — that's always-Sonnet, which the eval rejected.</p>
+        <p class="eyebrow reveal">Live demo</p>
+        <h2 class="reveal">The gateway routing a real Claude&nbsp;Code session.</h2>
+        <!-- VIDEO GOES HERE. When the recording is ready, replace the whole .videoslot
+             <div> below with:
+               <video class="videoframe reveal" controls playsinline src="demo-day-assets/demo.mp4"></video>
+             Put the file in demo/demo-day-assets/ (create the folder) and keep the 16:9 frame. -->
+        <div class="videoslot reveal" role="img" aria-label="Reserved space for the demo video">
+          <span class="play" aria-hidden="true">▶</span>
+          <span class="vhint">demo video goes here</span>
+        </div>
+        <p class="foot reveal">
+          Running order: problem → before-rollout dashboard → live bugfix through the gateway (Opus requested,
+          <span class="mono">CONFIDENCE=0.94</span> → stays on Opus, test passes) → after-rollout quality → business.
+        </p>
       </div>
     </section>
 
