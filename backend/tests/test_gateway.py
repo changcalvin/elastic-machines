@@ -49,6 +49,7 @@ class FakeNetwork:
         self.claude_status = [200]  # consumed one per call; the last value repeats
         self.claude_raises = None  # set to an httpx error to make the Claude call fail at the transport
         self.usage = {"input_tokens": 100, "output_tokens": 50}
+        self.stream_stop_reason = None  # overrides stop_reason for streamed responses only (e.g. a truncated reference)
         self.jev_calls = []
         self.claude_calls = []
 
@@ -66,7 +67,7 @@ class FakeNetwork:
         body = json.loads(request.content)
         stop = self.stop_reason
         if body.get("stream"):
-            return httpx.Response(200, content=chunked(sse(body["model"], stop)), headers={"content-type": "text/event-stream"})
+            return httpx.Response(200, content=chunked(sse(body["model"], self.stream_stop_reason or stop)), headers={"content-type": "text/event-stream"})
         return httpx.Response(
             200,
             json={
@@ -625,6 +626,18 @@ def test_unreachable_upstream_during_a_check_is_recorded(net, checked):
     assert ask().status_code == 200
     assert check_rows()[0]["verdict"] == "no_reference"
     assert checked.calls == []
+
+
+def test_a_truncated_reference_answer_is_not_judged(net, checked):
+    # The reference call returns 200 but the requested model's own answer is cut off (not end_turn),
+    # so there's nothing sound to compare against: record no_reference and never call the judge.
+    net.stream_stop_reason = "max_tokens"  # streamed reference only; the cheaper answer still finishes
+    assert ask().status_code == 200
+    row = check_rows()[0]
+    assert row["verdict"] == "no_reference"
+    assert row["shadow_usd"] > 0  # the reference was fetched (200), unlike the unreachable case above
+    assert checked.calls == []  # the judge was never asked
+    assert store.db.execute("SELECT COUNT(*) FROM segments").fetchone()[0] == 0  # learn() never ran
 
 
 def test_prompt_and_answers_are_never_stored(net, checked):
