@@ -304,6 +304,14 @@ def test_system_reminder_after_the_prompt_does_not_hide_a_reask(net):
     assert last_logged()["route"] == "escalated"
 
 
+def test_the_same_prompt_after_the_reask_window_is_not_a_reask(net):
+    ask()
+    store.db.execute("UPDATE conversations SET last_at = last_at - ?", (router.REASK_WINDOW_S + 1,))
+    ask()  # the same prompt again, but the 30-minute re-ask window has passed
+    assert last_logged()["route"] == "sticky"  # a fresh turn, not an escalation
+    assert last_logged()["tier"] == "haiku"
+
+
 def test_jev_failure_rounds_up_to_the_requested_model(net):
     net.jev_status = 500
     ask()
