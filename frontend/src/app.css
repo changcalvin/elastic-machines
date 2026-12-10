@@ -394,6 +394,81 @@ tr.ours th {
   white-space: nowrap;
 }
 
+/* Rolling judged-quality over recent checks, with a dashed vertical wherever routing tightened or eased. */
+.trend {
+  margin: 0.75rem 0 0;
+}
+
+.trend-plot {
+  display: block;
+  width: 100%;
+  height: 4.5rem;
+  overflow: visible;
+}
+
+.trend-band {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: none;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend-move {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A tightening is the event that matters, so it reads in ink; an easing sits back as context. */
+.trend-move.tightened {
+  stroke: var(--ink);
+}
+
+.trend-move.eased {
+  stroke: var(--context);
+}
+
+.trend-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
+}
+
+.trend-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.trend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.trend-key::before {
+  content: "";
+  width: 0.9rem;
+  border-top: 2px dashed currentColor;
+}
+
+.trend-key.tightened {
+  color: var(--ink);
+}
+
+.trend-key.eased {
+  color: var(--context);
+}
+
 /* Section navigation. Content and its order are unchanged: these are plain in-page anchors.
    Narrow screens get a slim sticky bar under the header; it never covers content, which flows past it. */
 .section-nav {
