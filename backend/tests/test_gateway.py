@@ -47,6 +47,8 @@ class FakeNetwork:
         self.jev_status = 200
         self.stop_reason = "end_turn"
         self.claude_status = [200]  # consumed one per call; the last value repeats
+        self.claude_raises = None  # set to an httpx error to make the Claude call fail at the transport
+        self.usage = {"input_tokens": 100, "output_tokens": 50}
         self.jev_calls = []
         self.claude_calls = []
 
@@ -56,6 +58,8 @@ class FakeNetwork:
             return httpx.Response(self.jev_status, json={"answers": self.answers, "usage": {"input_tokens": 1000}})
 
         self.claude_calls.append(request)
+        if self.claude_raises:
+            raise self.claude_raises
         status = self.claude_status.pop(0) if len(self.claude_status) > 1 else self.claude_status[0]
         if status != 200:
             return httpx.Response(status, json={"type": "error", "error": {"message": "nope"}}, headers={"retry-after": "7"})
@@ -69,7 +73,7 @@ class FakeNetwork:
                 "model": body["model"],
                 "content": [{"type": "text", "text": f"answer from {body['model']}"}],
                 "stop_reason": stop,
-                "usage": {"input_tokens": 100, "output_tokens": 50},
+                "usage": self.usage,
             },
         )
 
@@ -102,6 +106,7 @@ class FakeJudge:
     def __init__(self):
         self.winner = "same"
         self.status = 200
+        self.stop_reason = "end_turn"  # set to "refusal" to make the judge decline at 200
         self.calls = []
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
@@ -120,7 +125,7 @@ class FakeJudge:
                 "role": "assistant",
                 "model": "claude-opus-5-5",
                 "content": [{"type": "text", "text": json.dumps({"better": better})}],
-                "stop_reason": "end_turn",
+                "stop_reason": self.stop_reason,
                 "stop_sequence": None,
                 "usage": {"input_tokens": 400, "output_tokens": 20},
             },
