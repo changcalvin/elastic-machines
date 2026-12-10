@@ -1028,3 +1028,13 @@ def test_count_tokens_unreachable_is_502(net):
     response = count_tokens()
     assert response.status_code == 502
     assert response.json()["error"]["message"] == "could not reach the Claude API"
+
+
+# --- the main path when the Claude API can't be reached at all (a transport error, not a status) ---
+
+def test_upstream_unreachable_on_messages_is_logged_as_502(net):
+    net.claude_raises = httpx.ConnectError("down")  # Jev still answers; the upstream send is what fails
+    response = ask()
+    assert response.status_code == 502
+    assert response.json()["error"]["message"] == "could not reach the Claude API"
+    assert last_logged()["status"] == 502  # the request is still logged
