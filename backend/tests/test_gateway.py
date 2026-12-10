@@ -1038,3 +1038,15 @@ def test_upstream_unreachable_on_messages_is_logged_as_502(net):
     assert response.status_code == 502
     assert response.json()["error"]["message"] == "could not reach the Claude API"
     assert last_logged()["status"] == 502  # the request is still logged
+
+
+# --- the judge returning 200 but declining to pick (distinct from a judge HTTP error) ---
+
+def test_judge_declining_is_recorded_as_failed_and_does_not_move_the_router(checked):
+    checked.stop_reason = "refusal"
+    assert ask().status_code == 200
+    row = check_rows()[0]
+    assert row["verdict"] == "failed"
+    assert row["judge_usd"] > 0  # the judge was paid: a decline, not a transport error
+    assert store.db.execute("SELECT COUNT(*) FROM segments").fetchone()[0] == 0  # learn() never ran
+    assert store.db.execute("SELECT COUNT(*) FROM moves").fetchone()[0] == 0
