@@ -469,6 +469,38 @@ tr.ours th {
   color: var(--context);
 }
 
+/* Narrow screens: let wide tables scroll sideways with an edge hint, and keep the first column in view.
+   Desktop keeps the current table experience; all of this is scoped to small viewports. */
+@media (max-width: 40rem) {
+  .scroll {
+    /* Scroll shadows (Lea Verou): a soft fade on whichever edge still has content, gone at the ends. */
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent) left center,
+      linear-gradient(to left, var(--paper) 30%, transparent) right center,
+      radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) left center,
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right center;
+    background-repeat: no-repeat;
+    background-size:
+      2.5rem 100%,
+      2.5rem 100%,
+      0.85rem 100%,
+      0.85rem 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  /* The row's label column stays put while the figures scroll, so every row keeps its name. */
+  .scroll th:first-child,
+  .scroll td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--paper);
+  }
+
+  .scroll thead th:first-child {
+    z-index: 1;
+  }
+}
+
 /* Section navigation. Content and its order are unchanged: these are plain in-page anchors.
    Narrow screens get a slim sticky bar under the header; it never covers content, which flows past it. */
 .section-nav {
