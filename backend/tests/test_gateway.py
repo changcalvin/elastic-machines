@@ -1000,3 +1000,31 @@ def test_summary_stays_fast_as_conversations_grow(net):
     signals = store.summary()["signals"]
     assert time.perf_counter() - started < 1.0
     assert signals[0]["conversations"] == 10_000
+
+
+# --- count_tokens: a whole public endpoint that had no coverage ---
+
+def count_tokens(key="good-key", headers=None):
+    body = {"model": "claude-opus-5-5", "messages": [{"role": "user", "content": "hi"}]}
+    return call("POST", "/v1/messages/count_tokens", json=body, headers={"x-api-key": key, **(headers or {})})
+
+
+def test_count_tokens_rejects_bad_key(net):
+    assert count_tokens(key="wrong").status_code == 401
+    assert net.claude_calls == []
+
+
+def test_count_tokens_passes_through_with_the_upstream_key(net):
+    response = count_tokens()
+    assert response.status_code == 200
+    assert net.jev_calls == []  # token counting is forwarded, never routed
+    assert len(net.claude_calls) == 1
+    assert net.claude_calls[-1].headers["x-api-key"] == "sk-upstream"
+    assert net.claude_calls[-1].url.path == "/v1/messages/count_tokens"
+
+
+def test_count_tokens_unreachable_is_502(net):
+    net.claude_raises = httpx.ConnectError("down")
+    response = count_tokens()
+    assert response.status_code == 502
+    assert response.json()["error"]["message"] == "could not reach the Claude API"
