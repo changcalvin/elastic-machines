@@ -139,7 +139,7 @@ function IntervalPlot({ strategy, max, reference }: { strategy: Strategy; max: n
 function ReplaySection({ replay, problem }: { replay: Replay | null; problem: string }) {
   if (!replay) {
     return (
-      <section aria-labelledby="replay-title">
+      <section id="before" aria-labelledby="replay-title">
         <p className="eyebrow">Before rollout</p>
         <h1 id="replay-title">Replay your team's tasks on each model before routing any of them.</h1>
         <p className="quiet">{problem || "Loading the replay report."}</p>
@@ -156,7 +156,7 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
   const ourSaving = ours && saving(ours);
 
   return (
-    <section aria-labelledby="replay-title">
+    <section id="before" aria-labelledby="replay-title">
       <p className="eyebrow">Before rollout: replay on {replay.tasks} held-out tasks</p>
       <h1 id="replay-title">
         {ours && ours.cost_per_completed_usd !== null && ourSaving != null
@@ -230,7 +230,7 @@ function LiveSection({ summary }: { summary: Summary }) {
   const spentWithOverhead = (t: Totals) => t.spend_usd + t.router_usd + t.checks_usd;
   if (total.requests === 0) {
     return (
-      <section aria-labelledby="live-title">
+      <section id="after" aria-labelledby="live-title">
         <h2 id="live-title">After rollout: live traffic</h2>
         <p className="quiet">
           Nothing has gone through the gateway yet. Point Claude Code at it (README, step 5) and this fills in as
@@ -242,7 +242,7 @@ function LiveSection({ summary }: { summary: Summary }) {
 
   const spent = spentWithOverhead(total);
   return (
-    <section aria-labelledby="live-title">
+    <section id="after" aria-labelledby="live-title">
       <h2 id="live-title">After rollout: live traffic</h2>
       <p className="lede">
         Spent {usd(spent)}. Sending every request to the model it asked for would have cost {usd(total.baseline_usd)}.
@@ -315,7 +315,7 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
   const tested = coverage.reduce((n, row) => n + row.in_tested_sessions, 0);
 
   return (
-    <section aria-labelledby="quality-title">
+    <section id="quality" aria-labelledby="quality-title">
       <h2 id="quality-title">Is quality holding?</h2>
       {signals.length === 0 ? (
         <p className="quiet">No routed conversations yet.</p>
@@ -437,10 +437,62 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
   );
 }
 
+// The page's three sections, in document order. Labels match each section's own heading.
+const SECTIONS = [
+  { id: "before", label: "Before rollout" },
+  { id: "after", label: "After rollout" },
+  { id: "quality", label: "Quality" },
+] as const;
+
+/** The section crossing the middle of the viewport, for the nav's current marker. Re-observes when
+ *  `ready` flips, since the after/quality sections only mount once the summary has loaded. */
+function useActiveSection(ready: boolean) {
+  const [active, setActive] = useState<string>(SECTIONS[0].id);
+  useEffect(() => {
+    const onscreen = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) onscreen.add(entry.target.id);
+          else onscreen.delete(entry.target.id);
+        }
+        const current = SECTIONS.find((s) => onscreen.has(s.id)); // topmost in document order
+        if (current) setActive(current.id);
+      },
+      { rootMargin: "-45% 0px -45% 0px" }, // "active" is whatever sits across the viewport's middle band
+    );
+    for (const { id } of SECTIONS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [ready]);
+  return active;
+}
+
+/** A link per section: a sticky top bar on narrow screens, a fixed left rail on wide ones (see app.css).
+ *  Plain anchors, so a click scrolls to the section and content stays in place — no tabs, nothing hidden. */
+function SectionNav({ active }: { active: string }) {
+  return (
+    <nav className="section-nav" aria-label="Dashboard sections">
+      <ul>
+        {SECTIONS.map((s) => (
+          <li key={s.id}>
+            <a href={`#${s.id}`} className={active === s.id ? "current" : undefined} aria-current={active === s.id ? "true" : undefined}>
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export default function App() {
   const [summary, problem] = useAdmin<Summary>("/admin/summary");
   const [quality] = useAdmin<Quality>("/admin/quality");
   const [replay, replayProblem] = useAdmin<Replay>("/admin/replay");
+  const active = useActiveSection(summary != null);
 
   return (
     <div className="page">
@@ -448,6 +500,7 @@ export default function App() {
         <span className="brand">Elastic Machines</span>
         <span className="quiet">Claude Code spend and quality</span>
       </header>
+      <SectionNav active={active} />
       <main>
         {problem && (
           <p className="notice" role="alert">
