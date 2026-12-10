@@ -47,6 +47,9 @@ class FakeNetwork:
         self.jev_status = 200
         self.stop_reason = "end_turn"
         self.claude_status = [200]  # consumed one per call; the last value repeats
+        self.claude_raises = None  # set to an httpx error to make the Claude call fail at the transport
+        self.usage = {"input_tokens": 100, "output_tokens": 50}
+        self.stream_stop_reason = None  # overrides stop_reason for streamed responses only (e.g. a truncated reference)
         self.jev_calls = []
         self.claude_calls = []
 
@@ -56,20 +59,22 @@ class FakeNetwork:
             return httpx.Response(self.jev_status, json={"answers": self.answers, "usage": {"input_tokens": 1000}})
 
         self.claude_calls.append(request)
+        if self.claude_raises:
+            raise self.claude_raises
         status = self.claude_status.pop(0) if len(self.claude_status) > 1 else self.claude_status[0]
         if status != 200:
             return httpx.Response(status, json={"type": "error", "error": {"message": "nope"}}, headers={"retry-after": "7"})
         body = json.loads(request.content)
         stop = self.stop_reason
         if body.get("stream"):
-            return httpx.Response(200, content=chunked(sse(body["model"], stop)), headers={"content-type": "text/event-stream"})
+            return httpx.Response(200, content=chunked(sse(body["model"], self.stream_stop_reason or stop)), headers={"content-type": "text/event-stream"})
         return httpx.Response(
             200,
             json={
                 "model": body["model"],
                 "content": [{"type": "text", "text": f"answer from {body['model']}"}],
                 "stop_reason": stop,
-                "usage": {"input_tokens": 100, "output_tokens": 50},
+                "usage": self.usage,
             },
         )
 
@@ -102,6 +107,7 @@ class FakeJudge:
     def __init__(self):
         self.winner = "same"
         self.status = 200
+        self.stop_reason = "end_turn"  # set to "refusal" to make the judge decline at 200
         self.calls = []
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
@@ -120,7 +126,7 @@ class FakeJudge:
                 "role": "assistant",
                 "model": "claude-opus-5-5",
                 "content": [{"type": "text", "text": json.dumps({"better": better})}],
-                "stop_reason": "end_turn",
+                "stop_reason": self.stop_reason,
                 "stop_sequence": None,
                 "usage": {"input_tokens": 400, "output_tokens": 20},
             },
@@ -299,6 +305,33 @@ def test_system_reminder_after_the_prompt_does_not_hide_a_reask(net):
     assert last_logged()["route"] == "escalated"
 
 
+def test_the_same_prompt_after_the_reask_window_is_not_a_reask(net):
+    ask()
+    store.db.execute("UPDATE conversations SET last_at = last_at - ?", (router.REASK_WINDOW_S + 1,))
+    ask()  # the same prompt again, but the 30-minute re-ask window has passed
+    assert last_logged()["route"] == "sticky"  # a fresh turn, not an escalation
+    assert last_logged()["tier"] == "haiku"
+
+
+def test_a_reask_at_the_ceiling_cannot_escalate_above_it(net):
+    net.jev_status = 500  # Jev down, so the session rounds up to the requested model (Opus, the ceiling)
+    ask()
+    assert last_logged()["route"] == "round_up"
+    ask()  # the same prompt again: already at the ceiling, so there is nowhere to escalate to
+    assert last_logged()["route"] == "sticky"
+    assert net.sent()["model"] == "claude-opus-5-5"
+    assert len(net.jev_calls) == 1  # the sticky turn doesn't ask Jev again
+
+
+def test_a_later_turn_requesting_a_cheaper_model_lowers_the_ceiling(net):
+    net.answers = jev_answers((0, 0, 0, 1))  # a hard task: with Opus requested the session sits on Opus
+    ask(model="claude-opus-5-5")
+    assert net.sent()["model"] == "claude-opus-5-5"
+    ask(model="claude-sonnet-5-5")  # same conversation, now asking for Sonnet: the ceiling drops
+    assert net.sent()["model"] == "claude-sonnet-5-5"  # sticky tier is clamped down, never above the request
+    assert last_logged()["route"] == "sticky"
+
+
 def test_jev_failure_rounds_up_to_the_requested_model(net):
     net.jev_status = 500
     ask()
@@ -350,6 +383,14 @@ def test_unrouted_models_and_images_pass_through_as_received(net):
     body = '{"model":   "claude-opus-5-5", "max_tokens": 9, "messages": [{"role": "user", "content": [%s]}]}' % json.dumps(image)
     call("POST", "/v1/messages", content=body, headers={"x-api-key": "good-key"})
     assert net.claude_calls[-1].content == body.encode()
+    assert net.jev_calls == []
+
+
+def test_document_content_passes_through_unrouted(net):
+    document = {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": "AA=="}}
+    ask(messages=[{"role": "user", "content": [document]}])
+    assert net.sent()["model"] == "claude-opus-5-5"  # unchanged: a document request is never routed down
+    assert last_logged()["route"] == "passthrough"
     assert net.jev_calls == []
 
 
@@ -593,6 +634,18 @@ def test_unreachable_upstream_during_a_check_is_recorded(net, checked):
     assert ask().status_code == 200
     assert check_rows()[0]["verdict"] == "no_reference"
     assert checked.calls == []
+
+
+def test_a_truncated_reference_answer_is_not_judged(net, checked):
+    # The reference call returns 200 but the requested model's own answer is cut off (not end_turn),
+    # so there's nothing sound to compare against: record no_reference and never call the judge.
+    net.stream_stop_reason = "max_tokens"  # streamed reference only; the cheaper answer still finishes
+    assert ask().status_code == 200
+    row = check_rows()[0]
+    assert row["verdict"] == "no_reference"
+    assert row["shadow_usd"] > 0  # the reference was fetched (200), unlike the unreachable case above
+    assert checked.calls == []  # the judge was never asked
+    assert store.db.execute("SELECT COUNT(*) FROM segments").fetchone()[0] == 0  # learn() never ran
 
 
 def test_prompt_and_answers_are_never_stored(net, checked):
@@ -995,3 +1048,85 @@ def test_summary_stays_fast_as_conversations_grow(net):
     signals = store.summary()["signals"]
     assert time.perf_counter() - started < 1.0
     assert signals[0]["conversations"] == 10_000
+
+
+# --- count_tokens: a whole public endpoint that had no coverage ---
+
+def count_tokens(key="good-key", headers=None):
+    body = {"model": "claude-opus-5-5", "messages": [{"role": "user", "content": "hi"}]}
+    return call("POST", "/v1/messages/count_tokens", json=body, headers={"x-api-key": key, **(headers or {})})
+
+
+def test_count_tokens_rejects_bad_key(net):
+    assert count_tokens(key="wrong").status_code == 401
+    assert net.claude_calls == []
+
+
+def test_count_tokens_passes_through_with_the_upstream_key(net):
+    response = count_tokens()
+    assert response.status_code == 200
+    assert net.jev_calls == []  # token counting is forwarded, never routed
+    assert len(net.claude_calls) == 1
+    assert net.claude_calls[-1].headers["x-api-key"] == "sk-upstream"
+    assert net.claude_calls[-1].url.path == "/v1/messages/count_tokens"
+
+
+def test_count_tokens_unreachable_is_502(net):
+    net.claude_raises = httpx.ConnectError("down")
+    response = count_tokens()
+    assert response.status_code == 502
+    assert response.json()["error"]["message"] == "could not reach the Claude API"
+
+
+# --- the main path when the Claude API can't be reached at all (a transport error, not a status) ---
+
+def test_upstream_unreachable_on_messages_is_logged_as_502(net):
+    net.claude_raises = httpx.ConnectError("down")  # Jev still answers; the upstream send is what fails
+    response = ask()
+    assert response.status_code == 502
+    assert response.json()["error"]["message"] == "could not reach the Claude API"
+    assert last_logged()["status"] == 502  # the request is still logged
+
+
+# --- the judge returning 200 but declining to pick (distinct from a judge HTTP error) ---
+
+def test_judge_declining_is_recorded_as_failed_and_does_not_move_the_router(checked):
+    checked.stop_reason = "refusal"
+    assert ask().status_code == 200
+    row = check_rows()[0]
+    assert row["verdict"] == "failed"
+    assert row["judge_usd"] > 0  # the judge was paid: a decline, not a transport error
+    assert store.db.execute("SELECT COUNT(*) FROM segments").fetchone()[0] == 0  # learn() never ran
+    assert store.db.execute("SELECT COUNT(*) FROM moves").fetchone()[0] == 0
+
+
+# --- the two coverage labels the existing coverage test doesn't exercise ---
+
+@pytest.mark.parametrize(
+    "stop_reason, usage, expected",
+    [
+        ("max_tokens", {"input_tokens": 100, "output_tokens": 50}, "unfinished"),
+        ("end_turn", {"input_tokens": 60_000, "output_tokens": 50}, "long_prompt"),
+    ],
+)
+def test_coverage_labels_cut_off_and_long_prompt_cheaper_answers(net, stop_reason, usage, expected):
+    net.stop_reason = stop_reason
+    net.usage = usage
+    ask()
+    assert last_logged()["coverage"] == expected
+
+
+# --- haiku's long-prompt output rate, which the existing pricing test never asserts with output ---
+
+def test_haiku_long_prompt_charges_the_long_output_rate():
+    cost = cost_usd("claude-haiku-5-5", {"input_tokens": 100_001, "output_tokens": 1_000})
+    assert cost == pytest.approx((100_001 * 0.50 + 1_000 * 2.50) / 1e6)
+
+
+# --- the own router's strictness floor, which can force Opus even when Sonnet looks safe ---
+
+def test_own_tier_floor_forces_opus_even_when_sonnet_is_a_safe_bet():
+    from gateway.policy import own_tier
+
+    assert own_tier(0.99, confidence=0.9, floor=0) == 2  # confident Sonnet is enough
+    assert own_tier(0.99, confidence=0.9, floor=3) == 3  # a strictness floor still wins
