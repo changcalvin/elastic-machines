@@ -322,6 +322,15 @@ def test_a_reask_at_the_ceiling_cannot_escalate_above_it(net):
     assert len(net.jev_calls) == 1  # the sticky turn doesn't ask Jev again
 
 
+def test_a_later_turn_requesting_a_cheaper_model_lowers_the_ceiling(net):
+    net.answers = jev_answers((0, 0, 0, 1))  # a hard task: with Opus requested the session sits on Opus
+    ask(model="claude-opus-5-5")
+    assert net.sent()["model"] == "claude-opus-5-5"
+    ask(model="claude-sonnet-5-5")  # same conversation, now asking for Sonnet: the ceiling drops
+    assert net.sent()["model"] == "claude-sonnet-5-5"  # sticky tier is clamped down, never above the request
+    assert last_logged()["route"] == "sticky"
+
+
 def test_jev_failure_rounds_up_to_the_requested_model(net):
     net.jev_status = 500
     ask()
