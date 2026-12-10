@@ -1,6 +1,6 @@
 # Technical appendix
 
-Model choices, data sources, context and prompt strategy, and the engineering decisions behind Elastic Machines. The design in full is in [architecture.md](architecture.md), and the evaluation in [eval/eval.md](../eval/eval.md). Eval numbers are from the run finished on December 3, 2026 ([eval/report.md](../eval/report.md)).
+Model choices, data sources, context and prompt strategy, and the engineering decisions behind Elastic Machines. The evaluation is in [eval/eval.md](../eval/eval.md). Eval numbers are from the run finished on December 3, 2026 ([eval/report.md](../eval/report.md)).
 
 ## Model choices
 

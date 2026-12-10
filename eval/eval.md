@@ -148,7 +148,7 @@ Score these on `test` only, each picking one rung per task:
 
 - **Confidence.** For Jev and our router, sweep `confidence` from 0.5 to 0.99 on `train` and plot cost against completion. Pick the operating point on `train`, then report `test` at that point. The gateway takes the chosen value from its `CONFIDENCE` environment variable; `score.py` reads it from `operating_points.json`.
 - **Calling Jev.** Call it once per task and save the answers to `jev_answers.json`, so scoring never calls it twice.
-- **Expect the prompt-length rule to be a strong baseline.** On SWE-bench's difficulty ratings, prompt length alone predicts difficulty as well as our classifier does (AUC 0.61 vs 0.56; see `docs/architecture.md`).
+- **Expect the prompt-length rule to be a strong baseline.** On SWE-bench's difficulty ratings, prompt length alone predicts difficulty as well as our classifier does (AUC 0.61 vs 0.56; see `docs/appendix.md`).
 
 ## Metrics and statistics
 
