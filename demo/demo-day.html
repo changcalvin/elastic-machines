@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elastic Machines — Demo Day</title>
+
+    <!-- Fonts: Fraunces (editorial serif display) + Archivo (matches the dashboard) + IBM Plex Mono
+         for figures. Loaded from Google Fonts; if the projector is offline the stacks fall back to
+         Georgia / system-ui / ui-monospace, so the deck still reads cleanly. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ===========================================
+         THEME — Editorial data. Paper + one blue accent, echoing the product dashboard.
+         Light by default; dark via prefers-color-scheme or the T / toggle button.
+         =========================================== */
+      :root {
+        --paper: #f7f5f1;
+        --paper-2: #efece5;
+        --ink: #17191d;
+        --muted: #5a616c;
+        --rule: #d8d3c8;
+        --accent: #1f5fae;
+        --accent-soft: rgba(31, 95, 174, 0.12);
+        --good: #1f7a4d;
+        --warn: #9a5b00;
+        --shadow: rgba(23, 25, 29, 0.1);
+
+        --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+        --font-body: "Archivo", system-ui, -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        --duration: 0.6s;
+      }
+
+      :root[data-theme="dark"] {
+        --paper: #141619;
+        --paper-2: #1c1f24;
+        --ink: #ecedf0;
+        --muted: #a4abb6;
+        --rule: #2c3138;
+        --accent: #7fb0ec;
+        --accent-soft: rgba(127, 176, 236, 0.16);
+        --good: #74c79a;
+        --warn: #d8a24e;
+        --shadow: rgba(0, 0, 0, 0.4);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --paper: #141619;
+          --paper-2: #1c1f24;
+          --ink: #ecedf0;
+          --muted: #a4abb6;
+          --rule: #2c3138;
+          --accent: #7fb0ec;
+          --accent-soft: rgba(127, 176, 236, 0.16);
+          --good: #74c79a;
+          --warn: #d8a24e;
+          --shadow: rgba(0, 0, 0, 0.4);
+        }
+      }
+
+      /* ===========================================
+         BASE
+         =========================================== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* --- viewport-base.css (MANDATORY, included in full) --- */
+      html,
+      body {
+        height: 100%;
+        overflow-x: hidden;
+      }
+      html {
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+      }
+      .slide {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .slide-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-height: 100%;
+        overflow: hidden;
+        padding: var(--slide-padding);
+      }
+      :root {
+        --title-size: clamp(1.5rem, 5vw, 4rem);
+        --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+        --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+        --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+        --small-size: clamp(0.65rem, 1vw, 0.875rem);
+        --slide-padding: clamp(1rem, 4vw, 4rem);
+        --content-gap: clamp(0.5rem, 2vw, 2rem);
+        --element-gap: clamp(0.25rem, 1vw, 1rem);
+      }
+      .card,
+      .container,
+      .content-box {
+        max-width: min(90vw, 1000px);
+        max-height: min(80vh, 700px);
+      }
+      .feature-list,
+      .bullet-list {
+        gap: clamp(0.4rem, 1vh, 1rem);
+      }
+      .feature-list li,
+      .bullet-list li {
+        font-size: var(--body-size);
+        line-height: 1.4;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+      }
+      img,
+      .image-container {
+        max-width: 100%;
+        max-height: min(50vh, 400px);
+        object-fit: contain;
+      }
+      @media (max-height: 700px) {
+        :root {
+          --slide-padding: clamp(0.75rem, 3vw, 2rem);
+          --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+          --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+          --h2-size: clamp(1rem, 3vw, 1.75rem);
+        }
+      }
+      @media (max-height: 600px) {
+        :root {
+          --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+          --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+          --title-size: clamp(1.1rem, 4vw, 2rem);
+          --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+        }
+        .nav-dots,
+        .keyboard-hint,
+        .decorative {
+          display: none;
+        }
+      }
+      @media (max-height: 500px) {
+        :root {
+          --slide-padding: clamp(0.4rem, 2vw, 1rem);
+          --title-size: clamp(1rem, 3.5vw, 1.5rem);
+          --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+          --body-size: clamp(0.65rem, 1vw, 0.85rem);
+        }
+      }
+      @media (max-width: 600px) {
+        :root {
+          --title-size: clamp(1.25rem, 7vw, 2.5rem);
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.2s !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      /* --- end viewport-base.css --- */
+
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: var(--body-size);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .slide {
+        background:
+          radial-gradient(130% 90% at 100% 0%, var(--accent-soft) 0%, transparent 42%),
+          linear-gradient(var(--paper), var(--paper));
+      }
+      .slide:nth-child(even) {
+        background:
+          radial-gradient(120% 90% at 0% 100%, var(--accent-soft) 0%, transparent 44%),
+          linear-gradient(var(--paper-2), var(--paper-2));
+      }
+
+      ::selection {
+        background: var(--accent);
+        color: var(--paper);
+      }
+
+      /* ===========================================
+         TYPOGRAPHY & SHARED PIECES
+         =========================================== */
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: var(--small-size);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: clamp(0.5rem, 1.5vh, 1.25rem);
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+      }
+      .eyebrow::before {
+        content: "";
+        width: clamp(1.5rem, 4vw, 3rem);
+        height: 2px;
+        background: var(--accent);
+        display: inline-block;
+        flex: none;
+      }
+
+      h1,
+      h2 {
+        font-family: var(--font-display);
+        font-weight: 600;
+        line-height: 1.04;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: var(--title-size);
+      }
+      h2 {
+        font-size: var(--h2-size);
+        margin-bottom: clamp(0.5rem, 1.5vh, 1.25rem);
+        max-width: 22ch;
+      }
+      h2 .accent {
+        color: var(--accent);
+        font-style: italic;
+      }
+      p.lede {
+        font-size: clamp(0.9rem, 1.9vw, 1.4rem);
+        line-height: 1.45;
+        max-width: 34ch;
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+      strong,
+      b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .accent {
+        color: var(--accent);
+      }
+      .mono {
+        font-family: var(--font-mono);
+        font-feature-settings: "tnum" 1;
+      }
+
+      .bigstat {
+        font-family: var(--font-display);
+        font-size: clamp(2.6rem, 9vw, 6.5rem);
+        line-height: 0.92;
+        letter-spacing: -0.03em;
+        font-feature-settings: "tnum" 1;
+      }
+      .bigstat .unit {
+        font-size: 0.34em;
+        color: var(--muted);
+      }
+
+      ul.bullets {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.45rem, 1.5vh, 1.05rem);
+        max-width: 46ch;
+      }
+      ul.bullets li {
+        position: relative;
+        padding-left: 1.5em;
+        font-size: var(--body-size);
+        line-height: 1.38;
+      }
+      ul.bullets li::before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      li .sub {
+        display: block;
+        color: var(--muted);
+        font-size: 0.84em;
+        margin-top: 0.1em;
+      }
+
+      .cards {
+        display: grid;
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+        width: 100%;
+        max-width: 1000px;
+      }
+      .cards.three {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      }
+      .cards.two {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      }
+      .ic {
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: clamp(0.7rem, 1.6vw, 1.2rem);
+        box-shadow: 0 1px 0 var(--shadow);
+      }
+      .ic h3 {
+        font-family: var(--font-body);
+        font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+        font-weight: 600;
+        margin-bottom: 0.25em;
+      }
+      .ic p {
+        color: var(--muted);
+        font-size: var(--small-size);
+        line-height: 1.38;
+      }
+      .ic .tag {
+        font-family: var(--font-mono);
+        font-size: 0.72em;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 0.35em;
+      }
+
+      .tablewrap {
+        width: 100%;
+        max-width: 1040px;
+        overflow: hidden;
+      }
+      table.data {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: clamp(0.62rem, 1.3vw, 1rem);
+        font-feature-settings: "tnum" 1;
+      }
+      table.data th,
+      table.data td {
+        text-align: right;
+        padding: clamp(0.22rem, 0.85vh, 0.55rem) clamp(0.3rem, 1vw, 0.9rem);
+        white-space: nowrap;
+      }
+      table.data th:first-child,
+      table.data td:first-child {
+        text-align: left;
+      }
+      table.data thead th {
+        font-family: var(--font-mono);
+        font-weight: 500;
+        font-size: 0.82em;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border-bottom: 1.5px solid var(--rule);
+        text-transform: uppercase;
+      }
+      table.data tbody tr {
+        border-bottom: 1px solid var(--rule);
+      }
+      table.data tbody tr.ours {
+        background: var(--accent-soft);
+      }
+      table.data tbody tr.ours td,
+      table.data tbody tr.ours th {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      table.data .firstcol {
+        font-weight: 500;
+      }
+      table.data tr.bound td,
+      table.data tr.bound th {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .costbar {
+        display: inline-block;
+        height: 0.6em;
+        background: var(--accent);
+        border-radius: 2px;
+        vertical-align: middle;
+        min-width: 2px;
+      }
+      .costbar.ctx {
+        background: var(--muted);
+        opacity: 0.55;
+      }
+      .caption {
+        margin-top: clamp(0.35rem, 1vh, 0.75rem);
+        color: var(--muted);
+        font-size: var(--small-size);
+        text-align: left;
+        max-width: 92ch;
+      }
+
+      ol.steps {
+        list-style: none;
+        counter-reset: step;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.45rem, 1.5vh, 1rem);
+        max-width: 64ch;
+      }
+      ol.steps li {
+        position: relative;
+        padding-left: 2.5em;
+        font-size: var(--body-size);
+        line-height: 1.38;
+      }
+      ol.steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: -0.05em;
+        width: 1.65em;
+        height: 1.65em;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 0.8em;
+        display: grid;
+        place-items: center;
+        font-weight: 500;
+      }
+      ol.steps li b {
+        color: var(--ink);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(1rem, 4vw, 3.25rem);
+        align-items: center;
+        width: 100%;
+        max-width: 1040px;
+      }
+      @media (max-width: 760px) {
+        .split {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+      }
+
+      /* Architecture diagram */
+      .diagram {
+        width: 100%;
+        max-width: 1120px;
+        max-height: min(62vh, 560px);
+        margin-top: clamp(0.3rem, 1vh, 0.75rem);
+      }
+      .diagram text {
+        font-family: var(--font-body);
+        fill: var(--ink);
+      }
+      .diagram .node {
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 1.5;
+      }
+      .diagram .gw {
+        fill: var(--accent-soft);
+        stroke: var(--accent);
+        stroke-dasharray: 6 4;
+      }
+      .diagram .api {
+        fill: var(--accent);
+        stroke: var(--accent);
+      }
+      .diagram .api text {
+        fill: var(--paper);
+      }
+      .diagram .lbl {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .diagram .sub {
+        font-size: 12.5px;
+        fill: var(--muted);
+      }
+      /* Primary request flow — bold and solid, the spine that reads first. */
+      .diagram .flow {
+        stroke: var(--ink);
+        stroke-width: 3;
+        fill: none;
+        marker-end: url(#arrow);
+      }
+      /* Feedback loop — accent, dashed, lighter. */
+      .diagram .fb {
+        stroke: var(--accent);
+        stroke-width: 1.9;
+        fill: none;
+        stroke-dasharray: 5 4;
+        marker-end: url(#arrowA);
+      }
+      /* Evidence layer — muted, dashed, quietest. */
+      .diagram .ev {
+        stroke: var(--muted);
+        stroke-width: 1.6;
+        fill: none;
+        stroke-dasharray: 4 4;
+        marker-end: url(#arrowM);
+      }
+      .diagram .flowlbl {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        fill: var(--muted);
+      }
+      .diagram .leg {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        fill: var(--muted);
+      }
+
+      .title-slide .slide-content {
+        gap: clamp(0.5rem, 2vh, 1.5rem);
+      }
+      .title-slide h1 {
+        font-size: clamp(2.4rem, 8.5vw, 7rem);
+      }
+      .title-slide .tagline {
+        font-size: clamp(1rem, 2.6vw, 1.9rem);
+        max-width: 26ch;
+        color: var(--ink);
+        font-family: var(--font-display);
+        font-style: italic;
+        font-weight: 400;
+      }
+      .byline {
+        font-family: var(--font-mono);
+        font-size: var(--small-size);
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        margin-top: clamp(0.5rem, 2vh, 1.5rem);
+      }
+
+      .foot {
+        color: var(--muted);
+        font-size: var(--small-size);
+        margin-top: clamp(0.5rem, 1.5vh, 1rem);
+        max-width: 96ch;
+        line-height: 1.45;
+      }
+
+      /* Reserved 16:9 frame for the demo video (dropped in later). Height-driven so it keeps
+         its ratio and always fits the viewport; the real <video> reuses .videoframe sizing. */
+      .videoslot,
+      .videoframe {
+        width: auto;
+        height: min(58vh, 520px);
+        aspect-ratio: 16 / 9;
+        max-width: 94vw;
+        border-radius: 14px;
+        margin: clamp(0.4rem, 1.5vh, 1rem) 0 0;
+      }
+      .videoslot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(0.4rem, 1.2vh, 0.9rem);
+        border: 2px dashed var(--accent);
+        background: repeating-linear-gradient(-45deg, var(--accent-soft) 0 10px, transparent 10px 20px);
+        color: var(--muted);
+        text-align: center;
+      }
+      .videoslot .play {
+        width: clamp(2.6rem, 6vw, 4.2rem);
+        height: clamp(2.6rem, 6vw, 4.2rem);
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--paper);
+        display: grid;
+        place-items: center;
+        font-size: clamp(1rem, 2.4vw, 1.6rem);
+        padding-left: 0.12em;
+      }
+      .videoslot .vhint {
+        font-family: var(--font-mono);
+        font-size: var(--small-size);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .videoframe {
+        display: block;
+        background: #000;
+        object-fit: contain;
+        border: 1px solid var(--rule);
+      }
+
+      /* ===========================================
+         CHROME — progress, dots, counter, hint, theme toggle
+         =========================================== */
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0;
+        background: var(--accent);
+        z-index: 50;
+        transition: width 0.3s var(--ease-out-expo);
+      }
+      .nav-dots {
+        position: fixed;
+        right: clamp(0.6rem, 1.5vw, 1.4rem);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        z-index: 50;
+      }
+      .nav-dots button {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1.5px solid var(--muted);
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.25s var(--ease-out-expo);
+      }
+      .nav-dots button.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        transform: scale(1.35);
+      }
+      .counter {
+        position: fixed;
+        left: clamp(0.8rem, 2vw, 1.6rem);
+        bottom: clamp(0.7rem, 2vh, 1.4rem);
+        font-family: var(--font-mono);
+        font-size: var(--small-size);
+        color: var(--muted);
+        z-index: 50;
+        letter-spacing: 0.08em;
+      }
+      .counter b {
+        color: var(--ink);
+      }
+      .keyboard-hint {
+        position: fixed;
+        right: clamp(0.8rem, 2vw, 1.6rem);
+        bottom: clamp(0.7rem, 2vh, 1.4rem);
+        font-family: var(--font-mono);
+        font-size: var(--small-size);
+        color: var(--muted);
+        z-index: 50;
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+      }
+      .keyboard-hint kbd {
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        padding: 0.05em 0.45em;
+        background: var(--paper);
+      }
+      .theme-toggle {
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        padding: 0.1em 0.5em;
+      }
+
+      /* ===========================================
+         ANIMATIONS — staggered reveal on slide enter
+         =========================================== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(26px);
+        transition:
+          opacity var(--duration) var(--ease-out-expo),
+          transform var(--duration) var(--ease-out-expo);
+      }
+      .slide.visible .reveal {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .slide.visible .reveal:nth-child(1) {
+        transition-delay: 0.08s;
+      }
+      .slide.visible .reveal:nth-child(2) {
+        transition-delay: 0.18s;
+      }
+      .slide.visible .reveal:nth-child(3) {
+        transition-delay: 0.28s;
+      }
+      .slide.visible .reveal:nth-child(4) {
+        transition-delay: 0.38s;
+      }
+      .slide.visible .reveal:nth-child(5) {
+        transition-delay: 0.48s;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-bar" id="progressBar"></div>
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+    <div class="counter"><b id="counterNow">1</b> / <span id="counterTotal">1</span></div>
+    <div class="keyboard-hint decorative">
+      <span><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      <button class="theme-toggle" id="themeToggle" title="Toggle light / dark (T)">◑ theme</button>
+    </div>
+
+    <!-- =======================================================================
+         SLIDE 1 — TITLE + VALUE PROPOSITION
+         ======================================================================= -->
+    <section class="slide title-slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">Demo Day · AI Engineering Apps · Dec 2026</p>
+        <h1 class="reveal">Elastic&nbsp;Machines</h1>
+        <p class="tagline reveal">
+          Send each Claude&nbsp;Code session to the cheapest model that can finish it — and prove the saving on the
+          team's own code.
+        </p>
+        <p class="byline reveal">Calvin · Beier · Tia</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 2 — PROBLEM & CUSTOMER
+         ======================================================================= -->
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">The problem &amp; the customer</p>
+        <h2 class="reveal">Teams default to Opus — and can't see if a cheaper model would finish.</h2>
+        <div class="split reveal">
+          <div>
+            <div class="bigstat accent">$36,000<span class="unit"> / month</span></div>
+            <p class="foot">
+              A 300-engineer company, 180 on Claude&nbsp;Code at ~$200 each — mostly Opus, because a failed task costs
+              more than the tokens.
+            </p>
+          </div>
+          <ul class="bullets">
+            <li><b>Who buys:</b> Head of Developer Productivity / VP Engineering</li>
+            <li><b>Size:</b> ~150–2,000 engineers, billed per token<span class="sub">flat-price Team seats can't save</span></li>
+            <li><b>The gap:</b> they see the bill — not whether a cheaper model would have finished the same work</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 3 — SOLUTION, VISION & WORKFLOW
+         ======================================================================= -->
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">Solution &amp; product vision</p>
+        <h2 class="reveal">A drop-in gateway that routes <span class="accent">down</span> safely — and proves the trade.</h2>
+        <div class="split reveal">
+          <ul class="bullets">
+            <li><b>One env var.</b> Speaks the Claude Messages API; point Claude Code at it, nothing else changes.</li>
+            <li><b>One model per session.</b> A router picks it; the session keeps it, so cache &amp; thinking blocks stay warm.</li>
+            <li><b>Hard ceiling, fail-safe.</b> Never above the requested model; on any doubt it stays there.</li>
+            <li><b>Self-tuning.</b> A sample of cheaper answers is re-asked and judged blind; misses tighten routing.</li>
+          </ul>
+          <div class="cards" style="grid-template-columns: 1fr">
+            <div class="ic">
+              <span class="tag">Before rollout</span>
+              <h3>The replay report</h3>
+              <p>Cost per finished task for every strategy — on the team's own code, graded by their tests.</p>
+            </div>
+            <div class="ic">
+              <span class="tag">After rollout</span>
+              <h3>Live savings + quality</h3>
+              <p>Spend vs. the requested models per team, re-asks, test outcomes, and a blind judge — net of all overhead.</p>
+            </div>
+          </div>
+        </div>
+        <p class="foot reveal">The product is the <strong>evidence</strong>, not just the router. Private by default: with our own router the prompt never leaves the gateway.</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 4 — TECHNICAL ARCHITECTURE (16:9 SVG, primary request flow emphasised)
+         ======================================================================= -->
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">Technical architecture</p>
+        <h2 class="reveal">One bold request path. Quieter loops for feedback &amp; evidence.</h2>
+        <svg class="diagram reveal" viewBox="0 0 1280 620" role="img"
+          aria-label="Primary request flow, left to right: Claude Code to the Elastic Machines gateway (Router, then Policy, then Relay) to the Claude API (Haiku, Sonnet, Opus). A dashed feedback loop runs Relay to the blind judge and CUSUM tuner and back to Policy. A quieter evidence layer: a replay eval trains the router and writes report.json to the buyer dashboard, and the metadata log feeds the dashboard too.">
+          <defs>
+            <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0 0 L9 4.5 L0 9 z" fill="var(--ink)" />
+            </marker>
+            <marker id="arrowA" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0 0 L9 4.5 L0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrowM" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0 0 L9 4.5 L0 9 z" fill="var(--muted)" />
+            </marker>
+          </defs>
+
+          <!-- legend -->
+          <g>
+            <line class="flow" x1="890" y1="40" x2="930" y2="40" />
+            <text class="leg" x="938" y="44">request</text>
+            <line class="fb" x1="1040" y1="40" x2="1080" y2="40" />
+            <text class="leg" x="1088" y="44">feedback</text>
+            <line class="ev" x1="890" y1="66" x2="930" y2="66" />
+            <text class="leg" x="938" y="70">evidence</text>
+          </g>
+
+          <!-- ===== PRIMARY SPINE (reads first) ===== -->
+          <!-- Claude Code -->
+          <rect class="node" x="36" y="206" width="170" height="92" rx="9" />
+          <text class="lbl" x="121" y="246" text-anchor="middle">Claude Code</text>
+          <text class="sub" x="121" y="268" text-anchor="middle">+ any Claude SDK</text>
+
+          <!-- Gateway container -->
+          <rect class="gw" x="286" y="150" width="628" height="320" rx="14" />
+          <text class="sub" x="310" y="180" style="fill: var(--accent); font-weight: 600; font-size: 14px">
+            Elastic Machines gateway
+          </text>
+
+          <!-- spine: Router -> Policy -> Relay -->
+          <rect class="node" x="314" y="210" width="166" height="84" rx="9" />
+          <text class="lbl" x="397" y="248" text-anchor="middle">Router</text>
+          <text class="sub" x="397" y="270" text-anchor="middle">our classifier · or Jev</text>
+
+          <rect class="node" x="524" y="210" width="166" height="84" rx="9" />
+          <text class="lbl" x="607" y="248" text-anchor="middle">Policy</text>
+          <text class="sub" x="607" y="270" text-anchor="middle">ceiling · sticky · round-up</text>
+
+          <rect class="node" x="734" y="210" width="166" height="84" rx="9" />
+          <text class="lbl" x="817" y="248" text-anchor="middle">Relay</text>
+          <text class="sub" x="817" y="270" text-anchor="middle">falls back safely</text>
+
+          <!-- Claude API -->
+          <rect class="api" x="1000" y="206" width="244" height="92" rx="9" />
+          <text class="lbl" x="1122" y="246" text-anchor="middle">Claude API</text>
+          <text class="sub" x="1122" y="268" text-anchor="middle" style="fill: var(--paper); opacity: 0.9">Haiku · Sonnet · Opus</text>
+
+          <!-- primary arrows -->
+          <path class="flow" d="M206 252 L308 252" />
+          <text class="flowlbl" x="257" y="242" text-anchor="middle">API</text>
+          <path class="flow" d="M480 252 L518 252" />
+          <path class="flow" d="M690 252 L728 252" />
+          <path class="flow" d="M900 252 L994 252" />
+          <text class="flowlbl" x="947" y="242" text-anchor="middle">chosen model</text>
+
+          <!-- ===== FEEDBACK LOOP (dashed accent, inside the gateway) ===== -->
+          <rect class="node" x="470" y="366" width="300" height="78" rx="9" style="stroke: var(--accent)" />
+          <text class="lbl" x="620" y="400" text-anchor="middle" style="font-size: 15px">Blind judge + CUSUM tuner</text>
+          <text class="sub" x="620" y="421" text-anchor="middle">samples cheaper answers · tightens / loosens</text>
+
+          <path class="fb" d="M800 294 C800 340, 740 350, 705 364" />
+          <text class="flowlbl" x="812" y="332" style="fill: var(--accent)">sampled</text>
+          <path class="fb" d="M520 366 C500 330, 540 316, 575 296" />
+          <text class="flowlbl" x="470" y="340" text-anchor="end" style="fill: var(--accent)">stricter / looser</text>
+
+          <!-- ===== EVIDENCE LAYER (muted dashed, bottom band) ===== -->
+          <rect class="node" x="36" y="508" width="210" height="82" rx="9" />
+          <text class="lbl" x="141" y="543" text-anchor="middle" style="font-size: 15px">Replay eval</text>
+          <text class="sub" x="141" y="564" text-anchor="middle">tasks × models</text>
+
+          <rect class="node" x="1010" y="500" width="234" height="96" rx="9" />
+          <text class="lbl" x="1127" y="534" text-anchor="middle" style="font-size: 15px">Buyer dashboard</text>
+          <text class="sub" x="1127" y="556" text-anchor="middle">replay report · live</text>
+          <text class="sub" x="1127" y="573" text-anchor="middle">savings · quality</text>
+
+          <!-- metadata log (small, under relay) -->
+          <rect class="node" x="760" y="500" width="150" height="56" rx="8" />
+          <text class="sub" x="835" y="524" text-anchor="middle" style="fill: var(--ink); font-weight: 600">Metadata log</text>
+          <text class="sub" x="835" y="542" text-anchor="middle">tokens · cost · tests</text>
+
+          <!-- eval -> router (training labels), up the left gutter -->
+          <path class="ev" d="M150 508 C150 360, 190 300, 312 268" />
+          <text class="flowlbl" x="92" y="400" style="fill: var(--muted)">training labels</text>
+
+          <!-- eval -> dashboard (report.json), across the bottom -->
+          <path class="ev" d="M246 556 L1004 552" />
+          <text class="flowlbl" x="620" y="544" text-anchor="middle">report.json</text>
+
+          <!-- relay -> metadata log -> dashboard -->
+          <path class="ev" d="M835 294 L835 498" />
+          <path class="ev" d="M910 528 L1006 536" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 5 — DEMO (video reserved; dropped in later)
+         ======================================================================= -->
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">Live demo</p>
+        <h2 class="reveal">The gateway routing a real Claude&nbsp;Code session.</h2>
+        <!-- VIDEO GOES HERE. When the recording is ready, replace the whole .videoslot
+             <div> below with:
+               <video class="videoframe reveal" controls playsinline src="demo-day-assets/demo.mp4"></video>
+             Put the file in demo/demo-day-assets/ (create the folder) and keep the 16:9 frame. -->
+        <div class="videoslot reveal" role="img" aria-label="Reserved space for the demo video">
+          <span class="play" aria-hidden="true">▶</span>
+          <span class="vhint">demo video goes here</span>
+        </div>
+        <p class="foot reveal">
+          Running order: problem → before-rollout dashboard → live bugfix through the gateway (Opus requested,
+          <span class="mono">CONFIDENCE=0.94</span> → stays on Opus, test passes) → after-rollout quality → business.
+        </p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 6 — EVALUATION: SET, RESULTS, HONEST LIMITS
+         ======================================================================= -->
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">Evaluation · 52 held-out tasks</p>
+        <h2 class="reveal">Cheaper models finish most tasks — the prompt can't say <span class="accent">which</span>.</h2>
+        <div class="tablewrap reveal">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Finished</th>
+                <th>$ / finished</th>
+                <th>Relative cost</th>
+                <th>vs Opus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="firstcol">Always Opus</th>
+                <td>47 / 52</td>
+                <td class="mono">$0.144</td>
+                <td><span class="costbar" style="width: 118px"></span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Always Sonnet</th>
+                <td>41 / 52</td>
+                <td class="mono">$0.080</td>
+                <td><span class="costbar ctx" style="width: 66px"></span></td>
+                <td>45% less</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Always Haiku</th>
+                <td>41 / 52</td>
+                <td class="mono">$0.010</td>
+                <td><span class="costbar ctx" style="width: 8px"></span></td>
+                <td>93% less</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Prompt-length rule</th>
+                <td>43 / 52</td>
+                <td class="mono">$0.094</td>
+                <td><span class="costbar ctx" style="width: 77px"></span></td>
+                <td>35% less</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Jev</th>
+                <td>47 / 52</td>
+                <td class="mono">$0.139</td>
+                <td><span class="costbar ctx" style="width: 114px"></span></td>
+                <td>3% less</td>
+              </tr>
+              <tr class="ours">
+                <th class="firstcol">Our router (ships)</th>
+                <td>46 / 52</td>
+                <td class="mono">$0.138</td>
+                <td><span class="costbar" style="width: 113px"></span></td>
+                <td>4% less</td>
+              </tr>
+              <tr class="bound">
+                <th class="firstcol">Sonnet → Opus if tests fail</th>
+                <td>48 / 52</td>
+                <td class="mono">$0.101</td>
+                <td><span class="costbar ctx" style="width: 83px"></span></td>
+                <td>29% less</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="caption">
+            SWE-bench Verified · one run per task per model · graded by the benchmark's hidden tests · operating points
+            set on 46 separate tasks first. Last row is an upper bound (it reads the hidden tests), not a shippable
+            strategy. Whole eval cost $17.29.
+          </p>
+        </div>
+        <p class="foot reveal">
+          <b>Honest read:</b> our router's AUC on held-out tasks is <b>0.51</b> (0.5 = guessing), so both routers kept
+          44–46 of 52 on Opus and saved only 3–4% — the real product is the replay report that shows a buyer their own
+          trade (e.g. 93% off for 6 fewer finished). <b>Limits:</b> one benchmark (98 Python tasks); production savings
+          are estimated (Haiku took a median 9 turns to Opus's 6); the judge sees text answers only.
+        </p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SLIDE 7 — DESIGN DECISIONS, REJECTED ALTERNATIVES & CLOSE
+         ======================================================================= -->
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow reveal">Design decisions &amp; what's next</p>
+        <h2 class="reveal">What we chose, and what we turned down</h2>
+        <div class="tablewrap reveal">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>We chose</th>
+                <th>Over</th>
+                <th>Because</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="firstcol">Our own router</th>
+                <td style="text-align: left">Jev as the core</td>
+                <td style="text-align: left">No third-party dep · prompt stays private · free per request · trained on the customer's replays</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Tests as the main signal</th>
+                <td style="text-align: left">An LLM judge alone</td>
+                <td style="text-align: left">The judge can't see tool calls — 4 of 6 cheaper requests in live runs</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Route once per session</th>
+                <td style="text-align: left">Route every request</td>
+                <td style="text-align: left">Keeps the cache &amp; thinking blocks; the user sees one consistent model</td>
+              </tr>
+              <tr>
+                <th class="firstcol">Claude only</th>
+                <td style="text-align: left">GPT, Gemini</td>
+                <td style="text-align: left">They can't serve Claude Code's tool use</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="foot reveal">
+          <b>Measurement moved the weight</b> from the router to the replay report (AUC 0.51), and moved the customer up
+          to 150–2,000 engineers. <b class="accent">Cheaper when it can be — proven before you trust it.</b>
+          Run it: <span class="mono">docker compose up</span> · dashboard on :5173 · see README &amp; docs/brief.md.
+        </p>
+      </div>
+    </section>
+
+    <script>
+      /* ===========================================
+         SLIDE PRESENTATION CONTROLLER
+         Scroll-snap deck. Keyboard / wheel / touch / dots all move between
+         full-viewport slides; an IntersectionObserver fires the reveal animations.
+         =========================================== */
+      class SlidePresentation {
+        constructor() {
+          this.slides = Array.from(document.querySelectorAll(".slide"));
+          this.current = 0;
+          this.progressBar = document.getElementById("progressBar");
+          this.navDots = document.getElementById("navDots");
+          this.counterNow = document.getElementById("counterNow");
+          document.getElementById("counterTotal").textContent = this.slides.length;
+
+          this.setupObserver();
+          this.setupDots();
+          this.setupKeyboard();
+          this.setupWheel();
+          this.setupTouch();
+          this.setupTheme();
+          this.update(0);
+        }
+
+        /* Reveal animations + current-slide tracking */
+        setupObserver() {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((e) => {
+                if (e.isIntersecting && e.intersectionRatio >= 0.55) {
+                  e.target.classList.add("visible");
+                  this.update(this.slides.indexOf(e.target));
+                }
+              });
+            },
+            { threshold: [0.55] },
+          );
+          this.slides.forEach((s) => io.observe(s));
+        }
+
+        /* Build nav dots. Clear first so re-opening a saved copy never stacks duplicates. */
+        setupDots() {
+          this.navDots.innerHTML = "";
+          this.slides.forEach((_, i) => {
+            const b = document.createElement("button");
+            b.setAttribute("aria-label", "Go to slide " + (i + 1));
+            b.addEventListener("click", () => this.go(i));
+            this.navDots.appendChild(b);
+          });
+        }
+
+        update(i) {
+          this.current = i;
+          this.counterNow.textContent = i + 1;
+          this.progressBar.style.width = ((i + 1) / this.slides.length) * 100 + "%";
+          Array.from(this.navDots.children).forEach((d, j) => d.classList.toggle("active", j === i));
+        }
+
+        go(i) {
+          const target = Math.max(0, Math.min(this.slides.length - 1, i));
+          this.slides[target].scrollIntoView({ behavior: "smooth" });
+        }
+
+        next() {
+          this.go(this.current + 1);
+        }
+        prev() {
+          this.go(this.current - 1);
+        }
+
+        setupKeyboard() {
+          window.addEventListener("keydown", (e) => {
+            switch (e.key) {
+              case "ArrowRight":
+              case "ArrowDown":
+              case "PageDown":
+              case " ":
+                e.preventDefault();
+                this.next();
+                break;
+              case "ArrowLeft":
+              case "ArrowUp":
+              case "PageUp":
+                e.preventDefault();
+                this.prev();
+                break;
+              case "Home":
+                e.preventDefault();
+                this.go(0);
+                break;
+              case "End":
+                e.preventDefault();
+                this.go(this.slides.length - 1);
+                break;
+              case "t":
+              case "T":
+                this.toggleTheme();
+                break;
+            }
+          });
+        }
+
+        /* Wheel: one deliberate scroll = one slide. A short lock stops a trackpad from skipping several. */
+        setupWheel() {
+          let locked = false;
+          window.addEventListener(
+            "wheel",
+            (e) => {
+              if (locked || Math.abs(e.deltaY) < 24) return;
+              locked = true;
+              e.deltaY > 0 ? this.next() : this.prev();
+              setTimeout(() => (locked = false), 700);
+            },
+            { passive: true },
+          );
+        }
+
+        setupTouch() {
+          let y0 = null;
+          window.addEventListener("touchstart", (e) => (y0 = e.touches[0].clientY), { passive: true });
+          window.addEventListener(
+            "touchend",
+            (e) => {
+              if (y0 === null) return;
+              const dy = y0 - e.changedTouches[0].clientY;
+              if (Math.abs(dy) > 50) dy > 0 ? this.next() : this.prev();
+              y0 = null;
+            },
+            { passive: true },
+          );
+        }
+
+        /* Theme: follows the OS by default; the toggle/T pins an explicit choice for the room's projector. */
+        setupTheme() {
+          const btn = document.getElementById("themeToggle");
+          if (btn) btn.addEventListener("click", () => this.toggleTheme());
+        }
+        toggleTheme() {
+          const root = document.documentElement;
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const current = root.getAttribute("data-theme") || (prefersDark ? "dark" : "light");
+          root.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+        }
+      }
+
+      new SlidePresentation();
+    </script>
+  </body>
+</html>
