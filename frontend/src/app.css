@@ -42,6 +42,13 @@
   box-sizing: border-box;
 }
 
+/* Clicking a nav link glides to its section, unless the viewer prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -385,6 +392,195 @@ tr.ours th {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Rolling judged-quality over recent checks, with a dashed vertical wherever routing tightened or eased. */
+.trend {
+  margin: 0.75rem 0 0;
+}
+
+.trend-plot {
+  display: block;
+  width: 100%;
+  height: 4.5rem;
+  overflow: visible;
+}
+
+.trend-band {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: none;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend-move {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A tightening is the event that matters, so it reads in ink; an easing sits back as context. */
+.trend-move.tightened {
+  stroke: var(--ink);
+}
+
+.trend-move.eased {
+  stroke: var(--context);
+}
+
+.trend-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
+}
+
+.trend-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.trend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.trend-key::before {
+  content: "";
+  width: 0.9rem;
+  border-top: 2px dashed currentColor;
+}
+
+.trend-key.tightened {
+  color: var(--ink);
+}
+
+.trend-key.eased {
+  color: var(--context);
+}
+
+/* Narrow screens: let wide tables scroll sideways with an edge hint, and keep the first column in view.
+   Desktop keeps the current table experience; all of this is scoped to small viewports. */
+@media (max-width: 40rem) {
+  .scroll {
+    /* Scroll shadows (Lea Verou): a soft fade on whichever edge still has content, gone at the ends. */
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent) left center,
+      linear-gradient(to left, var(--paper) 30%, transparent) right center,
+      radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) left center,
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right center;
+    background-repeat: no-repeat;
+    background-size:
+      2.5rem 100%,
+      2.5rem 100%,
+      0.85rem 100%,
+      0.85rem 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  /* The row's label column stays put while the figures scroll, so every row keeps its name. */
+  .scroll th:first-child,
+  .scroll td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--paper);
+  }
+
+  .scroll thead th:first-child {
+    z-index: 1;
+  }
+}
+
+/* Section navigation. Content and its order are unchanged: these are plain in-page anchors.
+   Narrow screens get a slim sticky bar under the header; it never covers content, which flows past it. */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -0.25rem 0 1.75rem;
+  padding: 0.5rem 0;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-nav a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+
+.section-nav a:hover {
+  color: var(--ink);
+}
+
+.section-nav a.current {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* The anchored section clears the sticky bar when jumped to. */
+#before,
+#after,
+#quality {
+  scroll-margin-top: 4rem;
+}
+
+/* Wide screens have room in the left gutter for a light fixed rail beside the centred column. */
+@media (min-width: 80rem) {
+  .section-nav {
+    position: fixed;
+    top: 50%;
+    left: max(1rem, calc((100vw - 60rem) / 2 - 8rem));
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border-bottom: none;
+  }
+
+  .section-nav ul {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .section-nav a {
+    padding: 0.05rem 0 0.05rem 0.75rem;
+    border-bottom: none;
+    border-left: 2px solid var(--rule);
+  }
+
+  .section-nav a.current {
+    border-bottom: none;
+    border-left-color: var(--accent);
+  }
 }
 
 /* Reduced motion drops movement but keeps fades, which still help explain what changed. */
