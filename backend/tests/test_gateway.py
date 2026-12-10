@@ -312,6 +312,16 @@ def test_the_same_prompt_after_the_reask_window_is_not_a_reask(net):
     assert last_logged()["tier"] == "haiku"
 
 
+def test_a_reask_at_the_ceiling_cannot_escalate_above_it(net):
+    net.jev_status = 500  # Jev down, so the session rounds up to the requested model (Opus, the ceiling)
+    ask()
+    assert last_logged()["route"] == "round_up"
+    ask()  # the same prompt again: already at the ceiling, so there is nowhere to escalate to
+    assert last_logged()["route"] == "sticky"
+    assert net.sent()["model"] == "claude-opus-5-5"
+    assert len(net.jev_calls) == 1  # the sticky turn doesn't ask Jev again
+
+
 def test_jev_failure_rounds_up_to_the_requested_model(net):
     net.jev_status = 500
     ask()
