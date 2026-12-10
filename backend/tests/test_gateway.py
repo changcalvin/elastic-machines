@@ -1073,3 +1073,12 @@ def test_coverage_labels_cut_off_and_long_prompt_cheaper_answers(net, stop_reaso
 def test_haiku_long_prompt_charges_the_long_output_rate():
     cost = cost_usd("claude-haiku-5-5", {"input_tokens": 100_001, "output_tokens": 1_000})
     assert cost == pytest.approx((100_001 * 0.50 + 1_000 * 2.50) / 1e6)
+
+
+# --- the own router's strictness floor, which can force Opus even when Sonnet looks safe ---
+
+def test_own_tier_floor_forces_opus_even_when_sonnet_is_a_safe_bet():
+    from gateway.policy import own_tier
+
+    assert own_tier(0.99, confidence=0.9, floor=0) == 2  # confident Sonnet is enough
+    assert own_tier(0.99, confidence=0.9, floor=3) == 3  # a strictness floor still wins
