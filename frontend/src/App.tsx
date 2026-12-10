@@ -26,7 +26,11 @@ type Coverage = { coverage: string; requests: number; spend_usd: number; in_test
 type Summary = { total: Totals; teams: Team[]; signals: Signal[]; coverage: Coverage[] };
 type Estimate = { checks: number; quality: number | null; low: number; high: number };
 type Segment = Estimate & { kind: string; name: string; rung: number; default_rung: number };
-type Quality = { overall: Estimate; segments: Segment[]; sample_rate: number };
+// One rolling-quality point and one routing move, both from store.quality(). `check` is the check
+// number a point counts back from; `position` is where on that axis a move happened.
+type TrendPoint = { check: number; checks: number; worse: number; quality: number; low: number; high: number };
+type Move = { position: number; segment: string; from_rung: number; to_rung: number };
+type Quality = { overall: Estimate; segments: Segment[]; sample_rate: number; trend: TrendPoint[]; moves: Move[] };
 // Written by the eval's score.py (eval/eval.md). Costs are null when a strategy finished nothing.
 type Strategy = {
   name: string;
@@ -133,6 +137,61 @@ function IntervalPlot({ strategy, max, reference }: { strategy: Strategy; max: n
       <line className={`range ${tone}`} x1={x(low)} x2={x(high)} y1={9} y2={9} />
       <circle className={`dot ${tone}`} cx={x(cost)} cy={9} r={4} />
     </svg>
+  );
+}
+
+/** Rolling judged-quality over recent checks, with a dashed mark wherever routing tightened or eased.
+ *  Reads quality.trend / quality.moves exactly as served — no API, metric or routing change. */
+function TrendChart({ trend, moves }: { trend: TrendPoint[]; moves: Move[] }) {
+  if (trend.length < 2) return null;
+
+  const W = 100;
+  const top = 2;
+  const bottom = 32; // unitless viewBox; CSS scales it to the full width at a fixed height
+  const minCheck = trend[0].check;
+  const maxCheck = trend[trend.length - 1].check;
+  const span = Math.max(1, maxCheck - minCheck);
+  const floor = Math.min(...trend.map((p) => p.low), ...trend.map((p) => p.quality)) * 0.995; // headroom under the lowest dip
+  const x = (c: number) => ((Math.min(maxCheck, Math.max(minCheck, c)) - minCheck) / span) * W;
+  const y = (q: number) => top + (1 - (q - floor) / (1 - floor)) * (bottom - top);
+
+  const point = (p: TrendPoint, i: number, value: number) => `${i ? "L" : "M"}${x(p.check).toFixed(2)} ${y(value).toFixed(2)}`;
+  const line = trend.map((p, i) => point(p, i, p.quality)).join(" ");
+  const band =
+    trend.map((p, i) => point(p, i, p.high)).join(" ") +
+    " " +
+    [...trend].reverse().map((p) => `L${x(p.check).toFixed(2)} ${y(p.low).toFixed(2)}`).join(" ") +
+    " Z";
+
+  const kind = (m: Move) => (m.to_rung > m.from_rung ? "tightened" : "eased");
+  const label =
+    `Share judged at least as good as the requested model, over checks ${minCheck} to ${maxCheck}, between ${pct(floor, 1)} and 100%. ` +
+    (moves.length ? moves.map((m) => `Routing ${kind(m)} on ${m.segment} at check ${m.position}.`).join(" ") : "No routing changes.");
+
+  return (
+    <figure className="trend">
+      <svg className="trend-plot" viewBox={`0 0 ${W} ${bottom + top}`} preserveAspectRatio="none" role="img" aria-label={label}>
+        <title>{label}</title>
+        <path className="trend-band" d={band} />
+        {moves.map((m, i) => (
+          <line key={i} className={`trend-move ${kind(m)}`} x1={x(m.position)} x2={x(m.position)} y1={top} y2={bottom} />
+        ))}
+        <path className="trend-line" d={line} />
+      </svg>
+      <figcaption className="quiet trend-caption">
+        <span>
+          Each point: the share judged at least as good as the requested model, over a rolling window of{" "}
+          {trend[trend.length - 1].checks} checks. Checks {minCheck.toLocaleString()}–{maxCheck.toLocaleString()}, {pct(floor, 1)}
+          –100%.
+        </span>
+        {moves.length > 0 && (
+          <span className="trend-legend">
+            <span className="trend-key tightened">Routing tightened</span>
+            <span className="trend-key eased">Routing eased</span>
+          </span>
+        )}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -401,6 +460,7 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
             {quality.overall.checks.toLocaleString()} checks (95% interval {pct(quality.overall.low, 1)}–
             {pct(quality.overall.high, 1)}).
           </p>
+          {quality.trend && quality.trend.length > 1 && <TrendChart trend={quality.trend} moves={quality.moves ?? []} />}
           {quality.segments.length > 0 && (
             <div className="scroll" tabIndex={0} role="region" aria-label="Routing strictness">
               <table>
