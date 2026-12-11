@@ -292,7 +292,7 @@ function LiveSection({ summary }: { summary: Summary }) {
       <section id="after" aria-labelledby="live-title">
         <h2 id="live-title">After rollout: live traffic</h2>
         <p className="quiet">
-          Nothing has gone through the gateway yet. Point Claude Code at it (README, step 5) and this fills in as
+          Nothing has gone through the gateway yet. Point Claude Code at it (SETUP.md, step 5) and this fills in as
           sessions run.
         </p>
       </section>

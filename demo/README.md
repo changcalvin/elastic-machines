@@ -29,7 +29,7 @@ cd backend && .venv/bin/python train_router.py ../eval/labels.csv swebench_label
 Then, from the repo root:
 
 ```sh
-docker compose up --build          # or run the gateway and dashboard as in the main README
+docker compose up --build          # or run the gateway and dashboard as in SETUP.md
 ```
 
 In a second terminal, from the repo root. The gateway key is the part before the colon in `GATEWAY_KEYS`:
@@ -45,7 +45,7 @@ ANTHROPIC_BASE_URL=http://localhost:8000 ANTHROPIC_AUTH_TOKEN=<gateway key> \
 
 ## Run it without keys
 
-The [main README](../README.md#without-api-keys) shows the dashboard with simulated traffic. It covers parts 2 and 4 without spending anything, but its traffic isn't Claude Code's.
+[SETUP.md](../SETUP.md#without-api-keys) shows the dashboard with simulated traffic. It covers parts 2 and 4 without spending anything, but its traffic isn't Claude Code's.
 
 ## Measured so far
 
