@@ -29,11 +29,11 @@ The trade-off is that the live session shows no saving. The script makes that th
 
 ### 1. Before: the user story · 0:00–0:20 · Deck, slide 2
 
-> Meet the Head of Developer Productivity at a 300-engineer company. Their team spends about thirty-six thousand dollars a month on Claude Code, mostly on Opus, because a failed task costs more than the tokens. Finance asks for a cheaper model, but the bill can't say whether Sonnet would have finished the same work. So today they guess. Here's the same buyer with Elastic Machines.
+> Meet the Head of Developer Productivity at a 300-engineer company. Their engineers spend about thirty-six thousand dollars a month on coding agents, mostly on the top model, because a failed task costs more than the tokens. Finance wants the bill down, but the bill can't say whether a smaller model would have done the job. So today they guess. Here's the same buyer with Elastic Machines.
 
 ### 2. What we built · 0:20–0:45 · Deck, slide 3
 
-> It has three parts. Before rollout, we replay a team's tasks on every Claude model and check which ones pass their tests. During rollout, one environment variable points Claude Code at our gateway. A router picks the model for each session, never above the one you asked for. After rollout, a dashboard tracks whether quality holds.
+> Elastic Machines sends each coding session to the cheapest model that can finish it, from any provider. We built and measured it on Claude first. It has three parts. Before rollout, we replay a team's past tasks on each model and check which ones pass their tests. During rollout, one setting points Claude Code at our gateway, and a router picks the model for each session, never above the one you asked for. After rollout, a dashboard tracks whether quality holds.
 
 ### 3. After, step 1: the replay · 0:45–2:00 · Dashboard, top table
 
@@ -93,7 +93,7 @@ Scroll to "Is quality holding?"
 
 ### 6. Vision, business and close · 3:50–4:30 · Deck, slide 3, then the last slide
 
-> Next, we check the work instead of predicting it: start on Sonnet and retry on Opus when the session's tests fail, which saved up to 29% in the eval with no task lost. Then we run the replay on each customer's own repos.
+> Next, we check the work instead of predicting it: start cheap and move up only when the session's tests fail, which saved up to 29% in the eval with no task lost. Then we add GPT, Gemini and open models, and run the replay on each customer's own code.
 >
 > We charge 20% of verified net savings, so we only get paid when a team accepts a saving the replay showed them. About 410 US companies are big enough to clear our break-even.
 >
