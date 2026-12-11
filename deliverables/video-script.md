@@ -17,7 +17,7 @@ The trade-off is that the live session shows no saving. The script makes that th
 3. **Clean start.** Run `docker compose down -v && docker compose up --build`. The `-v` deletes the gateway's history, so the dashboard shows only this session.
 4. **Terminal prep, off camera,** in the terminal you'll record from the repo root:
    - `export GATEWAY_KEY=<the part before the colon in GATEWAY_KEYS>`
-   - `rm -rf /tmp/bugfix && cp -r demo/bugfix /tmp/bugfix`
+   - `rm -rf /tmp/bugfix && cp -r deliverables/bugfix /tmp/bugfix`
 5. **Screen.**
    - Turn on Do Not Disturb.
    - Set the terminal font to 18 pt or larger.

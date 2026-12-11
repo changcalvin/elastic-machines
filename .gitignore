@@ -10,5 +10,5 @@ node_modules/
 dist/
 .DS_Store
 eval/batch.log
-# A pickle: train your own (demo/README.md), never load one from elsewhere
+# A pickle: train your own (deliverables/demo.md), never load one from elsewhere
 router.joblib
