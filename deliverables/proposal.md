@@ -3,11 +3,11 @@
 
 > **Approved on November 30, 2026, and kept as approved.** The customer, economics and market size in sections 1 and 3 were updated afterwards. Other changes since approval:
 > - We built our own router, with Jev as the comparison.
-> - The eval runs each task once per model instead of three runs per arm ([eval/eval.md](eval/eval.md)).
+> - The eval runs each task once per model instead of three runs per arm ([eval/eval.md](../eval/eval.md)).
 > - The gateway is Claude only.
 > - We didn't interview buyers.
 >
-> The current picture is in [deliverables/brief.md](deliverables/brief.md).
+> The current picture is in [deliverables/brief.md](brief.md).
 
 **Summary.** For engineering teams that pay for Claude Code by the token, Elastic Machines sends each coding session to the cheapest Claude model that can finish it. It proves the saving with cost per completed task, measured against the team's own tests.
 
@@ -105,7 +105,7 @@ Neither shows that a budget owner would pay a third party for replay evidence.
 - **Clear break-even:** about 410, worth about $6.4M a year at full capture, or $4.1M after serving costs (range $2.2–14.9M).
 - **Original 50–300 band:** about 210 accounts and $1.6M a year, only $0.4M after serving costs. That's why we moved up.
 
-Current numbers: the Business section of [deliverables/brief.md](deliverables/brief.md#business).
+Current numbers: the Business section of [deliverables/brief.md](brief.md#business).
 
 ## 4. Failure modes we will test
 

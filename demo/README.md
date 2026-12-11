@@ -20,16 +20,21 @@ The narrative is a user story: the same buyer before and after Elastic Machines 
 
 ## Run it live
 
-This needs `ANTHROPIC_API_KEY`, `ROUTER=own` and `CONFIDENCE=0.94` in `backend/.env`, and a trained `backend/router.joblib`. A fresh clone doesn't have that file. This command rebuilds the eval's router exactly:
+This needs Docker, Python 3.12 or later, Claude Code and an [Anthropic API key](https://console.anthropic.com/). From the repo root:
 
 ```sh
-cd backend && .venv/bin/python train_router.py ../eval/labels.csv swebench_labels.csv --out router.joblib
+cp backend/.env.example backend/.env
 ```
 
-Then, from the repo root:
+In `backend/.env`, set `ANTHROPIC_API_KEY`, change `ROUTER` to `own`, and add `CONFIDENCE=0.94`. A fresh clone has no trained router, so build it. This rebuilds the eval's router exactly, with the pinned dependencies:
 
 ```sh
-docker compose up --build          # or run the gateway and dashboard as in SETUP.md
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -e ".[dev]"
+.venv/bin/python train_router.py ../eval/labels.csv swebench_labels.csv --out router.joblib
+cd ..
+docker compose up --build          # gateway on localhost:8000, dashboard on localhost:5173
 ```
 
 In a second terminal, from the repo root. The gateway key is the part before the colon in `GATEWAY_KEYS`:
@@ -45,7 +50,15 @@ ANTHROPIC_BASE_URL=http://localhost:8000 ANTHROPIC_AUTH_TOKEN=<gateway key> \
 
 ## Run it without keys
 
-[SETUP.md](../SETUP.md#without-api-keys) shows the dashboard with simulated traffic. It covers parts 2 and 4 without spending anything, but its traffic isn't Claude Code's.
+To see the dashboard with simulated traffic and no keys at all, from the repo root:
+
+```sh
+cp backend/.env.example backend/.env
+docker compose run --rm -e DB_PATH=/data/sim.db gateway python simulate_drift.py
+DB_PATH=/data/sim.db docker compose up --build
+```
+
+The simulator replays 9,000 made-up requests through the real gateway code. It covers parts 2 and 4 without spending anything, but its requests are single-turn, with no tool calls or test runs, so they don't look like Claude Code's. `docker compose down -v` clears it.
 
 ## Measured so far
 
