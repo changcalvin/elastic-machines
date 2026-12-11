@@ -27,15 +27,15 @@ The trade-off is that the live session shows no saving. The script makes that th
 
 ## Script
 
-### 1. The problem · 0:00–0:20 · Deck, problem slide
+### 1. Before: the user story · 0:00–0:20 · Deck, slide 2
 
-> A 300-engineer company spends about thirty-six thousand dollars a month on Claude Code, mostly on Opus, because Opus is the default. The question is simple: would a cheaper model have finished the same work? Elastic Machines answers it with evidence from the team's own tasks.
+> Meet the Head of Developer Productivity at a 300-engineer company. Their team spends about thirty-six thousand dollars a month on Claude Code, mostly on Opus, because a failed task costs more than the tokens. Finance asks for a cheaper model, but the bill can't say whether Sonnet would have finished the same work. So today they guess. Here's the same buyer with Elastic Machines.
 
-### 2. What we built · 0:20–0:45 · Deck, solution slide
+### 2. What we built · 0:20–0:45 · Deck, slide 3
 
 > It has three parts. Before rollout, we replay a team's tasks on every Claude model and check which ones pass their tests. During rollout, one environment variable points Claude Code at our gateway. A router picks the model for each session, never above the one you asked for. After rollout, a dashboard tracks whether quality holds.
 
-### 3. Before rollout: the replay · 0:45–2:00 · Dashboard, top table
+### 3. After, step 1: the replay · 0:45–2:00 · Dashboard, top table
 
 Keep the whole table in view, and point at each row as you name it.
 
@@ -51,7 +51,7 @@ Keep the whole table in view, and point at each row as you name it.
 >
 > So the product is this table, run on your own code. It shows you the trade before you switch.
 
-### 4. Live: a real session · 2:00–3:10 · Terminal
+### 4. After, steps 2–3: a real session · 2:00–3:10 · Terminal
 
 ```sh
 grep -E '^(ROUTER|CONFIDENCE)=' backend/.env
@@ -83,7 +83,7 @@ pytest -q
 
 > And the test passes. That's the finding, live: when the router isn't sure, you keep the model you asked for. A looser setting, 0.9, would have sent this session to Sonnet. On the held-out tasks, that setting sent 50 of 52 to Sonnet and finished six fewer than Opus. We run the setting we measured.
 
-### 5. After rollout · 3:10–3:50 · Dashboard, refreshed
+### 5. After, step 4: watch it hold · 3:10–3:50 · Dashboard, refreshed
 
 > Back on the dashboard. The session cost [read the figure], the same as sending it to Opus as asked, because it stayed there. Spend includes routing and quality checks, so any saving shown is net of them.
 
@@ -91,8 +91,10 @@ Scroll to "Is quality holding?"
 
 > After rollout, we need to know whether quality holds. Most of Claude Code's traffic is tool calls, which a text judge can't grade. So the gateway also reads each session's last test run and counts re-asks, per model. This session started on Opus, and its last test run passed. The judge panels are empty because no answer came from a cheaper model.
 
-### 6. Business and close · 3:50–4:30 · Deck, business slide, then the last slide
+### 6. Vision, business and close · 3:50–4:30 · Deck, slide 3, then the last slide
 
+> Next, we check the work instead of predicting it: start on Sonnet and retry on Opus when the session's tests fail, which saved up to 29% in the eval with no task lost. Then we run the replay on each customer's own repos.
+>
 > We charge 20% of verified net savings, so we only get paid when a team accepts a saving the replay showed them. About 410 US companies are big enough to clear our break-even.
 >
 > Our honest takeaway: on coding tasks, a router alone saves little. The value is the replay on your own code. It tells you whether Haiku's 93% saving is worth six fewer finished tasks out of 52, before you switch.

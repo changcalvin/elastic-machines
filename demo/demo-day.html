@@ -733,6 +733,52 @@
       .slide.visible .reveal:nth-child(5) {
         transition-delay: 0.48s;
       }
+
+      /* The fallback video sits in a split column on the demo slide. */
+      .split .videoslot,
+      .split .videoframe {
+        width: 100%;
+        height: auto;
+        margin: 0;
+      }
+
+      /* Print / PDF export: one slide per 16:9 page, everything revealed, no deck chrome. */
+      @media print {
+        @page {
+          size: 13.333in 7.5in;
+          margin: 0;
+        }
+        html,
+        body {
+          height: auto;
+          overflow: visible;
+        }
+        html {
+          scroll-snap-type: none;
+        }
+        .slide {
+          width: 13.333in;
+          height: 7.5in;
+          break-after: page;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        /* Chrome evaluates the narrow-screen query against the paper, so keep two columns. */
+        .split {
+          grid-template-columns: 1fr 1fr;
+        }
+        .progress-bar,
+        .nav-dots,
+        .counter,
+        .keyboard-hint {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -760,25 +806,25 @@
     </section>
 
     <!-- =======================================================================
-         SLIDE 2 — PROBLEM & CUSTOMER
+         SLIDE 2 — USER STORY, BEFORE: THE PROBLEM & THE CUSTOMER
          ======================================================================= -->
     <section class="slide">
       <div class="slide-content">
-        <p class="eyebrow reveal">The problem &amp; the customer</p>
-        <h2 class="reveal">Teams default to Opus — and can't see if a cheaper model would finish.</h2>
+        <p class="eyebrow reveal">User story · before</p>
+        <h2 class="reveal">Every session runs on Opus — and nobody can say if it had to.</h2>
         <div class="split reveal">
           <div>
             <div class="bigstat accent">$36,000<span class="unit"> / month</span></div>
             <p class="foot">
-              A 300-engineer company, 180 on Claude&nbsp;Code at ~$200 each — mostly Opus, because a failed task costs
-              more than the tokens.
+              A 300-engineer company: 180 engineers on Claude&nbsp;Code at ~$200 each, mostly on Opus.
             </p>
           </div>
-          <ul class="bullets">
-            <li><b>Who buys:</b> Head of Developer Productivity / VP Engineering</li>
-            <li><b>Size:</b> ~150–2,000 engineers, billed per token<span class="sub">flat-price Team seats can't save</span></li>
-            <li><b>The gap:</b> they see the bill — not whether a cheaper model would have finished the same work</li>
-          </ul>
+          <ol class="steps">
+            <li><b>Meet the buyer:</b> the Head of Developer Productivity<span class="sub">at a company of ~150–2,000 engineers that pays per token</span></li>
+            <li><b>Engineers default to Opus,</b> because a failed task costs more than the tokens.</li>
+            <li><b>Finance asks for a cheaper model.</b> The bill shows spend, not whether Sonnet would have finished the same work.</li>
+            <li><b>So they guess:</b> switch the default and risk failed tasks, or keep paying.</li>
+          </ol>
         </div>
       </div>
     </section>
@@ -793,24 +839,26 @@
         <div class="split reveal">
           <ul class="bullets">
             <li><b>One env var.</b> Speaks the Claude Messages API; point Claude Code at it, nothing else changes.</li>
-            <li><b>One model per session.</b> A router picks it; the session keeps it, so cache &amp; thinking blocks stay warm.</li>
-            <li><b>Hard ceiling, fail-safe.</b> Never above the requested model; on any doubt it stays there.</li>
-            <li><b>Self-tuning.</b> A sample of cheaper answers is re-asked and judged blind; misses tighten routing.</li>
+            <li><b>Replay report first.</b> Cost per finished task for each strategy, on the team's own tasks, graded by their tests.</li>
+            <li><b>Routes down, never up.</b> One model per session, never above the one requested; on any doubt it stays there.</li>
+            <li><b>Watches quality after.</b> Spend vs. the requested models per team, re-asks, test outcomes, a blind judge.</li>
           </ul>
           <div class="cards" style="grid-template-columns: 1fr">
             <div class="ic">
-              <span class="tag">Before rollout</span>
-              <h3>The replay report</h3>
-              <p>Cost per finished task for every strategy — on the team's own code, graded by their tests.</p>
+              <span class="tag">Now · built &amp; measured</span>
+              <p>Gateway, our own router, the replay eval and the buyer dashboard. 98 tasks replayed for $17.29.</p>
             </div>
             <div class="ic">
-              <span class="tag">After rollout</span>
-              <h3>Live savings + quality</h3>
-              <p>Spend vs. the requested models per team, re-asks, test outcomes, and a blind judge — net of all overhead.</p>
+              <span class="tag">Next</span>
+              <p>Check the work, not the prompt: start on Sonnet, retry on Opus when the session's tests fail — up to 29% less with no task lost. Then replay on each customer's own repos.</p>
+            </div>
+            <div class="ic">
+              <span class="tag">Vision</span>
+              <h3>Every coding session on the cheapest model that passes its tests — proven on your code before you switch.</h3>
             </div>
           </div>
         </div>
-        <p class="foot reveal">The product is the <strong>evidence</strong>, not just the router. Private by default: with our own router the prompt never leaves the gateway.</p>
+        <p class="foot reveal"><b>Who pays:</b> 20% of verified net savings; ~410 US companies clear break-even (~160 engineers). Private by default: with our own router the prompt never leaves the gateway.</p>
       </div>
     </section>
 
@@ -924,24 +972,26 @@
     </section>
 
     <!-- =======================================================================
-         SLIDE 5 — DEMO (video reserved; dropped in later)
+         SLIDE 5 — USER STORY, AFTER: THE LIVE DEMO (video is the fallback)
          ======================================================================= -->
     <section class="slide">
       <div class="slide-content">
-        <p class="eyebrow reveal">Live demo</p>
-        <h2 class="reveal">The gateway routing a real Claude&nbsp;Code session.</h2>
-        <!-- VIDEO GOES HERE. When the recording is ready, replace the whole .videoslot
-             <div> below with:
-               <video class="videoframe reveal" controls playsinline src="demo-day-assets/demo.mp4"></video>
-             Put the file in demo/demo-day-assets/ (create the folder) and keep the 16:9 frame. -->
-        <div class="videoslot reveal" role="img" aria-label="Reserved space for the demo video">
-          <span class="play" aria-hidden="true">▶</span>
-          <span class="vhint">demo video goes here</span>
+        <p class="eyebrow reveal">User story · after — live demo</p>
+        <h2 class="reveal">Same buyer, same work — now they see the trade before they switch.</h2>
+        <div class="split reveal">
+          <ol class="steps">
+            <li><b>Replay the tasks.</b> Opus finishes 47 of 52; Sonnet 41 at 45% less; Haiku 41 at 93% less. A decision, not a guess.<span class="sub">dashboard · before rollout (52 SWE-bench tasks stand in for the team's own)</span></li>
+            <li><b>Change one env var.</b> Claude Code now goes through the gateway; engineers notice nothing.<span class="sub">terminal</span></li>
+            <li><b>A real bug fix, Opus requested.</b> Our router scores it 0.935, under the 0.94 bar, so it stays on Opus. The test passes.<span class="sub">terminal · live</span></li>
+            <li><b>Watch it hold.</b> Spend vs. the requested model per team, re-asks, each session's last test run.<span class="sub">dashboard · after rollout</span></li>
+          </ol>
+          <!-- VIDEO: when the recording is in deliverables/demo-video.mp4, replace the .videoslot <div> with:
+               <video class="videoframe" controls playsinline preload="metadata" src="../deliverables/demo-video.mp4"></video> -->
+          <div class="videoslot" role="img" aria-label="Reserved space for the demo video">
+            <span class="play" aria-hidden="true">▶</span>
+            <span class="vhint">fallback video</span>
+          </div>
         </div>
-        <p class="foot reveal">
-          Running order: problem → before-rollout dashboard → live bugfix through the gateway (Opus requested,
-          <span class="mono">CONFIDENCE=0.94</span> → stays on Opus, test passes) → after-rollout quality → business.
-        </p>
       </div>
     </section>
 
@@ -1035,15 +1085,15 @@
          ======================================================================= -->
     <section class="slide">
       <div class="slide-content">
-        <p class="eyebrow reveal">Design decisions &amp; what's next</p>
+        <p class="eyebrow reveal">Design decisions</p>
         <h2 class="reveal">What we chose, and what we turned down</h2>
         <div class="tablewrap reveal">
           <table class="data">
             <thead>
               <tr>
                 <th>We chose</th>
-                <th>Over</th>
-                <th>Because</th>
+                <th style="text-align: left">Over</th>
+                <th style="text-align: left">Because</th>
               </tr>
             </thead>
             <tbody>

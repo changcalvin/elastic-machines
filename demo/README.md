@@ -8,13 +8,15 @@ The basics for the Demo Day demo and the 3–5 minute fallback video. The video'
 
 ## What it shows, in about 7 minutes
 
-1. **The problem (30 s).** A 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Would a cheaper model have finished the same tasks?
-2. **Before rollout (2 min).** The dashboard's replay section, from `eval/report.json`: each strategy's cost per finished task and completion rate on 52 held-out tasks. Opus finished 47 at $0.144 per finished task. Sonnet and Haiku each finished 41, at 45% and 93% less. Both routers stayed on Opus for 44–46 tasks and saved 3–4%, because the prompt didn't predict which tasks the cheaper models fail.
-3. **Live (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. We run our router at the eval's setting, `CONFIDENCE=0.94`. It scores this prompt 0.935, just under the bar, so the session stays on Opus. That was measured on December 3: test passed, $0.127.
+The narrative is a user story: the same buyer before and after Elastic Machines (deck slides 2 and 5).
+
+1. **Before (30 s).** The Head of Developer Productivity at a 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Finance wants a cheaper model, but nothing says whether one would have finished the same tasks, so they'd have to guess.
+2. **After: the replay, before rollout (2 min).** The dashboard's replay section, from `eval/report.json`: each strategy's cost per finished task and completion rate on 52 held-out tasks. Opus finished 47 at $0.144 per finished task. Sonnet and Haiku each finished 41, at 45% and 93% less. Both routers stayed on Opus for 44–46 tasks and saved 3–4%, because the prompt didn't predict which tasks the cheaper models fail.
+3. **After: a live session (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. We run our router at the eval's setting, `CONFIDENCE=0.94`. It scores this prompt 0.935, just under the bar, so the session stays on Opus. That was measured on December 3: test passed, $0.127.
 
    Say it on stage: when the router isn't sure, it keeps the model you asked for. At 0.9 this session would go to Sonnet. But on the 52 held-out tasks, 0.9 sent 50 to Sonnet and finished 41, six fewer than Opus. That's always-Sonnet, which the eval rejected.
-4. **After rollout (1 min).** The dashboard's quality section shows re-asks and the last test run per model, and this session's test run passed. Tool calls are most of Claude Code's traffic and the judge can't check them, so these signals do. The judge panels stay empty, because nothing went to a cheaper model.
-5. **Business (30 s).** About 410 US companies clear break-even. We charge 20% of verified net savings ([market size](../docs/market-size.md)).
+4. **After: watching it hold (1 min).** The dashboard's quality section shows re-asks and the last test run per model, and this session's test run passed. Tool calls are most of Claude Code's traffic and the judge can't check them, so these signals do. The judge panels stay empty, because nothing went to a cheaper model.
+5. **Vision and business (30 s).** Next: start on Sonnet and retry on Opus when the tests fail (up to 29% saved in the eval, no task lost), and replay on each customer's own repos. About 410 US companies clear break-even. We charge 20% of verified net savings ([market size](../docs/market-size.md)).
 
 ## Run it live
 
