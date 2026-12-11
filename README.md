@@ -186,7 +186,7 @@ As of December 3, 2026.
 - **Tests** against fake Claude and Jev APIs, with pinned dependencies (`backend/requirements.txt`).
 - **Runs from a clean checkout:** in Docker with one command, or locally from the pinned dependencies. Without API keys, it shows simulated traffic. Checked on a fresh clone.
 - **Buyer dashboard:** the replay report, live savings per team, quality signals, judge coverage and verdicts.
-- **Course write-ups:** the product brief, the technical appendix, and a 12-slide deck (link in [demo/README.md](demo/README.md)), with the eval's numbers.
+- **Course write-ups:** the product brief, the technical appendix, and a 7-slide deck ([demo/demo-day.html](demo/demo-day.html); how to run the demo is in [demo/README.md](demo/README.md)), with the eval's numbers.
 - **The eval ran** (`eval/`, harness by two teammates; [report](eval/report.md)). 98 SWE-bench Verified tasks, each run by Claude Code in the benchmark's Docker image: 46 to train the router and set operating points, 52 held out. $17.29 in all, failures and debugging included.
 
   | On 52 held-out tasks | Finished | Cost per finished task |
