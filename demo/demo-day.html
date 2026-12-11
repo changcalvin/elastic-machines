@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Elastic Machines — Demo Day</title>
 
-    <!-- Fonts: Archivo (display + labels) and Nunito (body), from Google Fonts. -->
+    <!-- Font: Archivo for everything, from Google Fonts. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -28,8 +28,7 @@
         --red: #ff3300;
         --red-soft: #ffe9e2;
 
-        --font-display: "Archivo", sans-serif;
-        --font-body: "Nunito", sans-serif;
+        --font: "Archivo", sans-serif;
 
         --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
       }
@@ -173,7 +172,7 @@
          SLIDE BASE — visible 12-column grid (160px), shared chrome
          =========================================== */
       .slide {
-        font-family: var(--font-body);
+        font-family: var(--font);
         color: var(--ink);
         background:
           repeating-linear-gradient(90deg, transparent 0 159px, var(--grid) 159px 160px),
@@ -184,7 +183,7 @@
         position: absolute;
         left: 80px;
         top: 72px;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 700;
         font-size: 22px;
         letter-spacing: 0.18em;
@@ -204,7 +203,7 @@
         position: absolute;
         right: 80px;
         top: 72px;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 700;
         font-size: 22px;
         letter-spacing: 0.12em;
@@ -221,7 +220,7 @@
         flex-direction: column;
       }
       h2 {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 76px;
         line-height: 1;
@@ -271,7 +270,7 @@
         height: 46px;
         background: var(--red);
         color: #fff;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 26px;
         display: grid;
@@ -280,7 +279,7 @@
       ol.steps .sub {
         display: block;
         margin-top: 6px;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 600;
         font-size: 19px;
         letter-spacing: 0.1em;
@@ -295,7 +294,7 @@
         position: absolute;
         left: 72px;
         top: 220px;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 250px;
         line-height: 0.86;
@@ -317,7 +316,7 @@
         left: 64px;
         bottom: 64px;
         color: #fff;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 56px;
         line-height: 1.08;
@@ -362,7 +361,7 @@
         top: 968px;
         display: flex;
         justify-content: space-between;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 600;
         font-size: 26px;
       }
@@ -371,7 +370,7 @@
          SLIDE 2 — USER STORY, BEFORE
          =========================================== */
       .stat {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 196px;
         line-height: 0.9;
@@ -431,7 +430,7 @@
       }
       .card .tag {
         display: block;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 700;
         font-size: 19px;
         letter-spacing: 0.16em;
@@ -453,7 +452,7 @@
         opacity: 0.75;
       }
       .card.vision p {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 30px;
         line-height: 1.15;
@@ -483,7 +482,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 600;
         font-size: 19px;
         letter-spacing: 0.12em;
@@ -515,7 +514,7 @@
         margin-top: 20px;
       }
       .diagram text {
-        font-family: var(--font-display);
+        font-family: var(--font);
         fill: var(--ink);
       }
       .diagram .node {
@@ -608,7 +607,7 @@
         padding-left: 8px;
       }
       .videoslot .vhint {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 700;
         font-size: 20px;
         letter-spacing: 0.18em;
@@ -640,7 +639,7 @@
         text-align: left;
       }
       table.data thead th {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 700;
         font-size: 18px;
         letter-spacing: 0.14em;
@@ -656,7 +655,7 @@
         border-bottom: 1px solid var(--rule);
       }
       table.data tbody th {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 600;
       }
       /* The 1px shadow covers the hairline seams between cells when the stage is scaled */
@@ -716,7 +715,7 @@
         margin-top: auto;
       }
       .closer .big {
-        font-family: var(--font-display);
+        font-family: var(--font);
         font-weight: 800;
         font-size: 64px;
         line-height: 1;
@@ -733,7 +732,7 @@
         color: var(--ink);
       }
       .code {
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-weight: 600;
         color: var(--ink);
       }
 
@@ -776,16 +775,16 @@
           <p class="label reveal d1">Demo Day — AI Engineering Apps</p>
           <p class="pg reveal d1">12.12.2026</p>
           <div class="block reveal d2">
-            <p class="rows"><span>Opus</span><span>Sonnet</span><span>Haiku</span><span>→ cheapest that finishes</span></p>
+            <p class="rows"><span>Claude</span><span>GPT</span><span>Gemini</span><span>Open models</span><span>→ cheapest that finishes</span></p>
           </div>
           <div class="circle reveal d3"></div>
           <h1 class="reveal d2">Elastic<br />Machines</h1>
           <p class="tag reveal d3">
-            Send each Claude Code session to the cheapest model that can finish it — and prove the saving on the team's
-            own code.
+            Send each coding session to the cheapest model that can finish it, from any provider — and prove the
+            saving on the team's own code.
           </p>
           <div class="rule reveal d4"></div>
-          <div class="foot reveal d4"><span>Calvin · Beier · Tia</span><span>01 / 07</span></div>
+          <div class="foot reveal d4"><span>Calvin Chang · Tia He · Beier Luo</span><span>01 / 07</span></div>
         </section>
 
         <!-- =================================================================
@@ -795,21 +794,21 @@
           <p class="label reveal d1">User story · before</p>
           <p class="pg reveal d1">02 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">Every session runs on Opus — and nobody can say if it had to.</h2>
+            <h2 class="reveal d1">Every session runs on the top model. Nobody can say if it had to.</h2>
             <div class="cols">
               <div class="reveal d2">
                 <div class="stat">$36,000<small> / month</small></div>
-                <p class="stat-cap">A 300-engineer company: 180 engineers on Claude Code at ~$200 each, mostly on Opus.</p>
+                <p class="stat-cap">A 300-engineer company: 180 engineers on coding agents at ~$200 each, mostly on the top model.</p>
               </div>
               <ol class="steps reveal d3">
                 <li>
                   <b>Meet the buyer:</b> the Head of Developer Productivity
                   <span class="sub">at a company of ~150–2,000 engineers that pays per token</span>
                 </li>
-                <li><b>Engineers default to Opus,</b> because a failed task costs more than the tokens.</li>
+                <li><b>Engineers default to the biggest model,</b> because a failed task costs more than the tokens.</li>
                 <li>
-                  <b>Finance asks for a cheaper model.</b> The bill shows spend, not whether Sonnet would have finished
-                  the same work.
+                  <b>Finance asks for a cheaper model.</b> The bill shows spend, not whether a cheaper model would have
+                  done the job.
                 </li>
                 <li><b>So they guess:</b> switch the default and risk failed tasks, or keep paying.</li>
               </ol>
@@ -824,10 +823,10 @@
           <p class="label reveal d1">Solution &amp; product vision</p>
           <p class="pg reveal d1">03 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">A drop-in gateway that routes <span class="red">down</span> safely — and proves the trade.</h2>
+            <h2 class="reveal d1">One gateway for every model: route <span class="red">down</span> safely, and prove the trade.</h2>
             <div class="cols">
               <ul class="points reveal d2">
-                <li><b>One env var.</b> Speaks the Claude Messages API; point Claude Code at it, nothing else changes.</li>
+                <li><b>One base URL, any model.</b> The coding agent points at the gateway, which routes down a price ladder from any provider. Built and measured on Claude first.</li>
                 <li>
                   <b>Replay report first.</b> Cost per finished task for each strategy, on the team's own tasks, graded by
                   their tests.
@@ -844,18 +843,18 @@
               <div class="roadmap reveal d3">
                 <div class="card">
                   <span class="tag">Now · built &amp; measured</span>
-                  <p>Gateway, our own router, the replay eval and the buyer dashboard. 98 tasks replayed for $17.29.</p>
+                  <p>Gateway, our own router, the replay eval and the buyer dashboard, on Claude Code with Haiku, Sonnet and Opus. 98 tasks replayed for $17.29.</p>
                 </div>
                 <div class="card">
                   <span class="tag">Next</span>
                   <p>
-                    Check the work, not the prompt: start on Sonnet, retry on Opus when the session's tests fail — up to
-                    29% less with no task lost. Then replay on each customer's own repos.
+                    Check the work, not the prompt: start cheap, move up when the session's tests fail — up to 29% less,
+                    no task lost. Then add GPT, Gemini and open models, replayed on each customer's repos.
                   </p>
                 </div>
                 <div class="card vision">
                   <span class="tag">Vision</span>
-                  <p>Every coding session on the cheapest model that passes its tests — proven on your code before you switch.</p>
+                  <p>Every session on the cheapest model, from any provider, that passes its tests — proven on your code first.</p>
                 </div>
               </div>
             </div>
@@ -886,7 +885,7 @@
               class="diagram reveal d2"
               viewBox="20 140 1240 470"
               role="img"
-              aria-label="Primary request flow, left to right: Claude Code to the Elastic Machines gateway (Router, then Policy, then Relay) to the Claude API (Haiku, Sonnet, Opus). A dashed feedback loop runs Relay to the blind judge and CUSUM tuner and back to Policy. A quieter evidence layer: a replay eval trains the router and writes report.json to the buyer dashboard, and the metadata log feeds the dashboard too."
+              aria-label="Primary request flow, left to right: a coding agent such as Claude Code to the Elastic Machines gateway (Router, then Policy, then Relay) to the model providers (Claude today; GPT and Gemini next). A dashed feedback loop runs Relay to the blind judge and CUSUM tuner and back to Policy. A quieter evidence layer: a replay eval trains the router and writes report.json to the buyer dashboard, and the metadata log feeds the dashboard too."
             >
               <defs>
                 <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
@@ -900,10 +899,10 @@
                 </marker>
               </defs>
 
-              <!-- Claude Code -->
+              <!-- Coding agent -->
               <rect class="node" x="36" y="206" width="170" height="92" />
-              <text class="lbl" x="121" y="246" text-anchor="middle">Claude Code</text>
-              <text class="sub" x="121" y="268" text-anchor="middle">+ any Claude SDK</text>
+              <text class="lbl" x="121" y="246" text-anchor="middle">Coding agent</text>
+              <text class="sub" x="121" y="268" text-anchor="middle">Claude Code · any SDK</text>
 
               <!-- Gateway container -->
               <rect class="gw" x="286" y="150" width="628" height="320" />
@@ -924,10 +923,10 @@
               <text class="lbl" x="817" y="248" text-anchor="middle">Relay</text>
               <text class="sub" x="817" y="270" text-anchor="middle">falls back safely</text>
 
-              <!-- Claude API -->
+              <!-- Model providers -->
               <rect class="api" x="1000" y="206" width="244" height="92" />
-              <text class="lbl" x="1122" y="246" text-anchor="middle" style="fill: #fff">Claude API</text>
-              <text class="sub" x="1122" y="268" text-anchor="middle" style="fill: #fff; opacity: 0.75">Haiku · Sonnet · Opus</text>
+              <text class="lbl" x="1122" y="246" text-anchor="middle" style="fill: #fff">Model providers</text>
+              <text class="sub" x="1122" y="268" text-anchor="middle" style="fill: #fff; opacity: 0.75">Claude now · GPT, Gemini next</text>
 
               <!-- Primary arrows -->
               <path class="flow" d="M206 252 L308 252" />
@@ -991,8 +990,8 @@
                   <span class="sub">terminal</span>
                 </li>
                 <li>
-                  <b>A real bug fix, Opus requested.</b> Our router scores it 0.935, under the 0.94 bar, so it stays on
-                  Opus. The test passes.
+                  <b>A real bug fix, Opus requested.</b> Our router scores it 0.935, under the 0.94 bar: it stays on
+                  Opus. Test passes.
                   <span class="sub">terminal · live</span>
                 </li>
                 <li>
@@ -1015,7 +1014,7 @@
              Bar widths are proportional to $ per finished task (Opus $0.144 = 240px).
              ================================================================= -->
         <section class="slide">
-          <p class="label reveal d1">Evaluation · 52 held-out tasks</p>
+          <p class="label reveal d1">Evaluation · Claude models · 52 held-out tasks</p>
           <p class="pg reveal d1">06 / 07</p>
           <div class="frame">
             <h2 class="reveal d1">Cheaper models finish most tasks&nbsp;— the prompt can't say <span class="red">which</span>.</h2>
@@ -1083,7 +1082,7 @@
                 </tbody>
               </table>
               <p class="caption">
-                SWE-bench Verified · one run per task per model · graded by the benchmark's hidden tests · operating points
+                Claude Code with Haiku, Sonnet and Opus · SWE-bench Verified · one run per task per model · graded by the benchmark's hidden tests · operating points
                 set on 46 separate tasks first. Last row is an upper bound (it reads the hidden tests), not a shippable
                 strategy. Whole eval cost $17.29.
               </p>
@@ -1091,7 +1090,7 @@
             <p class="honest reveal d3">
               <b>Honest read:</b> our router's AUC on held-out tasks is <b>0.51</b> (0.5 = guessing), so both routers kept
               44–46 of 52 on Opus and saved only 3–4% — the real product is the replay report that shows a buyer their own
-              trade (e.g. 93% off for 6 fewer finished). <b>Limits:</b> one benchmark (98 Python tasks); production
+              trade (e.g. 93% off for 6 fewer finished). <b>Limits:</b> one provider and one benchmark (98 Python tasks); production
               savings are estimated (Haiku took a median 9 turns to Opus's 6); the judge sees text answers only.
             </p>
           </div>
@@ -1131,9 +1130,9 @@
                     <td>Keeps the cache &amp; thinking blocks; the user sees one consistent model</td>
                   </tr>
                   <tr>
-                    <th>Claude only</th>
-                    <td>GPT, Gemini</td>
-                    <td>They can't serve Claude Code's tool use</td>
+                    <th>Claude first</th>
+                    <td>Every provider at once</td>
+                    <td>Claude Code's tool use needs Claude's API; a provider joins by replaying its models and retraining</td>
                   </tr>
                 </tbody>
               </table>
@@ -1143,7 +1142,7 @@
               <p>
                 <b>Measurement moved the weight</b> from the router to the replay report (AUC 0.51), and moved the customer
                 up to 150–2,000 engineers. Run it: <span class="code">docker compose up</span> · dashboard on :5173 · see
-                README &amp; deliverables/.
+                demo/README.md.
               </p>
             </div>
           </div>
