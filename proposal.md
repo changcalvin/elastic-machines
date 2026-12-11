@@ -7,7 +7,7 @@
 > - The gateway is Claude only.
 > - We didn't interview buyers.
 >
-> The current picture is in [docs/brief.md](docs/brief.md).
+> The current picture is in [deliverables/brief.md](deliverables/brief.md).
 
 **Summary.** For engineering teams that pay for Claude Code by the token, Elastic Machines sends each coding session to the cheapest Claude model that can finish it. It proves the saving with cost per completed task, measured against the team's own tests.
 
@@ -105,7 +105,7 @@ Neither shows that a budget owner would pay a third party for replay evidence.
 - **Clear break-even:** about 410, worth about $6.4M a year at full capture, or $4.1M after serving costs (range $2.2–14.9M).
 - **Original 50–300 band:** about 210 accounts and $1.6M a year, only $0.4M after serving costs. That's why we moved up.
 
-Workings and sources: [docs/market-size.md](docs/market-size.md).
+Current numbers: the Business section of [deliverables/brief.md](deliverables/brief.md#business).
 
 ## 4. Failure modes we will test
 

@@ -12,9 +12,9 @@ Most coding sessions don't need Opus, but teams default to it because a failed t
 
 ## Demo Day deliverables
 
-- **Product brief:** [deliverables/brief.pdf](deliverables/brief.pdf), from [docs/brief.md](docs/brief.md)
+- **Product brief:** [deliverables/brief.pdf](deliverables/brief.pdf), from [brief.md](deliverables/brief.md)
 - **Deck:** [deliverables/deck.pdf](deliverables/deck.pdf). To present, open [demo/demo-day.html](demo/demo-day.html) in a browser
-- **Technical appendix:** [deliverables/appendix.pdf](deliverables/appendix.pdf), from [docs/appendix.md](docs/appendix.md)
+- **Technical appendix:** [deliverables/appendix.pdf](deliverables/appendix.pdf), from [appendix.md](deliverables/appendix.md)
 - **Demo video (3–5 min):** [deliverables/demo-video.mp4](deliverables/demo-video.mp4)
 - **Eval set and results:** [eval/](eval/), with the results in [eval/report.md](eval/report.md)
 - **Running the demo:** [demo/README.md](demo/README.md)
@@ -175,8 +175,7 @@ backend/
 eval/               the replay eval: tasks, runs, results, scoring (see eval/eval.md)
 frontend/           the buyer dashboard
 demo/               what the demo shows, how to run it, and its sample task
-deliverables/       the brief, deck and appendix as PDFs, and the demo video
-docs/               the product brief, technical appendix and market size
+deliverables/       the brief, deck and appendix as PDFs (brief and appendix also in Markdown), and the demo video
 compose.yaml        the gateway and dashboard in Docker
 ```
 
@@ -210,7 +209,7 @@ As of December 3, 2026.
   | Sonnet, then Opus if the tests fail (upper bound) | 48 | $0.101 (29% less) |
 
   Cheaper models finish most tasks but clearly fewer than Opus, and the prompt doesn't say which ones they'll miss: our router's AUC on held-out tasks is 0.51. So both routers stayed on Opus and saved 3–4%. The committed rule picks our router over Jev, since Jev isn't clearly better (`ROUTER=own`, `CONFIDENCE=0.94`). The replay report, which shows each team that trade on its own tasks, is the product. Live check: 5 held-out tasks ran through the gateway with our router and Opus requested. It chose the same model as the lookup on all 5 (3 Opus, 2 Sonnet), and each outcome matched.
-- **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size ([docs/market-size.md](docs/market-size.md)). The market size moved the target customer from 50–300 engineers to 150–2,000.
+- **Plans:** the evaluation design and budget ([eval/eval.md](eval/eval.md)), and a rough market size (the brief's Business section). The market size moved the target customer from 50–300 engineers to 150–2,000.
 
 **Next**
 - **Check the work instead of predicting it:** start on a cheaper model and move up when the session's own test run fails. The eval's upper bound for this is 29% saved with no task lost.
@@ -218,7 +217,7 @@ As of December 3, 2026.
 
 Prices in `backend/gateway/pricing.py` are list prices from November 2026.
 
-[docs/brief.md](docs/brief.md) is the product brief, also as a [4-page PDF](deliverables/brief.pdf). [docs/appendix.md](docs/appendix.md) is the technical appendix: model choices, data sources, prompt strategy and the decisions behind them. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
+[deliverables/brief.md](deliverables/brief.md) is the product brief, also as a [4-page PDF](deliverables/brief.pdf). [deliverables/appendix.md](deliverables/appendix.md) is the technical appendix: model choices, data sources, prompt strategy and the decisions behind them. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
 
 ## License
 

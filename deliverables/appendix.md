@@ -49,7 +49,7 @@ Embeddings were the upgrade if it lost to Jev on held-out tasks. It didn't lose,
 | --- | --- | --- |
 | [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) | Eval tasks with hidden tests (teammates), and 500 stand-in router labels | Human difficulty ratings: 194 under 15 minutes, 261 at 15 minutes to an hour, 42 at 1–4 hours, 3 over 4 hours |
 | Live gateway runs | Checking the real path, and finding bugs | Only metadata stored |
-| BLS, Axtell (2001), JetBrains 2026, Ramp, Stack Overflow 2026, Anthropic billing docs | Market size | Sources and assumptions in [market-size.md](market-size.md) |
+| BLS, Axtell (2001), JetBrains 2026, Ramp, Stack Overflow 2026, Anthropic billing docs | Market size | A rough US estimate; the result is in the brief's Business section |
 | Anthropic list prices, November 2026 | All costs and savings | `backend/gateway/pricing.py` |
 
 **Stand-in labels.** A SWE-bench task counts as "Sonnet is enough" when annotators rated the fix under an hour: 455 of 500 tasks. That's close to the share we expect Sonnet to finish, but it's a proxy for the real label (did Sonnet pass), which only the eval's runs give. Every eval task is left out of the stand-in set, so nothing leaks between training and testing.

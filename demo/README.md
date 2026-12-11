@@ -16,7 +16,7 @@ The narrative is a user story: the same buyer before and after Elastic Machines 
 
    Say it on stage: when the router isn't sure, it keeps the model you asked for. At 0.9 this session would go to Sonnet. But on the 52 held-out tasks, 0.9 sent 50 to Sonnet and finished 41, six fewer than Opus. That's always-Sonnet, which the eval rejected.
 4. **After: watching it hold (1 min).** The dashboard's quality section shows re-asks and the last test run per model, and this session's test run passed. Tool calls are most of Claude Code's traffic and the judge can't check them, so these signals do. The judge panels stay empty, because nothing went to a cheaper model.
-5. **Vision and business (30 s).** Next: start on Sonnet and retry on Opus when the tests fail (up to 29% saved in the eval, no task lost), and replay on each customer's own repos. About 410 US companies clear break-even. We charge 20% of verified net savings ([market size](../docs/market-size.md)).
+5. **Vision and business (30 s).** Next: start on Sonnet and retry on Opus when the tests fail (up to 29% saved in the eval, no task lost), and replay on each customer's own repos. About 410 US companies clear break-even. We charge 20% of verified net savings ([brief](../deliverables/brief.md#business)).
 
 ## Run it live
 
