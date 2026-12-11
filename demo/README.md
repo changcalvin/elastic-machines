@@ -4,7 +4,7 @@ The basics for the Demo Day demo and the 3–5 minute fallback video. The video'
 
 ## The deck
 
-[demo-day.html](demo-day.html): 7 slides in one HTML file. Open it in a browser and use the arrow keys. The eval slide carries the December 3 results from `eval/report.md`, and the PDF for submission goes in `deliverables/deck.pdf`.
+[demo-day.html](demo-day.html): 7 slides in one HTML file. Open it in a browser and use the arrow keys. The eval slide carries the December 3 results from `eval/report.md`, and its PDF is [`deliverables/deck.pdf`](../deliverables/deck.pdf). After editing the slides, re-export it from Chrome's print dialog (the deck prints one slide per page).
 
 ## What it shows, in about 7 minutes
 
@@ -62,5 +62,4 @@ Haiku 5.5 also fixed the same test with Claude Code's tools, at medium and at hi
 ## Still to do
 
 - Record the fallback video from [video-script.md](video-script.md).
-- Export the deck to `deliverables/deck.pdf`.
 - Rehearse against the clock.

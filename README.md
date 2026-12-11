@@ -10,6 +10,15 @@ Most coding sessions don't need Opus, but teams default to it because a failed t
 - **Signals after rollout.** Per model: how often people ask again, and whether the session's last test run passed. A blind judge also checks a sample of plain-text answers.
 - **Private by default.** Only metadata is stored, never prompts or answers. With our own router, the prompt never leaves the gateway.
 
+## Demo Day deliverables
+
+- **Product brief:** [deliverables/brief.pdf](deliverables/brief.pdf), from [docs/brief.md](docs/brief.md)
+- **Deck:** [deliverables/deck.pdf](deliverables/deck.pdf). To present, open [demo/demo-day.html](demo/demo-day.html) in a browser
+- **Technical appendix:** [deliverables/appendix.pdf](deliverables/appendix.pdf), from [docs/appendix.md](docs/appendix.md)
+- **Demo video (3–5 min):** [deliverables/demo-video.mp4](deliverables/demo-video.mp4)
+- **Eval set and results:** [eval/](eval/), with the results in [eval/report.md](eval/report.md)
+- **Running the demo:** [demo/README.md](demo/README.md)
+
 ## How routing works
 
 The model you pick is a ceiling. A router rates each new conversation, and the gateway answers from that rung:
@@ -166,6 +175,7 @@ backend/
 eval/               the replay eval: tasks, runs, results, scoring (see eval/eval.md)
 frontend/           the buyer dashboard
 demo/               what the demo shows, how to run it, and its sample task
+deliverables/       the brief, deck and appendix as PDFs, and the demo video
 docs/               the product brief, technical appendix and market size
 compose.yaml        the gateway and dashboard in Docker
 ```
@@ -208,7 +218,7 @@ As of December 3, 2026.
 
 Prices in `backend/gateway/pricing.py` are list prices from November 2026.
 
-[docs/brief.md](docs/brief.md) is the product brief, also as a [4-page PDF](docs/brief.pdf). [docs/appendix.md](docs/appendix.md) is the technical appendix: model choices, data sources, prompt strategy and the decisions behind them. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
+[docs/brief.md](docs/brief.md) is the product brief, also as a [4-page PDF](deliverables/brief.pdf). [docs/appendix.md](docs/appendix.md) is the technical appendix: model choices, data sources, prompt strategy and the decisions behind them. [proposal.md](proposal.md) is the approved proposal, and [eval/eval.md](eval/eval.md) is the evaluation plan.
 
 ## License
 
