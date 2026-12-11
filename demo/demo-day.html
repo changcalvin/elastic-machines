@@ -5,178 +5,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Elastic Machines — Demo Day</title>
 
-    <!-- Fonts: Fraunces (editorial serif display) + Archivo (matches the dashboard) + IBM Plex Mono
-         for figures. Loaded from Google Fonts; if the projector is offline the stacks fall back to
-         Georgia / system-ui / ui-monospace, so the deck still reads cleanly. -->
+    <!-- Fonts: Archivo (display + labels) and Nunito (body), from Google Fonts. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
 
     <style>
       /* ===========================================
-         THEME — Editorial data. Paper + one blue accent, echoing the product dashboard.
-         Light by default; dark via prefers-color-scheme or the T / toggle button.
+         THEME — Swiss Modern: white, black, one red.
+         Change these to change the whole look.
          =========================================== */
       :root {
-        --paper: #f7f5f1;
-        --paper-2: #efece5;
-        --ink: #17191d;
-        --muted: #5a616c;
-        --rule: #d8d3c8;
-        --accent: #1f5fae;
-        --accent-soft: rgba(31, 95, 174, 0.12);
-        --good: #1f7a4d;
-        --warn: #9a5b00;
-        --shadow: rgba(23, 25, 29, 0.1);
+        --stage-bg: #111;
+        --slide-bg: #fff;
+        --ink: #0d0d0d;
+        --muted: #6b6b6b;
+        --rule: #e4e4e4;
+        --grid: #f0f0f0;
+        --red: #ff3300;
+        --red-soft: #ffe9e2;
 
-        --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-        --font-body: "Archivo", system-ui, -apple-system, sans-serif;
-        --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --font-display: "Archivo", sans-serif;
+        --font-body: "Nunito", sans-serif;
 
         --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-        --duration: 0.6s;
       }
 
-      :root[data-theme="dark"] {
-        --paper: #141619;
-        --paper-2: #1c1f24;
-        --ink: #ecedf0;
-        --muted: #a4abb6;
-        --rule: #2c3138;
-        --accent: #7fb0ec;
-        --accent-soft: rgba(127, 176, 236, 0.16);
-        --good: #74c79a;
-        --warn: #d8a24e;
-        --shadow: rgba(0, 0, 0, 0.4);
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --paper: #141619;
-          --paper-2: #1c1f24;
-          --ink: #ecedf0;
-          --muted: #a4abb6;
-          --rule: #2c3138;
-          --accent: #7fb0ec;
-          --accent-soft: rgba(127, 176, 236, 0.16);
-          --good: #74c79a;
-          --warn: #d8a24e;
-          --shadow: rgba(0, 0, 0, 0.4);
-        }
-      }
-
-      /* ===========================================
-         BASE
-         =========================================== */
       * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
       }
 
-      /* --- viewport-base.css (MANDATORY, included in full) --- */
+      /* ===========================================
+         FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css, in full)
+         =========================================== */
       html,
       body {
+        width: 100%;
         height: 100%;
-        overflow-x: hidden;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
       }
-      html {
-        scroll-snap-type: y mandatory;
-        scroll-behavior: smooth;
+      .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+      }
+      .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
       }
       .slide {
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
         overflow: hidden;
-        scroll-snap-align: start;
-        display: flex;
-        flex-direction: column;
-        position: relative;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
       }
-      .slide-content {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        max-height: 100%;
-        overflow: hidden;
-        padding: var(--slide-padding);
-      }
-      :root {
-        --title-size: clamp(1.5rem, 5vw, 4rem);
-        --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
-        --h3-size: clamp(1rem, 2.5vw, 1.75rem);
-        --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
-        --small-size: clamp(0.65rem, 1vw, 0.875rem);
-        --slide-padding: clamp(1rem, 4vw, 4rem);
-        --content-gap: clamp(0.5rem, 2vw, 2rem);
-        --element-gap: clamp(0.25rem, 1vw, 1rem);
-      }
-      .card,
-      .container,
-      .content-box {
-        max-width: min(90vw, 1000px);
-        max-height: min(80vh, 700px);
-      }
-      .feature-list,
-      .bullet-list {
-        gap: clamp(0.4rem, 1vh, 1rem);
-      }
-      .feature-list li,
-      .bullet-list li {
-        font-size: var(--body-size);
-        line-height: 1.4;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-        gap: clamp(0.5rem, 1.5vw, 1rem);
+      .slide.active,
+      .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
       }
       img,
-      .image-container {
+      video,
+      canvas,
+      svg {
         max-width: 100%;
-        max-height: min(50vh, 400px);
-        object-fit: contain;
+        max-height: 100%;
       }
-      @media (max-height: 700px) {
-        :root {
-          --slide-padding: clamp(0.75rem, 3vw, 2rem);
-          --content-gap: clamp(0.4rem, 1.5vw, 1rem);
-          --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
-          --h2-size: clamp(1rem, 3vw, 1.75rem);
-        }
+      .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
       }
-      @media (max-height: 600px) {
-        :root {
-          --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
-          --content-gap: clamp(0.3rem, 1vw, 0.75rem);
-          --title-size: clamp(1.1rem, 4vw, 2rem);
-          --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+      @media print {
+        html,
+        body {
+          width: 1920px;
+          height: auto;
+          overflow: visible;
+          background: #fff;
         }
-        .nav-dots,
-        .keyboard-hint,
-        .decorative {
-          display: none;
+        .deck-viewport {
+          position: static;
+          overflow: visible;
+          background: #fff;
         }
-      }
-      @media (max-height: 500px) {
-        :root {
-          --slide-padding: clamp(0.4rem, 2vw, 1rem);
-          --title-size: clamp(1rem, 3.5vw, 1.5rem);
-          --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
-          --body-size: clamp(0.65rem, 1vw, 0.85rem);
+        .deck-stage {
+          position: static;
+          width: auto;
+          height: auto;
+          transform: none !important;
+          background: none;
         }
-      }
-      @media (max-width: 600px) {
-        :root {
-          --title-size: clamp(1.25rem, 7vw, 2.5rem);
+        .slide {
+          position: relative;
+          display: block !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          pointer-events: auto !important;
+          width: 1920px;
+          height: 1080px;
+          break-after: page;
+          page-break-after: always;
         }
-        .grid {
-          grid-template-columns: 1fr;
+        .slide:last-child {
+          break-after: auto;
+          page-break-after: auto;
+        }
+        .deck-controls {
+          display: none !important;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -186,194 +146,493 @@
           animation-duration: 0.01ms !important;
           transition-duration: 0.2s !important;
         }
-        html {
-          scroll-behavior: auto;
-        }
       }
       /* --- end viewport-base.css --- */
 
-      body {
-        background: var(--paper);
-        color: var(--ink);
-        font-family: var(--font-body);
-        font-size: var(--body-size);
-        line-height: 1.5;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      .slide {
-        background:
-          radial-gradient(130% 90% at 100% 0%, var(--accent-soft) 0%, transparent 42%),
-          linear-gradient(var(--paper), var(--paper));
-      }
-      .slide:nth-child(even) {
-        background:
-          radial-gradient(120% 90% at 0% 100%, var(--accent-soft) 0%, transparent 44%),
-          linear-gradient(var(--paper-2), var(--paper-2));
-      }
-
-      ::selection {
-        background: var(--accent);
-        color: var(--paper);
+      /* ===========================================
+         PRINT EXTRAS — one 1920×1080 page per slide, all content revealed,
+         colors kept. Used for deliverables/deck.pdf.
+         =========================================== */
+      @media print {
+        @page {
+          size: 1920px 1080px;
+          margin: 0;
+        }
+        .slide {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
       }
 
       /* ===========================================
-         TYPOGRAPHY & SHARED PIECES
+         SLIDE BASE — visible 12-column grid (160px), shared chrome
          =========================================== */
-      .eyebrow {
-        font-family: var(--font-mono);
-        font-size: var(--small-size);
-        letter-spacing: 0.16em;
+      .slide {
+        font-family: var(--font-body);
+        color: var(--ink);
+        background:
+          repeating-linear-gradient(90deg, transparent 0 159px, var(--grid) 159px 160px),
+          #fff;
+      }
+      /* Section label, top-left */
+      .label {
+        position: absolute;
+        left: 80px;
+        top: 72px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: clamp(0.5rem, 1.5vh, 1.25rem);
         display: flex;
         align-items: center;
-        gap: 0.6em;
+        gap: 18px;
       }
-      .eyebrow::before {
+      .label::before {
         content: "";
-        width: clamp(1.5rem, 4vw, 3rem);
-        height: 2px;
-        background: var(--accent);
-        display: inline-block;
-        flex: none;
+        width: 22px;
+        height: 22px;
+        background: var(--red);
       }
-
-      h1,
+      /* Page number, top-right */
+      .pg {
+        position: absolute;
+        right: 80px;
+        top: 72px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 0.12em;
+        color: var(--red);
+      }
+      /* Content frame below the chrome */
+      .frame {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        top: 150px;
+        bottom: 64px;
+        display: flex;
+        flex-direction: column;
+      }
       h2 {
         font-family: var(--font-display);
-        font-weight: 600;
-        line-height: 1.04;
-        letter-spacing: -0.015em;
+        font-weight: 800;
+        font-size: 76px;
+        line-height: 1;
+        letter-spacing: -0.035em;
+        max-width: 1500px;
         text-wrap: balance;
       }
-      h1 {
-        font-size: var(--title-size);
+      .red {
+        color: var(--red);
       }
-      h2 {
-        font-size: var(--h2-size);
-        margin-bottom: clamp(0.5rem, 1.5vh, 1.25rem);
-        max-width: 22ch;
+      b,
+      strong {
+        font-weight: 700;
       }
-      h2 .accent {
-        color: var(--accent);
-        font-style: italic;
-      }
-      p.lede {
-        font-size: clamp(0.9rem, 1.9vw, 1.4rem);
-        line-height: 1.45;
-        max-width: 34ch;
-        color: var(--muted);
-        text-wrap: pretty;
-      }
-      strong,
-      b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      .accent {
-        color: var(--accent);
-      }
-      .mono {
-        font-family: var(--font-mono);
-        font-feature-settings: "tnum" 1;
+      /* Two columns on the 12-column grid */
+      .cols {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 800px 880px;
+        column-gap: 80px;
+        align-items: center;
       }
 
-      .bigstat {
+      /* ===========================================
+         NUMBERED STEPS — red squares, used by both user-story slides
+         =========================================== */
+      ol.steps {
+        list-style: none;
+        counter-reset: step;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+      ol.steps li {
+        position: relative;
+        padding-left: 76px;
+        font-size: 31px;
+        line-height: 1.32;
+      }
+      ol.steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 2px;
+        width: 46px;
+        height: 46px;
+        background: var(--red);
+        color: #fff;
         font-family: var(--font-display);
-        font-size: clamp(2.6rem, 9vw, 6.5rem);
-        line-height: 0.92;
-        letter-spacing: -0.03em;
-        font-feature-settings: "tnum" 1;
+        font-weight: 800;
+        font-size: 26px;
+        display: grid;
+        place-items: center;
       }
-      .bigstat .unit {
-        font-size: 0.34em;
+      ol.steps .sub {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 19px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
         color: var(--muted);
       }
 
-      ul.bullets {
+      /* ===========================================
+         SLIDE 1 — TITLE
+         =========================================== */
+      .s-title h1 {
+        position: absolute;
+        left: 72px;
+        top: 220px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 250px;
+        line-height: 0.86;
+        letter-spacing: -0.045em;
+      }
+      .s-title .label::before {
+        display: none;
+      }
+      .s-title .block {
+        position: absolute;
+        left: 1280px;
+        top: 0;
+        width: 640px;
+        height: 620px;
+        background: var(--red);
+      }
+      .s-title .rows {
+        position: absolute;
+        left: 64px;
+        bottom: 64px;
+        color: #fff;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 56px;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+      }
+      .s-title .rows span {
+        display: block;
+        opacity: 0.55;
+      }
+      .s-title .rows span:last-child {
+        opacity: 1;
+      }
+      .s-title .circle {
+        position: absolute;
+        left: 1560px;
+        top: 690px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+      .s-title .tag {
+        position: absolute;
+        left: 80px;
+        top: 720px;
+        width: 1040px;
+        font-size: 40px;
+        line-height: 1.35;
+      }
+      .s-title .rule {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        top: 940px;
+        height: 3px;
+        background: var(--ink);
+      }
+      .s-title .foot {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        top: 968px;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 26px;
+      }
+
+      /* ===========================================
+         SLIDE 2 — USER STORY, BEFORE
+         =========================================== */
+      .stat {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 196px;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+        color: var(--red);
+        font-variant-numeric: tabular-nums;
+      }
+      .stat small {
+        display: block;
+        margin-top: 10px;
+        font-size: 56px;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .stat-cap {
+        margin-top: 28px;
+        max-width: 640px;
+        font-size: 28px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+
+      /* ===========================================
+         SLIDE 3 — SOLUTION & PRODUCT VISION
+         =========================================== */
+      ul.points {
         list-style: none;
         display: flex;
         flex-direction: column;
-        gap: clamp(0.45rem, 1.5vh, 1.05rem);
-        max-width: 46ch;
+        gap: 30px;
       }
-      ul.bullets li {
+      ul.points li {
         position: relative;
-        padding-left: 1.5em;
-        font-size: var(--body-size);
-        line-height: 1.38;
+        padding-left: 44px;
+        font-size: 29px;
+        line-height: 1.34;
       }
-      ul.bullets li::before {
-        content: "→";
+      ul.points li::before {
+        content: "";
         position: absolute;
         left: 0;
-        color: var(--accent);
-        font-weight: 600;
+        top: 13px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--ink);
       }
-      li .sub {
+      .roadmap {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        border: 3px solid var(--ink);
+        background: #fff;
+        padding: 20px 28px;
+      }
+      .card .tag {
         display: block;
-        color: var(--muted);
-        font-size: 0.84em;
-        margin-top: 0.1em;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 19px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--red);
+        margin-bottom: 10px;
       }
-
-      .cards {
-        display: grid;
-        gap: clamp(0.5rem, 1.5vw, 1rem);
-        width: 100%;
-        max-width: 1000px;
-      }
-      .cards.three {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-      }
-      .cards.two {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-      }
-      .ic {
-        background: var(--paper);
-        border: 1px solid var(--rule);
-        border-radius: 10px;
-        padding: clamp(0.7rem, 1.6vw, 1.2rem);
-        box-shadow: 0 1px 0 var(--shadow);
-      }
-      .ic h3 {
-        font-family: var(--font-body);
-        font-size: clamp(0.9rem, 1.6vw, 1.1rem);
-        font-weight: 600;
-        margin-bottom: 0.25em;
-      }
-      .ic p {
-        color: var(--muted);
-        font-size: var(--small-size);
+      .card p {
+        font-size: 23px;
         line-height: 1.38;
       }
-      .ic .tag {
-        font-family: var(--font-mono);
-        font-size: 0.72em;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--accent);
-        display: block;
-        margin-bottom: 0.35em;
+      .card.vision {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .card.vision .tag {
+        color: #fff;
+        opacity: 0.75;
+      }
+      .card.vision p {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 30px;
+        line-height: 1.15;
+        letter-spacing: -0.015em;
+      }
+      .footline {
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 3px solid var(--ink);
+        font-size: 23px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .footline b {
+        color: var(--ink);
       }
 
-      .tablewrap {
-        width: 100%;
-        max-width: 1040px;
-        overflow: hidden;
+      /* ===========================================
+         SLIDE 4 — ARCHITECTURE DIAGRAM (inline SVG)
+         =========================================== */
+      .archhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
       }
+      .legend {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 19px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .legend i {
+        width: 56px;
+        height: 0;
+      }
+      .legend .l-flow {
+        border-top: 5px solid var(--ink);
+      }
+      .legend .l-fb {
+        border-top: 3px dashed var(--red);
+      }
+      .legend .l-ev {
+        border-top: 3px dashed var(--muted);
+      }
+      .diagram {
+        display: block;
+        width: 1760px;
+        height: 700px;
+        margin-top: 20px;
+      }
+      .diagram text {
+        font-family: var(--font-display);
+        fill: var(--ink);
+      }
+      .diagram .node {
+        fill: #fff;
+        stroke: var(--ink);
+        stroke-width: 2.2;
+      }
+      .diagram .gw {
+        fill: #f6f6f6;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+      }
+      .diagram .api {
+        fill: var(--ink);
+      }
+      .diagram .judge {
+        fill: var(--red-soft);
+        stroke: var(--red);
+        stroke-width: 2.2;
+      }
+      .diagram .lbl {
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .diagram .sub {
+        font-size: 13px;
+        font-weight: 500;
+        fill: var(--muted);
+      }
+      .diagram .flow {
+        stroke: var(--ink);
+        stroke-width: 3.5;
+        fill: none;
+        marker-end: url(#arrow);
+      }
+      .diagram .fb {
+        stroke: var(--red);
+        stroke-width: 2.2;
+        fill: none;
+        stroke-dasharray: 6 4;
+        marker-end: url(#arrowR);
+      }
+      .diagram .ev {
+        stroke: var(--muted);
+        stroke-width: 1.8;
+        fill: none;
+        stroke-dasharray: 5 4;
+        marker-end: url(#arrowM);
+      }
+      .diagram .flowlbl {
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        fill: var(--muted);
+      }
+
+      /* ===========================================
+         SLIDE 5 — USER STORY, AFTER (live demo + fallback video)
+         =========================================== */
+      ol.steps.tight {
+        gap: 28px;
+      }
+      ol.steps.tight li {
+        font-size: 28px;
+      }
+      .videoslot,
+      .videoframe {
+        width: 880px;
+        aspect-ratio: 16 / 9;
+        display: block;
+      }
+      .videoslot {
+        background: var(--ink);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+      }
+      .videoslot .play {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--red);
+        display: grid;
+        place-items: center;
+        font-size: 46px;
+        padding-left: 8px;
+      }
+      .videoslot .vhint {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+      .videoframe {
+        background: #000;
+        object-fit: contain;
+      }
+
+      /* ===========================================
+         SLIDES 6–7 — TABLES
+         =========================================== */
       table.data {
         width: 100%;
         border-collapse: collapse;
-        font-size: clamp(0.62rem, 1.3vw, 1rem);
-        font-feature-settings: "tnum" 1;
+        background: #fff;
+        font-variant-numeric: tabular-nums;
       }
       table.data th,
       table.data td {
         text-align: right;
-        padding: clamp(0.22rem, 0.85vh, 0.55rem) clamp(0.3rem, 1vw, 0.9rem);
+        padding: 0 22px;
         white-space: nowrap;
       }
       table.data th:first-child,
@@ -381,864 +640,583 @@
         text-align: left;
       }
       table.data thead th {
-        font-family: var(--font-mono);
-        font-weight: 500;
-        font-size: 0.82em;
-        letter-spacing: 0.04em;
-        color: var(--muted);
-        border-bottom: 1.5px solid var(--rule);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
+        color: var(--muted);
+        height: 46px;
+        border-bottom: 3px solid var(--ink);
       }
-      table.data tbody tr {
+      table.data tbody th,
+      table.data tbody td {
+        height: 58px;
+        font-size: 28px;
         border-bottom: 1px solid var(--rule);
       }
-      table.data tbody tr.ours {
-        background: var(--accent-soft);
-      }
-      table.data tbody tr.ours td,
-      table.data tbody tr.ours th {
-        color: var(--ink);
+      table.data tbody th {
+        font-family: var(--font-display);
         font-weight: 600;
       }
-      table.data .firstcol {
-        font-weight: 500;
+      /* The 1px shadow covers the hairline seams between cells when the stage is scaled */
+      table.data tr.ours th,
+      table.data tr.ours td {
+        background: var(--ink);
+        box-shadow: 0 0 0 1px var(--ink);
+        color: #fff;
+        font-weight: 700;
       }
-      table.data tr.bound td,
-      table.data tr.bound th {
+      table.data tr.bound th,
+      table.data tr.bound td {
         color: var(--muted);
         font-style: italic;
       }
-      .costbar {
+      .bar {
         display: inline-block;
-        height: 0.6em;
-        background: var(--accent);
-        border-radius: 2px;
+        height: 16px;
+        background: #c9c9c9;
         vertical-align: middle;
-        min-width: 2px;
       }
-      .costbar.ctx {
-        background: var(--muted);
-        opacity: 0.55;
+      .bar.base {
+        background: var(--ink);
+      }
+      tr.ours .bar {
+        background: var(--red);
       }
       .caption {
-        margin-top: clamp(0.35rem, 1vh, 0.75rem);
+        margin-top: 16px;
+        font-size: 21px;
+        line-height: 1.45;
         color: var(--muted);
-        font-size: var(--small-size);
-        text-align: left;
-        max-width: 92ch;
       }
-
-      ol.steps {
-        list-style: none;
-        counter-reset: step;
-        display: flex;
-        flex-direction: column;
-        gap: clamp(0.45rem, 1.5vh, 1rem);
-        max-width: 64ch;
-      }
-      ol.steps li {
-        position: relative;
-        padding-left: 2.5em;
-        font-size: var(--body-size);
-        line-height: 1.38;
-      }
-      ol.steps li::before {
-        counter-increment: step;
-        content: counter(step);
-        position: absolute;
-        left: 0;
-        top: -0.05em;
-        width: 1.65em;
-        height: 1.65em;
-        border-radius: 50%;
-        background: var(--accent);
-        color: var(--paper);
-        font-family: var(--font-mono);
-        font-size: 0.8em;
-        display: grid;
-        place-items: center;
-        font-weight: 500;
-      }
-      ol.steps li b {
-        color: var(--ink);
-      }
-
-      .split {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: clamp(1rem, 4vw, 3.25rem);
-        align-items: center;
-        width: 100%;
-        max-width: 1040px;
-      }
-      @media (max-width: 760px) {
-        .split {
-          grid-template-columns: 1fr;
-          gap: 1rem;
-        }
-      }
-
-      /* Architecture diagram */
-      .diagram {
-        width: 100%;
-        max-width: 1120px;
-        max-height: min(62vh, 560px);
-        margin-top: clamp(0.3rem, 1vh, 0.75rem);
-      }
-      .diagram text {
-        font-family: var(--font-body);
-        fill: var(--ink);
-      }
-      .diagram .node {
-        fill: var(--paper);
-        stroke: var(--ink);
-        stroke-width: 1.5;
-      }
-      .diagram .gw {
-        fill: var(--accent-soft);
-        stroke: var(--accent);
-        stroke-dasharray: 6 4;
-      }
-      .diagram .api {
-        fill: var(--accent);
-        stroke: var(--accent);
-      }
-      .diagram .api text {
-        fill: var(--paper);
-      }
-      .diagram .lbl {
-        font-size: 17px;
-        font-weight: 600;
-      }
-      .diagram .sub {
-        font-size: 12.5px;
-        fill: var(--muted);
-      }
-      /* Primary request flow — bold and solid, the spine that reads first. */
-      .diagram .flow {
-        stroke: var(--ink);
-        stroke-width: 3;
-        fill: none;
-        marker-end: url(#arrow);
-      }
-      /* Feedback loop — accent, dashed, lighter. */
-      .diagram .fb {
-        stroke: var(--accent);
-        stroke-width: 1.9;
-        fill: none;
-        stroke-dasharray: 5 4;
-        marker-end: url(#arrowA);
-      }
-      /* Evidence layer — muted, dashed, quietest. */
-      .diagram .ev {
-        stroke: var(--muted);
-        stroke-width: 1.6;
-        fill: none;
-        stroke-dasharray: 4 4;
-        marker-end: url(#arrowM);
-      }
-      .diagram .flowlbl {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        fill: var(--muted);
-      }
-      .diagram .leg {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        fill: var(--muted);
-      }
-
-      .title-slide .slide-content {
-        gap: clamp(0.5rem, 2vh, 1.5rem);
-      }
-      .title-slide h1 {
-        font-size: clamp(2.4rem, 8.5vw, 7rem);
-      }
-      .title-slide .tagline {
-        font-size: clamp(1rem, 2.6vw, 1.9rem);
-        max-width: 26ch;
-        color: var(--ink);
-        font-family: var(--font-display);
-        font-style: italic;
-        font-weight: 400;
-      }
-      .byline {
-        font-family: var(--font-mono);
-        font-size: var(--small-size);
-        color: var(--muted);
-        letter-spacing: 0.05em;
-        margin-top: clamp(0.5rem, 2vh, 1.5rem);
-      }
-
-      .foot {
-        color: var(--muted);
-        font-size: var(--small-size);
-        margin-top: clamp(0.5rem, 1.5vh, 1rem);
-        max-width: 96ch;
+      .honest {
+        margin-top: 18px;
+        padding-left: 24px;
+        border-left: 6px solid var(--red);
+        font-size: 23px;
         line-height: 1.45;
       }
-
-      /* Reserved 16:9 frame for the demo video (dropped in later). Height-driven so it keeps
-         its ratio and always fits the viewport; the real <video> reuses .videoframe sizing. */
-      .videoslot,
-      .videoframe {
-        width: auto;
-        height: min(58vh, 520px);
-        aspect-ratio: 16 / 9;
-        max-width: 94vw;
-        border-radius: 14px;
-        margin: clamp(0.4rem, 1.5vh, 1rem) 0 0;
+      table.decisions th,
+      table.decisions td {
+        text-align: left;
+        white-space: normal;
+        vertical-align: middle;
       }
-      .videoslot {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: clamp(0.4rem, 1.2vh, 0.9rem);
-        border: 2px dashed var(--accent);
-        background: repeating-linear-gradient(-45deg, var(--accent-soft) 0 10px, transparent 10px 20px);
+      table.decisions tbody th,
+      table.decisions tbody td {
+        height: 92px;
+        font-size: 27px;
+        line-height: 1.3;
+      }
+      table.decisions tbody td:last-child {
+        color: #333;
+      }
+      .closer {
+        margin-top: auto;
+      }
+      .closer .big {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 64px;
+        line-height: 1;
+        letter-spacing: -0.035em;
+        color: var(--red);
+      }
+      .closer p {
+        margin-top: 18px;
+        font-size: 23px;
+        line-height: 1.45;
         color: var(--muted);
-        text-align: center;
       }
-      .videoslot .play {
-        width: clamp(2.6rem, 6vw, 4.2rem);
-        height: clamp(2.6rem, 6vw, 4.2rem);
-        border-radius: 50%;
-        background: var(--accent);
-        color: var(--paper);
-        display: grid;
-        place-items: center;
-        font-size: clamp(1rem, 2.4vw, 1.6rem);
-        padding-left: 0.12em;
-      }
-      .videoslot .vhint {
-        font-family: var(--font-mono);
-        font-size: var(--small-size);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-      .videoframe {
-        display: block;
-        background: #000;
-        object-fit: contain;
-        border: 1px solid var(--rule);
-      }
-
-      /* ===========================================
-         CHROME — progress, dots, counter, hint, theme toggle
-         =========================================== */
-      .progress-bar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 3px;
-        width: 0;
-        background: var(--accent);
-        z-index: 50;
-        transition: width 0.3s var(--ease-out-expo);
-      }
-      .nav-dots {
-        position: fixed;
-        right: clamp(0.6rem, 1.5vw, 1.4rem);
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-        z-index: 50;
-      }
-      .nav-dots button {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        border: 1.5px solid var(--muted);
-        background: transparent;
-        padding: 0;
-        cursor: pointer;
-        transition: all 0.25s var(--ease-out-expo);
-      }
-      .nav-dots button.active {
-        background: var(--accent);
-        border-color: var(--accent);
-        transform: scale(1.35);
-      }
-      .counter {
-        position: fixed;
-        left: clamp(0.8rem, 2vw, 1.6rem);
-        bottom: clamp(0.7rem, 2vh, 1.4rem);
-        font-family: var(--font-mono);
-        font-size: var(--small-size);
-        color: var(--muted);
-        z-index: 50;
-        letter-spacing: 0.08em;
-      }
-      .counter b {
+      .closer p b {
         color: var(--ink);
       }
-      .keyboard-hint {
-        position: fixed;
-        right: clamp(0.8rem, 2vw, 1.6rem);
-        bottom: clamp(0.7rem, 2vh, 1.4rem);
-        font-family: var(--font-mono);
-        font-size: var(--small-size);
-        color: var(--muted);
-        z-index: 50;
-        display: flex;
-        gap: 0.8rem;
-        align-items: center;
-      }
-      .keyboard-hint kbd {
-        border: 1px solid var(--rule);
-        border-radius: 4px;
-        padding: 0.05em 0.45em;
-        background: var(--paper);
-      }
-      .theme-toggle {
-        background: var(--paper);
-        border: 1px solid var(--rule);
-        border-radius: 6px;
-        color: var(--muted);
-        cursor: pointer;
-        font-family: var(--font-mono);
-        font-size: 0.9em;
-        padding: 0.1em 0.5em;
+      .code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        color: var(--ink);
       }
 
       /* ===========================================
-         ANIMATIONS — staggered reveal on slide enter
+         ANIMATIONS — staggered reveal when a slide becomes visible
          =========================================== */
       .reveal {
         opacity: 0;
         transform: translateY(26px);
         transition:
-          opacity var(--duration) var(--ease-out-expo),
-          transform var(--duration) var(--ease-out-expo);
+          opacity 0.55s var(--ease-out-expo),
+          transform 0.55s var(--ease-out-expo);
       }
       .slide.visible .reveal {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
       }
-      .slide.visible .reveal:nth-child(1) {
-        transition-delay: 0.08s;
+      .slide.visible .d1 {
+        transition-delay: 0.05s;
       }
-      .slide.visible .reveal:nth-child(2) {
-        transition-delay: 0.18s;
+      .slide.visible .d2 {
+        transition-delay: 0.15s;
       }
-      .slide.visible .reveal:nth-child(3) {
-        transition-delay: 0.28s;
+      .slide.visible .d3 {
+        transition-delay: 0.25s;
       }
-      .slide.visible .reveal:nth-child(4) {
-        transition-delay: 0.38s;
-      }
-      .slide.visible .reveal:nth-child(5) {
-        transition-delay: 0.48s;
+      .slide.visible .d4 {
+        transition-delay: 0.35s;
       }
 
-      /* The fallback video sits in a split column on the demo slide. */
-      .split .videoslot,
-      .split .videoframe {
-        width: 100%;
-        height: auto;
-        margin: 0;
-      }
-
-      /* Print / PDF export: one slide per 16:9 page, everything revealed, no deck chrome. */
-      @media print {
-        @page {
-          size: 13.333in 7.5in;
-          margin: 0;
-        }
-        html,
-        body {
-          height: auto;
-          overflow: visible;
-        }
-        html {
-          scroll-snap-type: none;
-        }
-        .slide {
-          width: 13.333in;
-          height: 7.5in;
-          break-after: page;
-          print-color-adjust: exact;
-          -webkit-print-color-adjust: exact;
-        }
-        .reveal {
-          opacity: 1;
-          transform: none;
-          transition: none;
-        }
-        /* Chrome evaluates the narrow-screen query against the paper, so keep two columns. */
-        .split {
-          grid-template-columns: 1fr 1fr;
-        }
-        .progress-bar,
-        .nav-dots,
-        .counter,
-        .keyboard-hint {
-          display: none;
-        }
-      }
     </style>
   </head>
   <body>
-    <div class="progress-bar" id="progressBar"></div>
-    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
-    <div class="counter"><b id="counterNow">1</b> / <span id="counterTotal">1</span></div>
-    <div class="keyboard-hint decorative">
-      <span><kbd>←</kbd> <kbd>→</kbd> navigate</span>
-      <button class="theme-toggle" id="themeToggle" title="Toggle light / dark (T)">◑ theme</button>
-    </div>
+    <div class="deck-viewport">
+      <main class="deck-stage" id="deckStage">
+        <!-- =================================================================
+             SLIDE 1 — TITLE
+             ================================================================= -->
+        <section class="slide s-title">
+          <p class="label reveal d1">Demo Day — AI Engineering Apps</p>
+          <p class="pg reveal d1">12.12.2026</p>
+          <div class="block reveal d2">
+            <p class="rows"><span>Opus</span><span>Sonnet</span><span>Haiku</span><span>→ cheapest that finishes</span></p>
+          </div>
+          <div class="circle reveal d3"></div>
+          <h1 class="reveal d2">Elastic<br />Machines</h1>
+          <p class="tag reveal d3">
+            Send each Claude Code session to the cheapest model that can finish it — and prove the saving on the team's
+            own code.
+          </p>
+          <div class="rule reveal d4"></div>
+          <div class="foot reveal d4"><span>Calvin · Beier · Tia</span><span>01 / 07</span></div>
+        </section>
 
-    <!-- =======================================================================
-         SLIDE 1 — TITLE + VALUE PROPOSITION
-         ======================================================================= -->
-    <section class="slide title-slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">AI Engineering Apps · Dec 2026</p>
-        <h1 class="reveal">Elastic&nbsp;Machines</h1>
-        <p class="tagline reveal">
-          Send each Claude&nbsp;Code session to the cheapest model that can finish it — and prove the saving on the
-          team's own code.
-        </p>
-        <p class="byline reveal">Calvin Chang · Beier Luo · Tia He</p>
-      </div>
-    </section>
+        <!-- =================================================================
+             SLIDE 2 — USER STORY, BEFORE: THE PROBLEM & THE CUSTOMER
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">User story · before</p>
+          <p class="pg reveal d1">02 / 07</p>
+          <div class="frame">
+            <h2 class="reveal d1">Every session runs on Opus — and nobody can say if it had to.</h2>
+            <div class="cols">
+              <div class="reveal d2">
+                <div class="stat">$36,000<small> / month</small></div>
+                <p class="stat-cap">A 300-engineer company: 180 engineers on Claude Code at ~$200 each, mostly on Opus.</p>
+              </div>
+              <ol class="steps reveal d3">
+                <li>
+                  <b>Meet the buyer:</b> the Head of Developer Productivity
+                  <span class="sub">at a company of ~150–2,000 engineers that pays per token</span>
+                </li>
+                <li><b>Engineers default to Opus,</b> because a failed task costs more than the tokens.</li>
+                <li>
+                  <b>Finance asks for a cheaper model.</b> The bill shows spend, not whether Sonnet would have finished
+                  the same work.
+                </li>
+                <li><b>So they guess:</b> switch the default and risk failed tasks, or keep paying.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
 
-    <!-- =======================================================================
-         SLIDE 2 — USER STORY, BEFORE: THE PROBLEM & THE CUSTOMER
-         ======================================================================= -->
-    <section class="slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">User story · before</p>
-        <h2 class="reveal">Every session runs on Opus — and nobody can say if it had to.</h2>
-        <div class="split reveal">
-          <div>
-            <div class="bigstat accent">$36,000<span class="unit"> / month</span></div>
-            <p class="foot">
-              A 300-engineer company: 180 engineers on Claude&nbsp;Code at ~$200 each, mostly on Opus.
+        <!-- =================================================================
+             SLIDE 3 — SOLUTION & PRODUCT VISION
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">Solution &amp; product vision</p>
+          <p class="pg reveal d1">03 / 07</p>
+          <div class="frame">
+            <h2 class="reveal d1">A drop-in gateway that routes <span class="red">down</span> safely — and proves the trade.</h2>
+            <div class="cols">
+              <ul class="points reveal d2">
+                <li><b>One env var.</b> Speaks the Claude Messages API; point Claude Code at it, nothing else changes.</li>
+                <li>
+                  <b>Replay report first.</b> Cost per finished task for each strategy, on the team's own tasks, graded by
+                  their tests.
+                </li>
+                <li>
+                  <b>Routes down, never up.</b> One model per session, never above the one requested; on any doubt it
+                  stays there.
+                </li>
+                <li>
+                  <b>Watches quality after.</b> Spend vs. the requested models per team, re-asks, test outcomes, a blind
+                  judge.
+                </li>
+              </ul>
+              <div class="roadmap reveal d3">
+                <div class="card">
+                  <span class="tag">Now · built &amp; measured</span>
+                  <p>Gateway, our own router, the replay eval and the buyer dashboard. 98 tasks replayed for $17.29.</p>
+                </div>
+                <div class="card">
+                  <span class="tag">Next</span>
+                  <p>
+                    Check the work, not the prompt: start on Sonnet, retry on Opus when the session's tests fail — up to
+                    29% less with no task lost. Then replay on each customer's own repos.
+                  </p>
+                </div>
+                <div class="card vision">
+                  <span class="tag">Vision</span>
+                  <p>Every coding session on the cheapest model that passes its tests — proven on your code before you switch.</p>
+                </div>
+              </div>
+            </div>
+            <p class="footline reveal d4">
+              <b>Who pays:</b> 20% of verified net savings; ~410 US companies clear break-even (~160 engineers). Private by
+              default: with our own router the prompt never leaves the gateway.
             </p>
           </div>
-          <ol class="steps">
-            <li><b>Meet the buyer:</b> the Head of Developer Productivity<span class="sub">at a company of ~150–2,000 engineers that pays per token</span></li>
-            <li><b>Engineers default to Opus,</b> because a failed task costs more than the tokens.</li>
-            <li><b>Finance asks for a cheaper model.</b> The bill shows spend, not whether Sonnet would have finished the same work.</li>
-            <li><b>So they guess:</b> switch the default and risk failed tasks, or keep paying.</li>
-          </ol>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- =======================================================================
-         SLIDE 3 — SOLUTION, VISION & WORKFLOW
-         ======================================================================= -->
-    <section class="slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">Solution &amp; product vision</p>
-        <h2 class="reveal">A drop-in gateway that routes <span class="accent">down</span> safely — and proves the trade.</h2>
-        <div class="split reveal">
-          <ul class="bullets">
-            <li><b>One env var.</b> Speaks the Claude Messages API; point Claude Code at it, nothing else changes.</li>
-            <li><b>Replay report first.</b> Cost per finished task for each strategy, on the team's own tasks, graded by their tests.</li>
-            <li><b>Routes down, never up.</b> One model per session, never above the one requested; on any doubt it stays there.</li>
-            <li><b>Watches quality after.</b> Spend vs. the requested models per team, re-asks, test outcomes, a blind judge.</li>
-          </ul>
-          <div class="cards" style="grid-template-columns: 1fr">
-            <div class="ic">
-              <span class="tag">Now · built &amp; measured</span>
-              <p>Gateway, our own router, the replay eval and the buyer dashboard. 98 tasks replayed for $17.29.</p>
+        <!-- =================================================================
+             SLIDE 4 — TECHNICAL ARCHITECTURE
+             Bold request path; red feedback loop; grey evidence layer.
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">Technical architecture</p>
+          <p class="pg reveal d1">04 / 07</p>
+          <div class="frame">
+            <div class="archhead reveal d1">
+              <h2>One bold request path. Quieter loops for feedback &amp; evidence.</h2>
+              <div class="legend">
+                <span><i class="l-flow"></i>request</span>
+                <span><i class="l-fb"></i>feedback</span>
+                <span><i class="l-ev"></i>evidence</span>
+              </div>
             </div>
-            <div class="ic">
-              <span class="tag">Next</span>
-              <p>Check the work, not the prompt: start on Sonnet, retry on Opus when the session's tests fail — up to 29% less with no task lost. Then replay on each customer's own repos.</p>
-            </div>
-            <div class="ic">
-              <span class="tag">Vision</span>
-              <h3>Every coding session on the cheapest model that passes its tests — proven on your code before you switch.</h3>
+            <svg
+              class="diagram reveal d2"
+              viewBox="20 140 1240 470"
+              role="img"
+              aria-label="Primary request flow, left to right: Claude Code to the Elastic Machines gateway (Router, then Policy, then Relay) to the Claude API (Haiku, Sonnet, Opus). A dashed feedback loop runs Relay to the blind judge and CUSUM tuner and back to Policy. A quieter evidence layer: a replay eval trains the router and writes report.json to the buyer dashboard, and the metadata log feeds the dashboard too."
+            >
+              <defs>
+                <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                  <path d="M0 0 L9 4.5 L0 9 z" fill="#0d0d0d" />
+                </marker>
+                <marker id="arrowR" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                  <path d="M0 0 L9 4.5 L0 9 z" fill="#ff3300" />
+                </marker>
+                <marker id="arrowM" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                  <path d="M0 0 L9 4.5 L0 9 z" fill="#6b6b6b" />
+                </marker>
+              </defs>
+
+              <!-- Claude Code -->
+              <rect class="node" x="36" y="206" width="170" height="92" />
+              <text class="lbl" x="121" y="246" text-anchor="middle">Claude Code</text>
+              <text class="sub" x="121" y="268" text-anchor="middle">+ any Claude SDK</text>
+
+              <!-- Gateway container -->
+              <rect class="gw" x="286" y="150" width="628" height="320" />
+              <text x="306" y="178" style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; fill: #ff3300">
+                ELASTIC MACHINES GATEWAY
+              </text>
+
+              <!-- Spine: Router -> Policy -> Relay -->
+              <rect class="node" x="314" y="210" width="166" height="84" />
+              <text class="lbl" x="397" y="248" text-anchor="middle">Router</text>
+              <text class="sub" x="397" y="270" text-anchor="middle">our classifier · or Jev</text>
+
+              <rect class="node" x="524" y="210" width="166" height="84" />
+              <text class="lbl" x="607" y="248" text-anchor="middle">Policy</text>
+              <text class="sub" x="607" y="270" text-anchor="middle">ceiling · sticky · round-up</text>
+
+              <rect class="node" x="734" y="210" width="166" height="84" />
+              <text class="lbl" x="817" y="248" text-anchor="middle">Relay</text>
+              <text class="sub" x="817" y="270" text-anchor="middle">falls back safely</text>
+
+              <!-- Claude API -->
+              <rect class="api" x="1000" y="206" width="244" height="92" />
+              <text class="lbl" x="1122" y="246" text-anchor="middle" style="fill: #fff">Claude API</text>
+              <text class="sub" x="1122" y="268" text-anchor="middle" style="fill: #fff; opacity: 0.75">Haiku · Sonnet · Opus</text>
+
+              <!-- Primary arrows -->
+              <path class="flow" d="M206 252 L308 252" />
+              <text class="flowlbl" x="257" y="242" text-anchor="middle">API</text>
+              <path class="flow" d="M480 252 L518 252" />
+              <path class="flow" d="M690 252 L728 252" />
+              <path class="flow" d="M900 252 L994 252" />
+              <text class="flowlbl" x="945" y="220" text-anchor="middle">chosen</text>
+              <text class="flowlbl" x="945" y="235" text-anchor="middle">model</text>
+
+              <!-- Feedback loop -->
+              <rect class="judge" x="470" y="366" width="300" height="78" />
+              <text class="lbl" x="620" y="400" text-anchor="middle" style="font-size: 16px">Blind judge + CUSUM tuner</text>
+              <text class="sub" x="620" y="421" text-anchor="middle">samples cheaper answers · tightens / loosens</text>
+              <path class="fb" d="M800 294 C800 340, 740 350, 705 364" />
+              <text class="flowlbl" x="846" y="332" style="fill: #ff3300">sampled</text>
+              <path class="fb" d="M520 366 C500 330, 540 316, 575 296" />
+              <text class="flowlbl" x="470" y="340" text-anchor="end" style="fill: #ff3300">stricter / looser</text>
+
+              <!-- Evidence layer -->
+              <rect class="node" x="36" y="508" width="210" height="82" />
+              <text class="lbl" x="141" y="543" text-anchor="middle" style="font-size: 16px">Replay eval</text>
+              <text class="sub" x="141" y="564" text-anchor="middle">tasks × models</text>
+
+              <rect class="node" x="1010" y="500" width="234" height="96" />
+              <text class="lbl" x="1127" y="534" text-anchor="middle" style="font-size: 16px">Buyer dashboard</text>
+              <text class="sub" x="1127" y="556" text-anchor="middle">replay report · live</text>
+              <text class="sub" x="1127" y="573" text-anchor="middle">savings · quality</text>
+
+              <rect class="node" x="760" y="500" width="150" height="56" />
+              <text x="835" y="524" text-anchor="middle" style="font-size: 13.5px; font-weight: 800">Metadata log</text>
+              <text class="sub" x="835" y="542" text-anchor="middle">tokens · cost · tests</text>
+
+              <path class="ev" d="M150 508 C150 360, 190 300, 312 268" />
+              <text class="flowlbl" x="36" y="425">training labels</text>
+              <path class="ev" d="M246 576 L1004 576" />
+              <text class="flowlbl" x="620" y="568" text-anchor="middle">report.json</text>
+              <path class="ev" d="M835 294 L835 498" />
+              <path class="ev" d="M910 528 L1006 536" />
+            </svg>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5 — USER STORY, AFTER: THE LIVE DEMO (video is the fallback)
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">User story · after — live demo</p>
+          <p class="pg reveal d1">05 / 07</p>
+          <div class="frame">
+            <h2 class="reveal d1">Same buyer, same work — now they see the trade before they switch.</h2>
+            <div class="cols">
+              <ol class="steps tight reveal d2">
+                <li>
+                  <b>Replay the tasks.</b> Opus finishes 47 of 52; Sonnet 41 at 45% less; Haiku 41 at 93% less. A
+                  decision, not a guess.
+                  <span class="sub">dashboard · before rollout (52 SWE-bench tasks stand in for the team's own)</span>
+                </li>
+                <li>
+                  <b>Change one env var.</b> Claude Code now goes through the gateway; engineers notice nothing.
+                  <span class="sub">terminal</span>
+                </li>
+                <li>
+                  <b>A real bug fix, Opus requested.</b> Our router scores it 0.935, under the 0.94 bar, so it stays on
+                  Opus. The test passes.
+                  <span class="sub">terminal · live</span>
+                </li>
+                <li>
+                  <b>Watch it hold.</b> Spend vs. the requested model per team, re-asks, each session's last test run.
+                  <span class="sub">dashboard · after rollout</span>
+                </li>
+              </ol>
+              <!-- VIDEO: when the recording is in deliverables/demo-video.mp4, replace the .videoslot <div> with:
+                   <video class="videoframe reveal d3" controls playsinline preload="metadata" src="../deliverables/demo-video.mp4"></video> -->
+              <div class="videoslot reveal d3" role="img" aria-label="Reserved space for the demo video">
+                <span class="play" aria-hidden="true">▶</span>
+                <span class="vhint">fallback video</span>
+              </div>
             </div>
           </div>
-        </div>
-        <p class="foot reveal"><b>Who pays:</b> 20% of verified net savings; ~410 US companies clear break-even (~160 engineers). Private by default: with our own router the prompt never leaves the gateway.</p>
-      </div>
-    </section>
+        </section>
 
-    <!-- =======================================================================
-         SLIDE 4 — TECHNICAL ARCHITECTURE (16:9 SVG, primary request flow emphasised)
-         ======================================================================= -->
-    <section class="slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">Technical architecture</p>
-        <h2 class="reveal">One bold request path. Quieter loops for feedback &amp; evidence.</h2>
-        <svg class="diagram reveal" viewBox="0 0 1280 620" role="img"
-          aria-label="Primary request flow, left to right: Claude Code to the Elastic Machines gateway (Router, then Policy, then Relay) to the Claude API (Haiku, Sonnet, Opus). A dashed feedback loop runs Relay to the blind judge and CUSUM tuner and back to Policy. A quieter evidence layer: a replay eval trains the router and writes report.json to the buyer dashboard, and the metadata log feeds the dashboard too.">
-          <defs>
-            <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-              <path d="M0 0 L9 4.5 L0 9 z" fill="var(--ink)" />
-            </marker>
-            <marker id="arrowA" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-              <path d="M0 0 L9 4.5 L0 9 z" fill="var(--accent)" />
-            </marker>
-            <marker id="arrowM" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-              <path d="M0 0 L9 4.5 L0 9 z" fill="var(--muted)" />
-            </marker>
-          </defs>
-
-          <!-- legend -->
-          <g>
-            <line class="flow" x1="890" y1="40" x2="930" y2="40" />
-            <text class="leg" x="938" y="44">request</text>
-            <line class="fb" x1="1040" y1="40" x2="1080" y2="40" />
-            <text class="leg" x="1088" y="44">feedback</text>
-            <line class="ev" x1="890" y1="66" x2="930" y2="66" />
-            <text class="leg" x="938" y="70">evidence</text>
-          </g>
-
-          <!-- ===== PRIMARY SPINE (reads first) ===== -->
-          <!-- Claude Code -->
-          <rect class="node" x="36" y="206" width="170" height="92" rx="9" />
-          <text class="lbl" x="121" y="246" text-anchor="middle">Claude Code</text>
-          <text class="sub" x="121" y="268" text-anchor="middle">+ any Claude SDK</text>
-
-          <!-- Gateway container -->
-          <rect class="gw" x="286" y="150" width="628" height="320" rx="14" />
-          <text class="sub" x="310" y="180" style="fill: var(--accent); font-weight: 600; font-size: 14px">
-            Elastic Machines gateway
-          </text>
-
-          <!-- spine: Router -> Policy -> Relay -->
-          <rect class="node" x="314" y="210" width="166" height="84" rx="9" />
-          <text class="lbl" x="397" y="248" text-anchor="middle">Router</text>
-          <text class="sub" x="397" y="270" text-anchor="middle">our classifier · or Jev</text>
-
-          <rect class="node" x="524" y="210" width="166" height="84" rx="9" />
-          <text class="lbl" x="607" y="248" text-anchor="middle">Policy</text>
-          <text class="sub" x="607" y="270" text-anchor="middle">ceiling · sticky · round-up</text>
-
-          <rect class="node" x="734" y="210" width="166" height="84" rx="9" />
-          <text class="lbl" x="817" y="248" text-anchor="middle">Relay</text>
-          <text class="sub" x="817" y="270" text-anchor="middle">falls back safely</text>
-
-          <!-- Claude API -->
-          <rect class="api" x="1000" y="206" width="244" height="92" rx="9" />
-          <text class="lbl" x="1122" y="246" text-anchor="middle">Claude API</text>
-          <text class="sub" x="1122" y="268" text-anchor="middle" style="fill: var(--paper); opacity: 0.9">Haiku · Sonnet · Opus</text>
-
-          <!-- primary arrows -->
-          <path class="flow" d="M206 252 L308 252" />
-          <text class="flowlbl" x="257" y="242" text-anchor="middle">API</text>
-          <path class="flow" d="M480 252 L518 252" />
-          <path class="flow" d="M690 252 L728 252" />
-          <path class="flow" d="M900 252 L994 252" />
-          <text class="flowlbl" x="947" y="242" text-anchor="middle">chosen model</text>
-
-          <!-- ===== FEEDBACK LOOP (dashed accent, inside the gateway) ===== -->
-          <rect class="node" x="470" y="366" width="300" height="78" rx="9" style="stroke: var(--accent)" />
-          <text class="lbl" x="620" y="400" text-anchor="middle" style="font-size: 15px">Blind judge + CUSUM tuner</text>
-          <text class="sub" x="620" y="421" text-anchor="middle">samples cheaper answers · tightens / loosens</text>
-
-          <path class="fb" d="M800 294 C800 340, 740 350, 705 364" />
-          <text class="flowlbl" x="812" y="332" style="fill: var(--accent)">sampled</text>
-          <path class="fb" d="M520 366 C500 330, 540 316, 575 296" />
-          <text class="flowlbl" x="470" y="340" text-anchor="end" style="fill: var(--accent)">stricter / looser</text>
-
-          <!-- ===== EVIDENCE LAYER (muted dashed, bottom band) ===== -->
-          <rect class="node" x="36" y="508" width="210" height="82" rx="9" />
-          <text class="lbl" x="141" y="543" text-anchor="middle" style="font-size: 15px">Replay eval</text>
-          <text class="sub" x="141" y="564" text-anchor="middle">tasks × models</text>
-
-          <rect class="node" x="1010" y="500" width="234" height="96" rx="9" />
-          <text class="lbl" x="1127" y="534" text-anchor="middle" style="font-size: 15px">Buyer dashboard</text>
-          <text class="sub" x="1127" y="556" text-anchor="middle">replay report · live</text>
-          <text class="sub" x="1127" y="573" text-anchor="middle">savings · quality</text>
-
-          <!-- metadata log (small, under relay) -->
-          <rect class="node" x="760" y="500" width="150" height="56" rx="8" />
-          <text class="sub" x="835" y="524" text-anchor="middle" style="fill: var(--ink); font-weight: 600">Metadata log</text>
-          <text class="sub" x="835" y="542" text-anchor="middle">tokens · cost · tests</text>
-
-          <!-- eval -> router (training labels), up the left gutter -->
-          <path class="ev" d="M150 508 C150 360, 190 300, 312 268" />
-          <text class="flowlbl" x="92" y="400" style="fill: var(--muted)">training labels</text>
-
-          <!-- eval -> dashboard (report.json), across the bottom -->
-          <path class="ev" d="M246 556 L1004 552" />
-          <text class="flowlbl" x="620" y="544" text-anchor="middle">report.json</text>
-
-          <!-- relay -> metadata log -> dashboard -->
-          <path class="ev" d="M835 294 L835 498" />
-          <path class="ev" d="M910 528 L1006 536" />
-        </svg>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         SLIDE 5 — USER STORY, AFTER: THE LIVE DEMO (video is the fallback)
-         ======================================================================= -->
-    <section class="slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">User story · after — live demo</p>
-        <h2 class="reveal">Same buyer, same work — now they see the trade before they switch.</h2>
-        <div class="split reveal">
-          <ol class="steps">
-            <li><b>Replay the tasks.</b> Opus finishes 47 of 52; Sonnet 41 at 45% less; Haiku 41 at 93% less. A decision, not a guess.<span class="sub">dashboard · before rollout (52 SWE-bench tasks stand in for the team's own)</span></li>
-            <li><b>Change one env var.</b> Claude Code now goes through the gateway; engineers notice nothing.<span class="sub">terminal</span></li>
-            <li><b>A real bug fix, Opus requested.</b> Our router scores it 0.935, under the 0.94 bar, so it stays on Opus. The test passes.<span class="sub">terminal · live</span></li>
-            <li><b>Watch it hold.</b> Spend vs. the requested model per team, re-asks, each session's last test run.<span class="sub">dashboard · after rollout</span></li>
-          </ol>
-          <!-- VIDEO: when the recording is in deliverables/demo-video.mp4, replace the .videoslot <div> with:
-               <video class="videoframe" controls playsinline preload="metadata" src="../deliverables/demo-video.mp4"></video> -->
-          <div class="videoslot" role="img" aria-label="Reserved space for the demo video">
-            <span class="play" aria-hidden="true">▶</span>
-            <span class="vhint">fallback video</span>
+        <!-- =================================================================
+             SLIDE 6 — EVALUATION: SET, RESULTS, HONEST LIMITS
+             Bar widths are proportional to $ per finished task (Opus $0.144 = 240px).
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">Evaluation · 52 held-out tasks</p>
+          <p class="pg reveal d1">06 / 07</p>
+          <div class="frame">
+            <h2 class="reveal d1">Cheaper models finish most tasks&nbsp;— the prompt can't say <span class="red">which</span>.</h2>
+            <div class="reveal d2" style="margin-top: 30px">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>Strategy</th>
+                    <th>Finished</th>
+                    <th>$ / finished</th>
+                    <th>Relative cost</th>
+                    <th>vs Opus</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Always Opus</th>
+                    <td>47 / 52</td>
+                    <td>$0.144</td>
+                    <td><span class="bar base" style="width: 240px"></span></td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <th>Always Sonnet</th>
+                    <td>41 / 52</td>
+                    <td>$0.080</td>
+                    <td><span class="bar" style="width: 133px"></span></td>
+                    <td>45% less</td>
+                  </tr>
+                  <tr>
+                    <th>Always Haiku</th>
+                    <td>41 / 52</td>
+                    <td>$0.010</td>
+                    <td><span class="bar" style="width: 17px"></span></td>
+                    <td>93% less</td>
+                  </tr>
+                  <tr>
+                    <th>Prompt-length rule</th>
+                    <td>43 / 52</td>
+                    <td>$0.094</td>
+                    <td><span class="bar" style="width: 157px"></span></td>
+                    <td>35% less</td>
+                  </tr>
+                  <tr>
+                    <th>Jev</th>
+                    <td>47 / 52</td>
+                    <td>$0.139</td>
+                    <td><span class="bar" style="width: 232px"></span></td>
+                    <td>3% less</td>
+                  </tr>
+                  <tr class="ours">
+                    <th>Our router (ships)</th>
+                    <td>46 / 52</td>
+                    <td>$0.138</td>
+                    <td><span class="bar" style="width: 230px"></span></td>
+                    <td>4% less</td>
+                  </tr>
+                  <tr class="bound">
+                    <th>Sonnet → Opus if tests fail</th>
+                    <td>48 / 52</td>
+                    <td>$0.101</td>
+                    <td><span class="bar" style="width: 168px"></span></td>
+                    <td>29% less</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="caption">
+                SWE-bench Verified · one run per task per model · graded by the benchmark's hidden tests · operating points
+                set on 46 separate tasks first. Last row is an upper bound (it reads the hidden tests), not a shippable
+                strategy. Whole eval cost $17.29.
+              </p>
+            </div>
+            <p class="honest reveal d3">
+              <b>Honest read:</b> our router's AUC on held-out tasks is <b>0.51</b> (0.5 = guessing), so both routers kept
+              44–46 of 52 on Opus and saved only 3–4% — the real product is the replay report that shows a buyer their own
+              trade (e.g. 93% off for 6 fewer finished). <b>Limits:</b> one benchmark (98 Python tasks); production
+              savings are estimated (Haiku took a median 9 turns to Opus's 6); the judge sees text answers only.
+            </p>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- =======================================================================
-         SLIDE 6 — EVALUATION: SET, RESULTS, HONEST LIMITS
-         ======================================================================= -->
-    <section class="slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">Evaluation · 52 held-out tasks</p>
-        <h2 class="reveal">Cheaper models finish most tasks — the prompt can't say <span class="accent">which</span>.</h2>
-        <div class="tablewrap reveal">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Strategy</th>
-                <th>Finished</th>
-                <th>$ / finished</th>
-                <th>Relative cost</th>
-                <th>vs Opus</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th class="firstcol">Always Opus</th>
-                <td>47 / 52</td>
-                <td class="mono">$0.144</td>
-                <td><span class="costbar" style="width: 118px"></span></td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Always Sonnet</th>
-                <td>41 / 52</td>
-                <td class="mono">$0.080</td>
-                <td><span class="costbar ctx" style="width: 66px"></span></td>
-                <td>45% less</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Always Haiku</th>
-                <td>41 / 52</td>
-                <td class="mono">$0.010</td>
-                <td><span class="costbar ctx" style="width: 8px"></span></td>
-                <td>93% less</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Prompt-length rule</th>
-                <td>43 / 52</td>
-                <td class="mono">$0.094</td>
-                <td><span class="costbar ctx" style="width: 77px"></span></td>
-                <td>35% less</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Jev</th>
-                <td>47 / 52</td>
-                <td class="mono">$0.139</td>
-                <td><span class="costbar ctx" style="width: 114px"></span></td>
-                <td>3% less</td>
-              </tr>
-              <tr class="ours">
-                <th class="firstcol">Our router (ships)</th>
-                <td>46 / 52</td>
-                <td class="mono">$0.138</td>
-                <td><span class="costbar" style="width: 113px"></span></td>
-                <td>4% less</td>
-              </tr>
-              <tr class="bound">
-                <th class="firstcol">Sonnet → Opus if tests fail</th>
-                <td>48 / 52</td>
-                <td class="mono">$0.101</td>
-                <td><span class="costbar ctx" style="width: 83px"></span></td>
-                <td>29% less</td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="caption">
-            SWE-bench Verified · one run per task per model · graded by the benchmark's hidden tests · operating points
-            set on 46 separate tasks first. Last row is an upper bound (it reads the hidden tests), not a shippable
-            strategy. Whole eval cost $17.29.
-          </p>
-        </div>
-        <p class="foot reveal">
-          <b>Honest read:</b> our router's AUC on held-out tasks is <b>0.51</b> (0.5 = guessing), so both routers kept
-          44–46 of 52 on Opus and saved only 3–4% — the real product is the replay report that shows a buyer their own
-          trade (e.g. 93% off for 6 fewer finished). <b>Limits:</b> one benchmark (98 Python tasks); production savings
-          are estimated (Haiku took a median 9 turns to Opus's 6); the judge sees text answers only.
-        </p>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         SLIDE 7 — DESIGN DECISIONS, REJECTED ALTERNATIVES & CLOSE
-         ======================================================================= -->
-    <section class="slide">
-      <div class="slide-content">
-        <p class="eyebrow reveal">Design decisions</p>
-        <h2 class="reveal">What we chose, and what we turned down</h2>
-        <div class="tablewrap reveal">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>We chose</th>
-                <th style="text-align: left">Over</th>
-                <th style="text-align: left">Because</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th class="firstcol">Our own router</th>
-                <td style="text-align: left">Jev as the core</td>
-                <td style="text-align: left">No third-party dep · prompt stays private · free per request · trained on the customer's replays</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Tests as the main signal</th>
-                <td style="text-align: left">An LLM judge alone</td>
-                <td style="text-align: left">The judge can't see tool calls — 4 of 6 cheaper requests in live runs</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Route once per session</th>
-                <td style="text-align: left">Route every request</td>
-                <td style="text-align: left">Keeps the cache &amp; thinking blocks; the user sees one consistent model</td>
-              </tr>
-              <tr>
-                <th class="firstcol">Claude only</th>
-                <td style="text-align: left">GPT, Gemini</td>
-                <td style="text-align: left">They can't serve Claude Code's tool use</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="foot reveal">
-          <b>Measurement moved the weight</b> from the router to the replay report (AUC 0.51), and moved the customer up
-          to 150–2,000 engineers. <b class="accent">Cheaper when it can be — proven before you trust it.</b>
-          Run it: <span class="mono">docker compose up</span> · dashboard on :5173 · see README &amp; deliverables/.
-        </p>
-      </div>
-    </section>
+        <!-- =================================================================
+             SLIDE 7 — DESIGN DECISIONS, REJECTED ALTERNATIVES & CLOSE
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">Design decisions</p>
+          <p class="pg reveal d1">07 / 07</p>
+          <div class="frame">
+            <h2 class="reveal d1">What we chose, and what we turned down</h2>
+            <div class="reveal d2" style="margin-top: 36px">
+              <table class="data decisions">
+                <thead>
+                  <tr>
+                    <th style="width: 400px">We chose</th>
+                    <th style="width: 330px">Over</th>
+                    <th>Because</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Our own router</th>
+                    <td>Jev as the core</td>
+                    <td>No third-party dep · prompt stays private · free per request · trained on the customer's replays</td>
+                  </tr>
+                  <tr>
+                    <th>Tests as the main signal</th>
+                    <td>An LLM judge alone</td>
+                    <td>The judge can't see tool calls — 4 of 6 cheaper requests in live runs</td>
+                  </tr>
+                  <tr>
+                    <th>Route once per session</th>
+                    <td>Route every request</td>
+                    <td>Keeps the cache &amp; thinking blocks; the user sees one consistent model</td>
+                  </tr>
+                  <tr>
+                    <th>Claude only</th>
+                    <td>GPT, Gemini</td>
+                    <td>They can't serve Claude Code's tool use</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="closer reveal d3">
+              <p class="big">Cheaper when it can be — proven before you trust it.</p>
+              <p>
+                <b>Measurement moved the weight</b> from the router to the replay report (AUC 0.51), and moved the customer
+                up to 150–2,000 engineers. Run it: <span class="code">docker compose up</span> · dashboard on :5173 · see
+                README &amp; deliverables/.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
 
     <script>
       /* ===========================================
          SLIDE PRESENTATION CONTROLLER
-         Scroll-snap deck. Keyboard / wheel / touch / dots all move between
-         full-viewport slides; an IntersectionObserver fires the reveal animations.
+         Fixed 1920×1080 stage scaled to the window. Arrow keys, Space,
+         Page Up/Down, Home/End, mouse wheel and swipe move between slides.
+         Opening demo-day.html#5 starts on slide 5.
          =========================================== */
       class SlidePresentation {
         constructor() {
           this.slides = Array.from(document.querySelectorAll(".slide"));
+          this.stage = document.getElementById("deckStage");
           this.current = 0;
-          this.progressBar = document.getElementById("progressBar");
-          this.navDots = document.getElementById("navDots");
-          this.counterNow = document.getElementById("counterNow");
-          document.getElementById("counterTotal").textContent = this.slides.length;
-
-          this.setupObserver();
-          this.setupDots();
+          this.setupStageScale();
           this.setupKeyboard();
           this.setupWheel();
           this.setupTouch();
-          this.setupTheme();
-          this.update(0);
+          this.show((parseInt(location.hash.slice(1), 10) || 1) - 1);
         }
 
-        /* Reveal animations + current-slide tracking */
-        setupObserver() {
-          const io = new IntersectionObserver(
-            (entries) => {
-              entries.forEach((e) => {
-                if (e.isIntersecting && e.intersectionRatio >= 0.55) {
-                  e.target.classList.add("visible");
-                  this.update(this.slides.indexOf(e.target));
-                }
-              });
-            },
-            { threshold: [0.55] },
-          );
-          this.slides.forEach((s) => io.observe(s));
+        /* Scale the whole stage to fit; letterbox instead of reflowing. */
+        setupStageScale() {
+          const fit = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            const x = (innerWidth - 1920 * f) / 2;
+            const y = (innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+          };
+          fit();
+          addEventListener("resize", fit);
         }
 
-        /* Build nav dots. Clear first so re-opening a saved copy never stacks duplicates. */
-        setupDots() {
-          this.navDots.innerHTML = "";
-          this.slides.forEach((_, i) => {
-            const b = document.createElement("button");
-            b.setAttribute("aria-label", "Go to slide " + (i + 1));
-            b.addEventListener("click", () => this.go(i));
-            this.navDots.appendChild(b);
+        show(i) {
+          this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+          this.slides.forEach((s, j) => {
+            s.classList.toggle("active", j === this.current);
+            s.classList.toggle("visible", j === this.current);
           });
-        }
-
-        update(i) {
-          this.current = i;
-          this.counterNow.textContent = i + 1;
-          this.progressBar.style.width = ((i + 1) / this.slides.length) * 100 + "%";
-          Array.from(this.navDots.children).forEach((d, j) => d.classList.toggle("active", j === i));
-        }
-
-        go(i) {
-          const target = Math.max(0, Math.min(this.slides.length - 1, i));
-          this.slides[target].scrollIntoView({ behavior: "smooth" });
-        }
-
-        next() {
-          this.go(this.current + 1);
-        }
-        prev() {
-          this.go(this.current - 1);
+          history.replaceState(null, "", `#${this.current + 1}`);
         }
 
         setupKeyboard() {
-          window.addEventListener("keydown", (e) => {
-            switch (e.key) {
-              case "ArrowRight":
-              case "ArrowDown":
-              case "PageDown":
-              case " ":
-                e.preventDefault();
-                this.next();
-                break;
-              case "ArrowLeft":
-              case "ArrowUp":
-              case "PageUp":
-                e.preventDefault();
-                this.prev();
-                break;
-              case "Home":
-                e.preventDefault();
-                this.go(0);
-                break;
-              case "End":
-                e.preventDefault();
-                this.go(this.slides.length - 1);
-                break;
-              case "t":
-              case "T":
-                this.toggleTheme();
-                break;
+          addEventListener("keydown", (e) => {
+            const go = {
+              ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1,
+              ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
+            }[e.key];
+            if (go) {
+              e.preventDefault();
+              this.show(this.current + go);
+            } else if (e.key === "Home") {
+              this.show(0);
+            } else if (e.key === "End") {
+              this.show(this.slides.length - 1);
             }
           });
         }
 
-        /* Wheel: one deliberate scroll = one slide. A short lock stops a trackpad from skipping several. */
+        /* One deliberate scroll = one slide; a short lock stops trackpads skipping several. */
         setupWheel() {
           let locked = false;
-          window.addEventListener(
+          addEventListener(
             "wheel",
             (e) => {
               if (locked || Math.abs(e.deltaY) < 24) return;
               locked = true;
-              e.deltaY > 0 ? this.next() : this.prev();
+              this.show(this.current + (e.deltaY > 0 ? 1 : -1));
               setTimeout(() => (locked = false), 700);
             },
             { passive: true },
@@ -1246,30 +1224,18 @@
         }
 
         setupTouch() {
-          let y0 = null;
-          window.addEventListener("touchstart", (e) => (y0 = e.touches[0].clientY), { passive: true });
-          window.addEventListener(
+          let x0 = null;
+          addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+          addEventListener(
             "touchend",
             (e) => {
-              if (y0 === null) return;
-              const dy = y0 - e.changedTouches[0].clientY;
-              if (Math.abs(dy) > 50) dy > 0 ? this.next() : this.prev();
-              y0 = null;
+              if (x0 === null) return;
+              const dx = x0 - e.changedTouches[0].clientX;
+              if (Math.abs(dx) > 50) this.show(this.current + (dx > 0 ? 1 : -1));
+              x0 = null;
             },
             { passive: true },
           );
-        }
-
-        /* Theme: follows the OS by default; the toggle/T pins an explicit choice for the room's projector. */
-        setupTheme() {
-          const btn = document.getElementById("themeToggle");
-          if (btn) btn.addEventListener("click", () => this.toggleTheme());
-        }
-        toggleTheme() {
-          const root = document.documentElement;
-          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          const current = root.getAttribute("data-theme") || (prefersDark ? "dark" : "light");
-          root.setAttribute("data-theme", current === "dark" ? "light" : "dark");
         }
       }
 
