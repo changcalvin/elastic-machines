@@ -772,16 +772,15 @@
              SLIDE 1 — TITLE
              ================================================================= -->
         <section class="slide s-title">
-          <p class="label reveal d1">Demo Day — AI Engineering Apps</p>
+          <p class="label reveal d1">AI Engineering Apps</p>
           <p class="pg reveal d1">12.12.2026</p>
           <div class="block reveal d2">
-            <p class="rows"><span>Claude</span><span>GPT</span><span>Gemini</span><span>Open models</span><span>→ cheapest that finishes</span></p>
+            <p class="rows"><span>Claude</span><span>GPT</span><span>Gemini</span><span>Open models</span><span>→ cost-efficient routing</span></p>
           </div>
           <div class="circle reveal d3"></div>
           <h1 class="reveal d2">Elastic<br />Machines</h1>
           <p class="tag reveal d3">
-            Send each coding session to the cheapest model that can finish it, from any provider — and prove the
-            saving on the team's own code.
+            Send each coding session to the cheapest model that can complete the task, from any provider.
           </p>
           <div class="rule reveal d4"></div>
           <div class="foot reveal d4"><span>Calvin Chang · Tia He · Beier Luo</span><span>01 / 07</span></div>
@@ -794,7 +793,7 @@
           <p class="label reveal d1">User story · before</p>
           <p class="pg reveal d1">02 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">Every session runs on the top model. Nobody can say if it had to.</h2>
+            <h2 class="reveal d1">Every task runs on the priciest model, just in case.</h2>
             <div class="cols">
               <div class="reveal d2">
                 <div class="stat">$36,000<small> / month</small></div>
@@ -802,15 +801,13 @@
               </div>
               <ol class="steps reveal d3">
                 <li>
-                  <b>Meet the buyer:</b> the Head of Developer Productivity
-                  <span class="sub">at a company of ~150–2,000 engineers that pays per token</span>
+                  <b>Target customer:</b> the Head of Developer Productivity
                 </li>
-                <li><b>Engineers default to the biggest model,</b> because a failed task costs more than the tokens.</li>
+                <li><b>Engineers pick the biggest model,</b> because a failed task costs more than the tokens do.</li>
                 <li>
-                  <b>Finance asks for a cheaper model.</b> The bill shows spend, not whether a cheaper model would have
-                  done the job.
+                  <b>Finance wants the bill down.</b> But the bill shows spend, not whether a smaller model would have done the job.
                 </li>
-                <li><b>So they guess:</b> switch the default and risk failed tasks, or keep paying.</li>
+                <li><b>Competing goals:</b> switch the default and risk failed tasks, or keep paying.</li>
               </ol>
             </div>
           </div>
@@ -823,44 +820,39 @@
           <p class="label reveal d1">Solution &amp; product vision</p>
           <p class="pg reveal d1">03 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">One gateway for every model: route <span class="red">down</span> safely, and prove the trade.</h2>
+            <h2 class="reveal d1">Use the <span class="red">cheapest</span> model that still does the job — and prove it first.</h2>
             <div class="cols">
               <ul class="points reveal d2">
-                <li><b>One base URL, any model.</b> The coding agent points at the gateway, which routes down a price ladder from any provider. Built and measured on Claude first.</li>
+                <li><b>One URL to change.</b> Point your coding agent at the gateway and it picks a model for each session, from any provider. Built and tested on Claude first.</li>
                 <li>
-                  <b>Replay report first.</b> Cost per finished task for each strategy, on the team's own tasks, graded by
-                  their tests.
+                  <b>See the trade-off first.</b> We replay your past tasks on each model and report the cost of each task that passes its tests.
                 </li>
                 <li>
-                  <b>Routes down, never up.</b> One model per session, never above the one requested; on any doubt it
-                  stays there.
+                  <b>Never above what you asked for.</b> It only moves down from the model you picked, and stays put when unsure.
                 </li>
                 <li>
-                  <b>Watches quality after.</b> Spend vs. the requested models per team, re-asks, test outcomes, a blind
-                  judge.
+                  <b>Keeps checking after rollout.</b> Savings per team, re-asks, test results and a blind judge catch any drop in quality.
                 </li>
               </ul>
               <div class="roadmap reveal d3">
                 <div class="card">
                   <span class="tag">Now · built &amp; measured</span>
-                  <p>Gateway, our own router, the replay eval and the buyer dashboard, on Claude Code with Haiku, Sonnet and Opus. 98 tasks replayed for $17.29.</p>
+                  <p>The gateway, our router, the replay eval and the dashboard, working with Claude Code on Haiku, Sonnet and Opus. 98 tasks replayed for $17.29.</p>
                 </div>
                 <div class="card">
                   <span class="tag">Next</span>
                   <p>
-                    Check the work, not the prompt: start cheap, move up when the session's tests fail — up to 29% less,
-                    no task lost. Then add GPT, Gemini and open models, replayed on each customer's repos.
+                    Check the result, not the prompt: start cheap and move up only if the tests fail — up to 29% cheaper with no task lost. Then add GPT, Gemini and open models.
                   </p>
                 </div>
                 <div class="card vision">
                   <span class="tag">Vision</span>
-                  <p>Every session on the cheapest model, from any provider, that passes its tests — proven on your code first.</p>
+                  <p>Every session on the cheapest model that passes its tests, from any provider.</p>
                 </div>
               </div>
             </div>
             <p class="footline reveal d4">
-              <b>Who pays:</b> 20% of verified net savings; ~410 US companies clear break-even (~160 engineers). Private by
-              default: with our own router the prompt never leaves the gateway.
+              <b>Business model:</b> 20% of verified savings; ~410 US companies are big enough (160+ engineers) to pay off. Private by default: prompts stay in the gateway.
             </p>
           </div>
         </section>
@@ -874,7 +866,7 @@
           <p class="pg reveal d1">04 / 07</p>
           <div class="frame">
             <div class="archhead reveal d1">
-              <h2>One bold request path. Quieter loops for feedback &amp; evidence.</h2>
+              <h2>Picks a model per session, and tightens up when quality slips.</h2>
               <div class="legend">
                 <span><i class="l-flow"></i>request</span>
                 <span><i class="l-fb"></i>feedback</span>
@@ -977,25 +969,23 @@
           <p class="label reveal d1">User story · after — live demo</p>
           <p class="pg reveal d1">05 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">Same buyer, same work — now they see the trade before they switch.</h2>
+            <h2 class="reveal d1">Same buyer. Now they see the trade-off before they switch.</h2>
             <div class="cols">
               <ol class="steps tight reveal d2">
                 <li>
-                  <b>Replay the tasks.</b> Opus finishes 47 of 52; Sonnet 41 at 45% less; Haiku 41 at 93% less. A
-                  decision, not a guess.
-                  <span class="sub">dashboard · before rollout (52 SWE-bench tasks stand in for the team's own)</span>
+                  <b>Replay past tasks.</b> Opus finishes 47 of 52. Sonnet finishes 41 for 45% less, Haiku 41 for 93% less.
+                  <span class="sub">dashboard · 52 SWE-bench tasks as the team's own</span>
                 </li>
                 <li>
-                  <b>Change one env var.</b> Claude Code now goes through the gateway; engineers notice nothing.
+                  <b>Change one setting.</b> Claude Code now runs through the gateway. Engineers don't notice.
                   <span class="sub">terminal</span>
                 </li>
                 <li>
-                  <b>A real bug fix, Opus requested.</b> Our router scores it 0.935, under the 0.94 bar: it stays on
-                  Opus. Test passes.
+                  <b>Fix a real bug, asking for Opus.</b> The router scores it 0.935, under the 0.94 bar: it keeps Opus. Test passes.
                   <span class="sub">terminal · live</span>
                 </li>
                 <li>
-                  <b>Watch it hold.</b> Spend vs. the requested model per team, re-asks, each session's last test run.
+                  <b>Watch quality hold.</b> Spend per team, re-asks and each session's test results, live.
                   <span class="sub">dashboard · after rollout</span>
                 </li>
               </ol>
@@ -1014,10 +1004,10 @@
              Bar widths are proportional to $ per finished task (Opus $0.144 = 240px).
              ================================================================= -->
         <section class="slide">
-          <p class="label reveal d1">Evaluation · Claude models · 52 held-out tasks</p>
+          <p class="label reveal d1">Evaluation · 52 held-out tasks on Claude</p>
           <p class="pg reveal d1">06 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">Cheaper models finish most tasks&nbsp;— the prompt can't say <span class="red">which</span>.</h2>
+            <h2 class="reveal d1">Cheaper models finish most tasks, but the prompt can't tell us <span class="red">which</span>.</h2>
             <div class="reveal d2" style="margin-top: 30px">
               <table class="data">
                 <thead>
@@ -1066,14 +1056,14 @@
                     <td>3% less</td>
                   </tr>
                   <tr class="ours">
-                    <th>Our router (ships)</th>
+                    <th>Our router</th>
                     <td>46 / 52</td>
                     <td>$0.138</td>
                     <td><span class="bar" style="width: 230px"></span></td>
                     <td>4% less</td>
                   </tr>
                   <tr class="bound">
-                    <th>Sonnet → Opus if tests fail</th>
+                    <th>Sonnet, then Opus if tests fail</th>
                     <td>48 / 52</td>
                     <td>$0.101</td>
                     <td><span class="bar" style="width: 168px"></span></td>
@@ -1082,16 +1072,11 @@
                 </tbody>
               </table>
               <p class="caption">
-                Claude Code with Haiku, Sonnet and Opus · SWE-bench Verified · one run per task per model · graded by the benchmark's hidden tests · operating points
-                set on 46 separate tasks first. Last row is an upper bound (it reads the hidden tests), not a shippable
-                strategy. Whole eval cost $17.29.
+                Claude Code on Haiku, Sonnet and Opus · SWE-bench Verified · one run per task per model, graded by the benchmark's hidden tests · thresholds tuned on 46 separate tasks. The last row is a best case: it peeks at the hidden tests. Total eval cost: $17.29.
               </p>
             </div>
             <p class="honest reveal d3">
-              <b>Honest read:</b> our router's AUC on held-out tasks is <b>0.51</b> (0.5 = guessing), so both routers kept
-              44–46 of 52 on Opus and saved only 3–4% — the real product is the replay report that shows a buyer their own
-              trade (e.g. 93% off for 6 fewer finished). <b>Limits:</b> one provider and one benchmark (98 Python tasks); production
-              savings are estimated (Haiku took a median 9 turns to Opus's 6); the judge sees text answers only.
+              <b>What we learned:</b> from the prompt alone, our router is close to a coin flip (AUC <b>0.51</b>), so both routers played it safe, kept 44–46 of 52 tasks on Opus and saved only 3–4%. The value is the replay report, which shows a buyer their own trade-off: say, 93% cheaper for 6 fewer tasks finished. <b>Limits:</b> one provider and one benchmark (98 Python tasks); production savings are estimates; the judge only sees text answers.
             </p>
           </div>
         </section>
@@ -1103,7 +1088,7 @@
           <p class="label reveal d1">Design decisions</p>
           <p class="pg reveal d1">07 / 07</p>
           <div class="frame">
-            <h2 class="reveal d1">What we chose, and what we turned down</h2>
+            <h2 class="reveal d1">What we chose, and why</h2>
             <div class="reveal d2" style="margin-top: 36px">
               <table class="data decisions">
                 <thead>
@@ -1116,33 +1101,31 @@
                 <tbody>
                   <tr>
                     <th>Our own router</th>
-                    <td>Jev as the core</td>
-                    <td>No third-party dep · prompt stays private · free per request · trained on the customer's replays</td>
+                    <td>A hosted router (Jev)</td>
+                    <td>Prompts stay private, no per-request fee, and it learns from the customer's replays</td>
                   </tr>
                   <tr>
-                    <th>Tests as the main signal</th>
+                    <th>Tests decide quality</th>
                     <td>An LLM judge alone</td>
-                    <td>The judge can't see tool calls — 4 of 6 cheaper requests in live runs</td>
+                    <td>A judge can't see tool calls, which were 4 of 6 cheaper requests in live runs</td>
                   </tr>
                   <tr>
-                    <th>Route once per session</th>
-                    <td>Route every request</td>
-                    <td>Keeps the cache &amp; thinking blocks; the user sees one consistent model</td>
+                    <th>One model per session</th>
+                    <td>Switching every request</td>
+                    <td>Keeps the prompt cache warm, and users see one consistent model</td>
                   </tr>
                   <tr>
                     <th>Claude first</th>
                     <td>Every provider at once</td>
-                    <td>Claude Code's tool use needs Claude's API; a provider joins by replaying its models and retraining</td>
+                    <td>Claude Code needs Claude's API for tool use; adding a provider means replaying its models and retraining</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="closer reveal d3">
-              <p class="big">Cheaper when it can be — proven before you trust it.</p>
+              <p class="big">Cheaper when it can be. Proven before you switch.</p>
               <p>
-                <b>Measurement moved the weight</b> from the router to the replay report (AUC 0.51), and moved the customer
-                up to 150–2,000 engineers. Run it: <span class="code">docker compose up</span> · dashboard on :5173 · see
-                demo/README.md.
+                <b>Measuring changed our plan:</b> the replay report became the product, and our target moved up to companies of 150–2,000 engineers. Try it: <span class="code">docker compose up</span>, then open localhost:5173 (setup in demo/README.md).
               </p>
             </div>
           </div>
