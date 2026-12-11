@@ -1,135 +1,93 @@
 # Technical appendix
 
-Model choices, data sources, context and prompt strategy, and the engineering decisions behind Elastic Machines. The evaluation is in [eval/eval.md](../eval/eval.md). Eval numbers are from the run finished on December 3, 2026 ([eval/report.md](../eval/report.md)).
+This appendix covers the model choices, data sources, prompt strategy and engineering decisions behind Elastic Machines. The eval design is in [eval/eval.md](../eval/eval.md), and its results from December 3, 2026 are in [eval/report.md](../eval/report.md).
 
 ## Model choices
 
-**Claude only, four rungs.** Claude Code needs Claude's tool use, so the gateway routes only among Claude models. We removed GPT and Gemini support (145 lines), because it couldn't serve the workload.
+**Claude first, four rungs.** Claude Code needs Claude's API for tool use, so the gateway routes among Claude models. We removed early GPT and Gemini support because it couldn't serve that workload. Adding a provider means replaying its models and retraining the router.
 
 | Rung | Model | Effort | $ per million tokens: input / output / cache read |
 | --- | --- | --- | --- |
 | Trivial | Haiku 5.5 | medium | 0.10 / 0.50 / 0.01 |
 | Routine | Haiku 5.5 | high | 0.10 / 0.50 / 0.01 |
-| Involved | Sonnet 5.5 | as sent by Claude Code | 2.00 / 10.00 / 0.10 |
-| Expert | Opus 5.5 | as sent by Claude Code | 4.00 / 20.00 / 0.20 |
+| Involved | Sonnet 5.5 | as sent | 2.00 / 10.00 / 0.10 |
+| Expert | Opus 5.5 | as sent | 4.00 / 20.00 / 0.20 |
 
-- **The two Haiku rungs differ only in effort.** The four rungs line up with Jev's four complexity levels.
-- **Sonnet costs half of Opus at every token type,** so a session moved from Opus to Sonnet costs half, if it takes the same turns. The live check matched that exactly: $0.044 on Sonnet against $0.088 on Opus.
-- **The model a client asks for is a ceiling.** The gateway never routes above it, even when escalating, so routing can't make a request cost more than it would have.
+- **The two Haiku rungs differ only in effort,** so the four rungs match Jev's four complexity levels.
+- **Sonnet costs half of Opus for every token type.** The live check matched: $0.044 on Sonnet against $0.088 on Opus.
+- **The requested model is a ceiling,** so routing never makes a request cost more.
 
 **Two routers.**
 
 | | Jev | Our router |
 | --- | --- | --- |
-| What it is | TypeSafe AI's routing model (`jev-1.13.0`) answering three questions | TF-IDF and logistic regression on the first prompt |
+| What it is | TypeSafe AI's routing model (`jev-1.13.0`) | TF-IDF and logistic regression on the first prompt |
 | Picks | Any of the four rungs | Sonnet or Opus |
-| Latency | 61–116 ms in live runs | Under 1 ms (0.84 ms on a 3,000-word prompt) |
-| Cost per decision | About $0.00002 (537 input tokens at $0.042 per million) | Nothing |
+| Latency | 61–116 ms | Under 1 ms |
+| Cost per decision | About $0.00002 | Nothing |
 | Prompt leaves the gateway | Yes, to TypeSafe | No |
 
-We built our own because, with Jev deciding, the core of the product was a third-party API. Jev stays as the comparison. Which one ships as the default was decided by the eval's committed rule: ours, because Jev wasn't clearly better on the 52 held-out tasks (47 finished against our 46, exact McNemar p = 1.0). Neither saved much: 3% for Jev and 4% for ours, because both kept 44–46 of the 52 tasks on Opus.
+We built our own router so the core of the product wouldn't be a third-party API, and kept Jev as the comparison. The eval's committed rule made ours the default because Jev wasn't clearly better: it finished 47 tasks to our 46 (exact McNemar p = 1.0).
 
-**Features for our router.** TF-IDF words, not embeddings:
-- **No accuracy cost:** on 500 SWE-bench tasks, every feature set we tried scored about the same.
-- **Lighter:** it adds only scikit-learn to the gateway, with no PyTorch.
-- **Faster:** it runs in under a millisecond.
+We chose TF-IDF over embeddings for three reasons. Every feature set we tried scored about the same on 500 SWE-bench tasks. TF-IDF needs no PyTorch. And it runs in under a millisecond. With an AUC of 0.51 on held-out tasks, a better model of the same prompt text is unlikely to help.
 
-Embeddings were the upgrade if it lost to Jev on held-out tasks. It didn't lose, but it also found no signal: AUC 0.51 on the held-out tasks, so a better text model of the same prompt is unlikely to help much.
+**The judge.** Opus 5.5 compares the routed answer with the requested model's answer, labeled A and B at random. Swapping the judge model is one line (`JUDGE_MODEL` in `judge.py`).
 
-**The judge.** Opus 5.5 compares two answers blind. The routed answer and the requested model's answer are assigned to A and B at random, it returns structured output, and server-side refusal fallback is on.
-- We picked Opus for consistency with the proposal's comparison.
-- Swapping it is one line (`JUDGE_MODEL` in `judge.py`).
-- It's a minor quality signal now (see below), so its noise test is optional in the eval.
-
-**Claude Code is the agent.** We don't change its prompts or tools. The gateway forwards each request byte for byte, changing only the model and, on the Haiku rungs, the effort setting.
+**The agent.** We don't change Claude Code's prompts or tools. The gateway forwards each request byte for byte, changing only the model and, on the Haiku rungs, the effort setting.
 
 ## Data sources
 
-| Data | Used for | Notes |
-| --- | --- | --- |
-| [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) | Eval tasks with hidden tests (teammates), and 500 stand-in router labels | Human difficulty ratings: 194 under 15 minutes, 261 at 15 minutes to an hour, 42 at 1–4 hours, 3 over 4 hours |
-| Live gateway runs | Checking the real path, and finding bugs | Only metadata stored |
-| BLS, Axtell (2001), JetBrains 2026, Ramp, Stack Overflow 2026, Anthropic billing docs | Market size | A rough US estimate; the result is in the brief's Business section |
-| Anthropic list prices, November 2026 | All costs and savings | `backend/gateway/pricing.py` |
+| Data | Used for |
+| --- | --- |
+| [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) | Eval tasks with hidden tests, and 500 stand-in router labels |
+| Live gateway runs | Checking the real path and finding bugs (metadata only) |
+| BLS, Axtell (2001), JetBrains 2026, Stack Overflow 2026, Ramp, Anthropic billing docs | The rough US market size |
+| Anthropic list prices, November 2026 | All costs and savings (`backend/gateway/pricing.py`) |
 
-**Stand-in labels.** A SWE-bench task counts as "Sonnet is enough" when annotators rated the fix under an hour: 455 of 500 tasks. That's close to the share we expect Sonnet to finish, but it's a proxy for the real label (did Sonnet pass), which only the eval's runs give. Every eval task is left out of the stand-in set, so nothing leaks between training and testing.
+**Stand-in labels.** Before the eval, a SWE-bench task counted as "Sonnet is enough" if annotators rated the fix as under an hour of work, which covered 455 of 500 tasks. Eval tasks are excluded from this set, so nothing leaks between training and testing.
 
-**What production stores:**
-- **Stored:** metadata only: models, tiers, routes, token counts, costs, verdicts, coverage reason, and the test outcome as `passed` or `failed`.
-- **Never stored:** prompts and answers. A test scans every table to confirm it.
+**Privacy.** Production stores only metadata: models, routes, token counts, costs, verdicts and the test result as `passed` or `failed`. It never stores prompts or answers, and a test scans every table to confirm that.
 
 ## Context and prompt strategy
 
-**What the router reads.** It reads the prompt that starts a conversation, minus the context Claude Code adds:
-- **Injected context is stripped.** Claude Code puts CLAUDE.md and similar context into the user's message in `<system-reminder>` blocks. The gateway strips those first, or every first prompt would look alike.
-- **It reads the last user message,** not simply the last message. Claude Code appends a `system` message after its tool results. A live run caught this: the test-run signal missed every passing test until it was fixed.
-- **Tool-loop turns aren't prompts.** Nobody typed them, so they never trigger routing or count as re-asks.
+- **What the router reads** is the prompt that starts a session. It first strips the `<system-reminder>` blocks Claude Code adds (CLAUDE.md and similar), or every first prompt would look alike. It reads the last *user* message, because Claude Code adds a system message after tool results. Tool-loop turns never trigger routing.
+- **What Jev sees** is the first 2,000 characters of the system prompt, the request, the turn count and the tool count. Prompts over 20,000 characters skip Jev and keep the requested model.
+- **Jev's round-up rule** lives in `policy.py`. It picks the lowest rung Jev is 90% sure is enough. Code never goes below the second Haiku rung. A stakes score of 0.5 or more adds a rung. We started at 0.3, but that sent every live session to Opus.
+- **One model per session.** Prompt caches and thinking blocks belong to one model, and users see one consistent assistant. Only an exact re-ask within 30 minutes, or a cheaper model rejecting a request, moves a session up one rung.
+- **The judge's prompt** gets the conversation as text, capped at 12,000 characters, plus the two answers. It's told that small differences in style count as the same. Nothing it sees is stored.
 
-**What Jev sees:**
-- the first 2,000 characters of the system prompt
-- the request
-- the number of earlier turns
-- the number of tools
+## Engineering decisions
 
-Prompts over 20,000 characters skip Jev and keep the requested model.
-
-**Jev's three questions and the round-up rule.** All three live in `policy.py`:
-- **Complexity:** four levels, one per rung. Pick the lowest rung Jev is at least 90% sure is enough, using its cumulative probabilities.
-- **Task type:** each type sets a minimum rung. Code can't go below the second Haiku rung.
-- **Stakes:** a probability. At 0.5 or more it moves up one rung. It started at 0.3, but Jev scored even a one-line fix at 0.35–0.39, so every live coding session went to Opus and saved nothing.
-
-**One model per conversation.** A conversation keeps its first rung, for three reasons:
-- **Prompt caching:** caches are model-specific, so switching models mid-session pays for the whole context again.
-- **Thinking blocks:** Claude's thinking blocks are tied to the model that wrote them.
-- **Consistency:** the user gets one consistent assistant.
-
-Only an exact re-ask within 30 minutes moves a conversation up, one rung, as does a cheaper model rejecting a request. Moving up rewrites the cache, and that cost is counted.
-
-**The judge's prompt:**
-- It sees the conversation as text, capped at 12,000 characters, and two answers labeled A and B.
-- It's told that small differences in style count as the same.
-- The prompt and answers stay in memory and are never stored.
-
-## Engineering decisions we'd defend
-
-| Decision | Alternative we rejected | Why |
+| Decision | Over | Why |
 | --- | --- | --- |
-| Python gateway | Rust | Measured overhead: 0.4 ms at p50 for a later turn, 0.8 ms for a first turn. Requests then wait on Jev and Claude for far longer. The eval and the gateway share `policy.py` and `pricing.py`, so one language avoids a second copy |
-| Route once per conversation | Route every request | Keeps the prompt cache and thinking blocks, and the user sees one consistent model |
-| Requested model as a hard ceiling | Route up when unsure | The budget owner stays in control, and a request never costs more than it would have |
-| When the router fails, use the requested model | Refuse the request | A router outage loses savings, never availability. A cheaper model rejecting a request gets the original bytes resent |
-| Our own router, Jev as comparison | Jev as the core | No third-party dependency, the prompt stays private, it's free per request, and it's trained on the customer's own replays |
-| Run each task once per model, score strategies offline | Separate routed runs | Fits the $100 budget: about $92 against about $340. Every baseline is free, and the gateway's per-conversation routing makes this valid |
-| Tests as the main quality signal for coding sessions | The LLM judge alone | The judge can't see tool calls, which were 4 of 6 cheaper requests in the live check. The session's last test run covers what the judge can't |
-| CUSUM to tighten and loosen routing | Re-checking a confidence interval | It stays reliable under continuous monitoring. Tightening takes about 4 misses in a row, loosening about 400 clean checks, because a false loosen costs quality |
-| Store metadata only | Log prompts for debugging | Customer code stays private. Even the test outcome is stored as a single word |
-| SQLite in WAL mode | Postgres | One gateway process, and writes take under a millisecond. Revisit at multiple workers |
-| The dashboard's dev server holds the admin token | The browser holds it | No secret in the browser. The cost: no sign-in, so it's bound to localhost |
-| Claude only | Also GPT and Gemini | They refuse tool use through the gateway, so they can't serve Claude Code |
+| Python gateway | Rust | It adds under 1 ms per request, far less than the model call. The eval and the gateway share `policy.py` and `pricing.py` |
+| Requested model as a ceiling | Moving up when unsure | The budget owner stays in control, and a request never costs more |
+| Fall back to the requested model | Refusing the request | A router outage loses savings, never availability |
+| Run each task once per model and score offline | Separate routed runs | About $92 planned instead of $340, and every baseline is free |
+| Tests as the main quality signal | The judge alone | The judge can't see tool calls, and the session's last test run covers them |
+| CUSUM to tighten and loosen routing | Re-checking a confidence interval | It stays reliable under continuous monitoring. About 4 misses tighten routing, and about 400 clean checks loosen it |
+| Store metadata only | Logging prompts | Customer code stays private |
+| SQLite | Postgres | One gateway process, and writes take under a millisecond |
+| Admin token held by the dashboard's server | Held in the browser | No secret in the browser, but there's no sign-in, so it only listens on localhost |
 
 ## Measurements that changed decisions
 
-1. **The eval's own cost.** As first proposed, it would cost about $340 against a $100 budget. That led to running each task once per model and scoring strategies offline.
-2. **The market size.** Break-even needs 95 Claude Code *users*, about 160 engineers, so the customer moved from 50–300 engineers to 150–2,000. That's twice the accounts and ten times the margin.
-3. **The router's features.** On SWE-bench's ratings, TF-IDF scores an AUC of 0.56 and prompt length alone 0.61. The issue text says little about difficulty. We expect our router to behave much like always-Sonnet, which makes the replay report, not the router, the core of the product.
-4. **Running the product, live and under simulated load:**
-   - Live Claude Code runs moved the stakes bump from 0.3 to 0.5.
-   - They also exposed two bugs: the test-run signal missed Claude Code's message layout, and coverage miscounted streamed answers.
-   - Running the dashboard on 9,000 simulated conversations exposed a third: a 7-second query, now 0.024 s.
+1. **The eval's cost.** The proposed design would have cost about $340 on a $100 budget, so we ran each task once per model and scored offline. We spent $17.29.
+2. **The market size.** Break-even needs about 160 engineers, so the customer moved from 50–300 engineers to 150–2,000. That doubled the number of accounts and gave ten times the margin.
+3. **The router's signal.** The issue text predicted SWE-bench's difficulty ratings only weakly (AUC 0.56). It didn't predict which held-out tasks a cheaper model would fail at all (AUC 0.51). So the product's weight moved to the replay report, and the next step is checking the work instead of predicting it.
+4. **Running the product.**
+   - Live runs moved Jev's stakes threshold from 0.3 to 0.5.
+   - Live runs also found two signal bugs.
+   - A load of 9,000 simulated sessions found a 7-second dashboard query, now 0.024 s.
 
-   All three are fixed, each with a test that fails on the old code.
-5. **The eval results.** On 52 held-out tasks Opus finished 47, Sonnet and Haiku 41 each, at 45% and 93% less per finished task. Our router (confidence 0.94, set on train) finished 46 and saved 4%; Jev finished 47 and saved 3%. Under the committed rules our router ships as the default, and always-Sonnet isn't the headline because it finishes clearly fewer tasks. Since the prompt didn't predict which tasks the cheaper models fail, the product's weight moves further to the replay report, and the next routing work is checking the work, not predicting it: starting on Sonnet and retrying on Opus when the tests fail finished 48 at 29% less, an upper bound because it reads the hidden tests.
+   Each fix has a test that fails on the old code.
 
 ## Known failure modes
 
-- **Difficulty is hard to see.** On SWE-bench's ratings the issue text predicts difficulty only slightly better than chance, and on the eval's held-out tasks it didn't predict which ones Sonnet would fail at all (AUC 0.51). A router that keeps Opus's completion therefore stays on Opus.
-- **One benchmark, one run each.** All eval tasks are Python repositories from SWE-bench Verified, run under x86 emulation. Each task ran once per model; 16 pairs run twice didn't flip, which bounds but doesn't rule out run-to-run noise.
-- **Easy start, hard later.** A conversation keeps its first rung, and only an exact re-ask or a rejection moves it up.
-- **Unmeasured traffic.**
-  - The judge sees only finished text answers, and tool calls are most of Claude Code's traffic.
-  - The test-run signal covers pytest, jest, vitest and cargo, and only when the agent runs the tests.
-  - The dashboard shows both shares, so the gap is visible.
-- **Savings in production are estimated.** The gateway prices the cheaper model's tokens at the requested model's rates. That overstates savings if cheaper models take more turns. The eval measures the true difference.
+- **Difficulty is hard to see.** The prompt didn't predict which tasks Sonnet would fail, so a router that protects Opus's completion rate stays on Opus.
+- **One benchmark, one run each.** Every task is a Python repository from SWE-bench Verified. The 16 tasks we ran twice didn't flip, which limits run-to-run noise but doesn't rule it out.
+- **An easy start can turn hard.** A session keeps its first rung unless a re-ask or a rejection moves it up.
+- **Some traffic is unmeasured.** The judge sees only text answers, and the test signal covers only pytest, jest, vitest and cargo runs. The dashboard shows both coverage shares.
+- **Production savings are estimates.** If cheaper models take more turns, the estimate overstates the saving. The eval measures the true difference.
 - **Jev sends prompt text to a third party.** Our own router doesn't.
-- **Haiku rejecting a tool** sends the conversation back to the requested model for good, giving up its savings.
-- **The dashboard has no sign-in.** It's bound to localhost.
+- **Haiku rejecting a tool** sends the session back to the requested model for good.
