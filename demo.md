@@ -1,22 +1,6 @@
-# Demo Day: the 7-minute plan
+# Demo Day talk track
 
-About 6:35 of talk, which leaves 25 seconds of buffer. Copy commands from this file, not from a chat window.
-
-## Timing
-
-| Clock | Screen | Length |
-|---|---|---|
-| 0:00 | Slide 1: Title | 0:20 |
-| 0:20 | Slide 2: Before | 0:50 |
-| 1:10 | Slide 3: Solution | 0:45 |
-| 1:55 | Slide 4: How it works | 0:40 |
-| 2:35 | Slide 5: Architecture | 0:30 |
-| 3:05 | **Slide 6, then the demo** | **2:15** |
-| 5:20 | Slide 7: Eval | 0:45 |
-| 6:05 | Slide 8: Future | 0:30 |
-| 6:35 | Slide 9: Close (buffer after) | 0:25 |
-
-## Talk track
+About 6:35, which leaves 25 seconds of buffer in 7 minutes.
 
 **1 · Title (0:20).** "We're Elastic Machines: cost-efficiency focused routing for agents and model usage. Every coding session starts on a cheaper model and moves up only if its tests fail."
 
@@ -49,47 +33,3 @@ One caveat: retries used the benchmark's tests, so it's a best case. The whole e
 **8 · Future (0:30).** "This works anywhere there's a check: SQL against known results, document extraction against a schema, support tickets closed without a re-ask. The ideal future: nobody picks a model. Every request starts on the cheapest one that can pass its check, and the bill proves it."
 
 **9 · Close (0:25).** "Three choices made this work: checking tests instead of guessing, tests instead of an AI judge, and one model per session to keep the cache warm. Measuring changed our plan. Guessing saved 4%. Checking saves 29%. Thank you, we're happy to take questions."
-
-## Stage setup
-
-1. **Docker:** open Docker Desktop and wait until it's running.
-2. **Terminal A** (off screen), from the repo root. The second line prints `52 tasks, 63 requests: $4.86 spent, $6.75 on always-Opus`. Wait for `Application startup complete`.
-
-   ```sh
-   docker compose down -v && docker compose build
-   docker compose run --rm gateway python seed_eval.py
-   docker compose up
-   ```
-
-3. **Chrome, full screen** (Ctrl + Cmd + F, zoom at 100%, Cmd 0):
-   - Tab 1 is `deliverables/deck.html` on slide 1.
-   - Tab 2 is http://localhost:5173 on "With vs without". Don't press Run before the talk.
-4. **Terminal B** (on screen), from the repo root, with the font at 18 pt or larger:
-   - Rehearse once with `python3 deliverables/demo_sim.py 3`, then `clear`.
-   - Type `python3 deliverables/demo_sim.py` and don't press Enter. On stage you only press Enter.
-5. **Switching windows:**
-   - Cmd + Tab switches between Chrome and Terminal.
-   - Cmd + 1 / Cmd + 2 switches between the deck and the dashboard.
-6. **Rehearse twice with a timer.** The demo is where time slips.
-
-## If something goes wrong
-
-- **Running long at 5:20:** skip the Before rollout tab. Slide 7 makes the same point.
-- **The dashboard fails:** stay on slide 6. Its screenshot is the finished replay, so talk over it.
-- **The dashboard can't reach the gateway:** in Terminal A, Ctrl+C, then `docker compose up`.
-- **`The database already has requests`:** run the first line of step 2, then the rest.
-- **Nothing works:** play `deliverables/demo-video.mp4`.
-
-## Likely questions
-
-| Question | Answer |
-|---|---|
-| Is the demo live? | No model is called on stage, so nothing can break. Every tile is a real eval run. The gateway itself works with real Claude Code sessions: the repo has the steps and our recorded video. |
-| Isn't 29% inflated by the hidden tests? | Yes, it's a best case. In production the agent's own tests decide. Measuring on each team's own repos is the next step. |
-| What if a repo has no tests? | Then there's nothing to check, so the session stays on the model the engineer asked for. Re-asks and the sampled judge are the backup signals. |
-| Doesn't moving up add time? | Only on the 21% that move up. Sonnet is also faster: in the eval its median task took 19 s against Opus's 35 s. |
-| Why not just use Sonnet? | It's 45% cheaper but finished 6 fewer tasks, and a failed task costs an engineer's time. |
-| How do you make money? | 20% of verified net savings. About 410 US companies clear break-even. |
-| Why only Claude? | Claude Code needs Claude's API for tool use. Adding a provider means replaying its models first. |
-
-If all three of you present, a natural split is: slides 1–4, then slide 5 and the demo, then slides 7–9 and Q&A.
