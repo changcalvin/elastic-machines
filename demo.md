@@ -8,7 +8,7 @@ Nine slides in about 6:35, which leaves 25 seconds of buffer in 7 minutes. Press
 
 ## 2 · Before (0:50)
 
-> "Meet our customer: an engineering manager at a 300-engineer company. 180 of those engineers run coding agents, at about $200 each. That's **$36,000 a month**, almost all on the top model.
+> "Meet our customer: an engineering manager at a large tech company. Most those engineers run coding agents, at about a few hundred dollars each. That's a usage bill of tens of thousands each month, almost all on the top model.
 >
 > Why the top model? Because a failed task costs an engineer far more than the tokens, so everyone picks the biggest model just in case.
 >
@@ -43,25 +43,28 @@ Point along the arrows as you go.
 ## 6 · Demo (2:15)
 
 - **On slide 6** (10 s): "Same buyer, after Elastic Machines. Let me show you."
-- **Terminal** (switch to it and press Enter, about 40 s):
-  > "Here's a team's day through the gateway. Every session starts on Sonnet… tests pass, done at Sonnet's price. Now session 3: the tests fail, so it moves up to Opus, and now they pass. Six sessions, all passing, 29% cheaper."
+
 - **Dashboard, With vs without** (click **▶ Run**, about 20 s, then 15 s of talking):
   > "Now all 52 tasks from our eval, run both ways at once. Top row: always Opus. Bottom row: Elastic Machines. The red flashes are tasks that failed on Sonnet and moved up. Watch the spend bars."
 
-  When it ends: "One more task finished, for 29% less per finished task."
+  When it ends: "As many tasks as Opus, for 29% less per finished task."
+  
 - **Before rollout tab** (20 s):
-  > "This is what the buyer sees before switching: every strategy on the same tasks. Always Sonnet is cheap but loses six tasks. Both guessing routers stay on Opus. Elastic Machines is the only row that's cheaper *and* finishes more."
+  
+  > "This is what the buyer sees before switching: every strategy on the same tasks. Always Sonnet is cheap but loses tasks. Both guessing routers stay on Opus. Elastic Machines is the only row that's much cheaper *and* doesn't lose a task."
+  
 - **After rollout tab** (20 s):
   > "And after rollout, spend per team, at their scale. **$36,000 a month becomes about $25,900. That's $121,000 a year.**"
+  
 - Go back to the deck and press → to reach slide 7.
 
 ## 7 · Eval (0:45)
 
 > "Here's the evidence: 52 held-out SWE-bench tasks, run with Claude Code on each model and graded by the benchmark's hidden tests.
 >
-> Always Opus finishes 47. Always Sonnet is 45% cheaper but finishes 6 fewer. Haiku is 93% cheaper with the same loss. Jev and the router we trained guess from the prompt, stay on Opus, and save only 3 to 4%.
+> Always Opus finishes 48. Always Sonnet is 45% cheaper but finishes 7 fewer. Haiku is 93% cheaper with the same loss. Jev and the router we trained guess from the prompt, stay on Opus, and save only 3 to 4%.
 >
-> Elastic Machines finishes the most, 48, for 29% less. One caveat: retries used the benchmark's tests, so it's a best case. The whole eval cost $17.29."
+> Elastic Machines matches Opus, 48, for 29% less. One caveat: retries used the benchmark's tests, so it's a best case. The whole eval cost $17.29."
 
 ## 8 · Future (0:30)
 
