@@ -667,8 +667,12 @@
       .bar.base {
         background: var(--ink);
       }
-      table.data tr.best th,
-      table.data tr.best td {
+      /* The 1px shadow covers the hairline seams between cells when the stage is scaled */
+      table.data tr.ours th,
+      table.data tr.ours td {
+        background: var(--ink);
+        box-shadow: 0 0 0 1px var(--ink);
+        color: #fff;
         font-weight: 700;
       }
       tr.ours .bar {
@@ -1048,7 +1052,7 @@
                     <td><span class="bar" style="width: 230px"></span></td>
                     <td>4% less</td>
                   </tr>
-                  <tr class="ours best">
+                  <tr class="ours">
                     <th>Elastic Machines</th>
                     <td>48 / 52</td>
                     <td>$0.101</td>
