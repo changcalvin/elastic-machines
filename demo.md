@@ -6,10 +6,12 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
 1. Open Docker Desktop and wait until it's running.
 
-2. **Terminal A** (keep it off screen), from the repo root. This starts the gateway and dashboard with an empty history:
+2. **Terminal A** (keep it off screen), from the repo root. This loads the eval's 52 tasks into the "After rollout" and "Quality" tabs (it prints `52 tasks, 63 requests: $4.86 spent, $6.75 on always-Opus`), then starts the gateway and dashboard:
 
    ```sh
-   docker compose down -v && docker compose up --build
+   docker compose down -v && docker compose build
+   docker compose run --rm gateway python seed_eval.py
+   docker compose up
    ```
 
    Wait for `Application startup complete`.
@@ -46,7 +48,7 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
 The terminal sessions and the replay are simulated displays, so nothing can fail on stage. The tiles are our eval's real per-task results. The video on slide 6 shows a real Claude Code session through the gateway.
 
-The "After rollout" and "Quality" tabs stay empty: nothing goes through the gateway during the demo.
+The "After rollout" and "Quality" tabs show the same 52 eval tasks, logged the way the gateway logs a session: each task's real cost and test result, with its repo as the team. Like the 29%, moving up used the benchmark's tests, so it's a best case.
 
 ## Reset
 
@@ -55,4 +57,6 @@ Nothing to reset. **↻ Play again** restarts the replay, and the terminal scrip
 ## If something goes wrong
 
 - **The dashboard can't reach the gateway:** in Terminal A, Ctrl+C, then `docker compose up`.
+- **"After rollout" says nothing has gone through the gateway:** redo step 2 of "Before the talk".
+- **`The database already has requests`:** step 2's first line clears it. Run that line, then the rest.
 - **Nothing works:** play `deliverables/demo-video.mp4`.

@@ -453,7 +453,7 @@ function LiveSection({ summary }: { summary: Summary }) {
   if (total.requests === 0) {
     return (
       <section aria-labelledby="live-title">
-        <h2 id="live-title">After rollout: live traffic</h2>
+        <h2 id="live-title">After rollout</h2>
         <p className="quiet">
           Nothing has gone through the gateway yet. Point Claude Code at it (deliverables/demo.md) and this fills in as
           sessions run.
@@ -465,7 +465,7 @@ function LiveSection({ summary }: { summary: Summary }) {
   const spent = spentWithOverhead(total);
   return (
     <section aria-labelledby="live-title">
-      <h2 id="live-title">After rollout: live traffic</h2>
+      <h2 id="live-title">After rollout</h2>
       <p className="lede">
         Spent {usd(spent)}. Sending every request to the model it asked for would have cost {usd(total.baseline_usd)}.
       </p>
@@ -502,7 +502,7 @@ function LiveSection({ summary }: { summary: Summary }) {
               <th scope="col" className="num">If sent as asked</th>
               <th scope="col" className="num">Saved</th>
               <th scope="col" className="num">Conversations</th>
-              <th scope="col" className="num">Asked again</th>
+              <th scope="col" className="num">Moved up</th>
             </tr>
           </thead>
           <tbody>
@@ -550,7 +550,7 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
                 <tr>
                   <th scope="col">Started on</th>
                   <th scope="col" className="num">Conversations</th>
-                  <th scope="col" className="num">Asked again</th>
+                  <th scope="col" className="num">Moved up</th>
                   <th scope="col" className="num">Last test run passed</th>
                   <th scope="col" className="num">No test run seen</th>
                 </tr>
