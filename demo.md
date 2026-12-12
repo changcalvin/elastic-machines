@@ -71,4 +71,4 @@ Point along the arrows as you go.
 
 ## 9 · Thank you (0:25)
 
-> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 29% less, about $121,000 a year for a 300-engineer team. Cheaper when it can be, proven before you switch. You can run it yourself with one command. Thank you, we're happy to take questions."
+> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 29% less, about $121,000 a year for a 300-engineer team. Cheaper when it can be, proven before you switch. Thank you, we're happy to take questions."
