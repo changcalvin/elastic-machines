@@ -447,7 +447,7 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
   );
 }
 
-// The deck's customer: 180 of 300 engineers on coding agents at about $200 a month each, mostly on Opus.
+// The deck's customer: a $36,000 monthly agent bill, mostly on Opus.
 const MONTHLY_BASELINE = 36_000;
 const dollars = (value: number) =>
   (Math.round(value / 100) * 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -488,7 +488,7 @@ function LiveSection({ summary }: { summary: Summary }) {
           <span className="tile-value">{total.conversations.toLocaleString()}</span>
         </li>
         <li className="tile">
-          <span className="tile-label">Monthly bill, 300 engineers</span>
+          <span className="tile-label">Monthly bill</span>
           <span className="tile-value">{dollars(monthly)}</span>
           <span className="tile-label">instead of {dollars(MONTHLY_BASELINE)}</span>
         </li>
@@ -509,7 +509,7 @@ function LiveSection({ summary }: { summary: Summary }) {
         {overhead > 0
           ? "Spend includes routing and quality checks, so the saving is net of both."
           : "No router or judge calls: the test runs are the quality check, so nothing is added on top."}{" "}
-        The monthly bill scales this spend to a 300-engineer company paying {dollars(MONTHLY_BASELINE)} a month on
+        The monthly bill scales this spend to a company paying {dollars(MONTHLY_BASELINE)} a month on
         the models it asked for.
         {total.unpriced > 0 && ` ${total.unpriced} requests to models without a price are left out.`}
       </p>
