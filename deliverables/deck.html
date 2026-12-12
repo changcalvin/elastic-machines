@@ -716,41 +716,6 @@
         font-size: 23px;
         line-height: 1.45;
       }
-      table.decisions th,
-      table.decisions td {
-        text-align: left;
-        white-space: normal;
-        vertical-align: middle;
-      }
-      table.decisions tbody th,
-      table.decisions tbody td {
-        height: 92px;
-        font-size: 27px;
-        line-height: 1.3;
-      }
-      table.decisions tbody td:last-child {
-        color: #333;
-      }
-      .closer {
-        margin-top: auto;
-      }
-      .closer .big {
-        font-family: var(--font);
-        font-weight: 800;
-        font-size: 64px;
-        line-height: 1;
-        letter-spacing: -0.035em;
-        color: var(--red);
-      }
-      .closer p {
-        margin-top: 18px;
-        font-size: 23px;
-        line-height: 1.45;
-        color: var(--muted);
-      }
-      .closer p b {
-        color: var(--ink);
-      }
       .code {
         font-weight: 600;
         color: var(--ink);
@@ -1184,53 +1149,21 @@
         </section>
 
         <!-- =================================================================
-             SLIDE 9 — DESIGN DECISIONS, REJECTED ALTERNATIVES & CLOSE
+             SLIDE 9 — THANK YOU
              ================================================================= -->
-        <section class="slide">
-          <p class="label reveal d1">Design decisions</p>
-          <p class="pg reveal d1">09 / 09</p>
-          <div class="frame">
-            <h2 class="reveal d1">What we chose, and why</h2>
-            <div class="reveal d2" style="margin-top: 36px">
-              <table class="data decisions">
-                <thead>
-                  <tr>
-                    <th style="width: 400px">We chose</th>
-                    <th style="width: 330px">Over</th>
-                    <th>Because</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th>Check the tests</th>
-                    <td>Guess from the prompt</td>
-                    <td>The prompt was a coin flip (AUC 0.51); a test run shows whether the cheap model did the job</td>
-                  </tr>
-                  <tr>
-                    <th>Tests decide quality</th>
-                    <td>An LLM judge alone</td>
-                    <td>A judge can't see tool calls, which were 4 of 6 cheaper requests in live runs</td>
-                  </tr>
-                  <tr>
-                    <th>One model per session</th>
-                    <td>Switching every request</td>
-                    <td>Keeps the prompt cache warm, and users see one consistent model</td>
-                  </tr>
-                  <tr>
-                    <th>Claude first</th>
-                    <td>Every provider at once</td>
-                    <td>Claude Code needs Claude's API for tool use; adding a provider means replaying its models and retraining</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="closer reveal d3">
-              <p class="big">Cheaper when it can be. Proven before you switch.</p>
-              <p>
-                <b>Measuring changed our plan:</b> guessing saved 4%, so we check the tests instead, and the replay proves the trade for each team. Our target moved up to companies of 150–2,000 engineers. Try it: <span class="code">docker compose up</span>, then open localhost:5173 (setup in deliverables/demo.md).
-              </p>
-            </div>
+        <section class="slide s-title">
+          <p class="label reveal d1">Thank you</p>
+          <p class="pg reveal d1">12.12.2026</p>
+          <div class="block reveal d2">
+            <p class="rows"><span>48 of 52 done</span><span>29% less</span><span>$121k saved a year</span><span>→ Questions?</span></p>
           </div>
+          <div class="circle reveal d3"></div>
+          <h1 class="reveal d2">Thank<br />you.</h1>
+          <p class="tag reveal d3">
+            <b>Cheaper when it can be. Proven before you switch.</b><br />Try it: <span class="code">docker compose up</span>, then open localhost:5173 · github.com/changcalvin/elastic-machines
+          </p>
+          <div class="rule reveal d4"></div>
+          <div class="foot reveal d4"><span>Calvin Chang · Tia He · Beier Luo</span><span>09 / 09</span></div>
         </section>
       </main>
     </div>

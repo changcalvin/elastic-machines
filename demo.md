@@ -69,8 +69,6 @@ Point along the arrows as you go.
 >
 > The ideal future: nobody picks a model. Every request starts on the cheapest one that can pass its check, and the bill proves it."
 
-## 9 · Close (0:25)
+## 9 · Thank you (0:25)
 
-> "Three choices made this work: checking tests instead of guessing, tests instead of an AI judge alone, and one model per session to keep the prompt cache warm.
->
-> Measuring changed our plan. Guessing saved 4%. Checking saves 29%. Cheaper when it can be, proven before you switch. Thank you, we're happy to take questions."
+> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 29% less, about $121,000 a year for a 300-engineer team. Cheaper when it can be, proven before you switch. You can run it yourself with one command. Thank you, we're happy to take questions."
