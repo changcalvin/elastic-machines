@@ -15,6 +15,8 @@
   --accent: var(--level-2);
   /* Context marks beside the accent. Validated with the accent: ΔE 17.3, CVD 15.0, contrast >= 3:1. */
   --context: #858d98;
+  /* Status critical: a failed test run. Same in both modes, always with a glyph beside it. */
+  --fail: #dc3c3d;
   /* Built-in easings are too soft to feel intentional. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -501,6 +503,233 @@ tr.ours th {
   }
 }
 
+/* With vs without: two lanes of task tiles that fill as the simulated replay plays, then a spend race.
+   Tiles use the dashboard's model ramp (Sonnet level-2, Opus level-3); glyphs carry moved-up and unfinished. */
+.tag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.compare-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.compare-head h1 {
+  min-height: 2.16em; /* two lines, so the swap at the end doesn't shift the lanes */
+  min-width: 0;
+}
+
+.play {
+  flex: none;
+  padding: 0.6rem 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+
+.play:active {
+  transform: scale(0.97);
+}
+
+.play:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.lane {
+  margin-top: 1.25rem;
+}
+
+.lane-name {
+  margin: 0 0 0.4rem;
+}
+
+.lane-body {
+  display: grid;
+  grid-template-columns: 1fr 8.5rem;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.lane-tiles {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--rule);
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.on-sonnet {
+  --model: var(--level-2);
+}
+
+.on-opus {
+  --model: var(--level-3);
+}
+
+.task.on-sonnet,
+.task.on-opus {
+  background: var(--model);
+  animation: land 260ms var(--ease-out);
+}
+
+/* Failed on Sonnet: the tile flashes red, then settles on Opus. */
+.task.moved {
+  animation: moved 1100ms var(--ease-out);
+}
+
+.task.unfinished,
+.key.unfinished {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--model, var(--muted));
+  color: var(--ink);
+}
+
+@keyframes land {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes moved {
+  0%,
+  45% {
+    background: var(--fail);
+    box-shadow: none;
+    transform: scale(1.2);
+  }
+}
+
+.lane-count {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.lane-value {
+  font-size: 2.25rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 4px;
+  background: var(--model);
+  color: var(--paper);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.race-title {
+  margin-top: 2rem;
+}
+
+.race {
+  display: grid;
+  grid-template-columns: max-content 1fr 4.5rem;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+}
+
+.race li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.race-track {
+  display: flex;
+  gap: 2px;
+  height: 1.75rem;
+}
+
+.race-seg {
+  height: 100%;
+  background: var(--model);
+  transition: width 300ms var(--ease-out);
+}
+
+.race-seg:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.race-value {
+  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict {
+  margin: 1.25rem 0 0;
+  font-size: 1.375rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+}
+
+.verdict.shown {
+  opacity: 1;
+  transform: none;
+}
+
 /* Section navigation. Content and its order are unchanged: these are plain in-page anchors.
    Narrow screens get a slim sticky bar under the header; it never covers content, which flows past it. */
 .section-nav {
@@ -546,6 +775,7 @@ tr.ours th {
 }
 
 /* The anchored section clears the sticky bar when jumped to. */
+#compare,
 #before,
 #after,
 #quality {
@@ -592,5 +822,12 @@ tr.ours th {
 
   .notice {
     transition-property: opacity;
+  }
+
+  .task,
+  .race-seg,
+  .verdict {
+    animation: none;
+    transition: none;
   }
 }

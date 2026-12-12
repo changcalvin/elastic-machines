@@ -1,79 +1,62 @@
 # Demo Day: commands
 
-Copy the commands from this file, not from a chat window.
+Copy the commands from this file, not from a chat window. Nothing on stage calls a model: no key, no credit and no internet needed.
 
 ## Before the talk
 
 1. Open Docker Desktop and wait until it's running.
 
-2. **Terminal A** (the gateway; keep it off screen), from the repo root:
+2. **Terminal A** (keep it off screen), from the repo root. This loads the simulated teams for the lower dashboard sections, then starts the gateway and dashboard:
 
    ```sh
-   docker compose down -v && docker compose up --build
+   docker compose down -v
+   docker compose run --rm -e DB_PATH=/data/sim.db -e ROUTER=jev gateway python simulate_drift.py
+   DB_PATH=/data/sim.db docker compose up --build
    ```
 
    Wait for `Application startup complete`.
 
 3. **Browser:** open http://localhost:5173 and zoom to 125% (Cmd + twice). Open `deliverables/deck.html` in a second tab.
 
-4. **Terminal B** (the one on screen), from the repo root:
+4. **Terminal B** (the one on screen), from the repo root. Set the font to 18 pt or larger, rehearse once at triple speed, then `clear`:
 
    ```sh
-   export GATEWAY_KEY=$(grep '^GATEWAY_KEYS=' backend/.env | cut -d= -f2 | cut -d: -f1)
-   unset ANTHROPIC_API_KEY
-   rm -rf /tmp/bugfix && cp -r deliverables/bugfix /tmp/bugfix && cd /tmp/bugfix
-   echo "key length: ${#GATEWAY_KEY} (should be 11)"
+   python3 deliverables/demo_sim.py 3
    ```
-
-   Check that it prints 11, then type `clear`. Set the font to 18 pt or larger.
-
-5. **Dry run** (about $0.13): do steps 2–4 of "On stage" once, then do "Reset".
 
 ## On stage
 
-1. **Dashboard:** the replay table.
+1. **Deck:** slides 1–5.
 
-2. **Terminal B:** show the failing test.
-
-   ```sh
-   pytest -q
-   ```
-
-   Expect `1 failed, 2 passed`.
-
-3. **Terminal B:** run Claude Code through the gateway, asking for Opus.
+2. **Terminal B:** six sessions from a team, about 50 seconds.
 
    ```sh
-   ANTHROPIC_BASE_URL=http://localhost:8000 ANTHROPIC_AUTH_TOKEN=$GATEWAY_KEY \
-     claude -p "The test in test_calc.py fails. Fix calc.py so it passes, then run the tests with pytest -q." \
-     --model claude-opus-5-5 --permission-mode acceptEdits --allowedTools Read Edit "Bash(pytest:*)" 2>/dev/null
+   python3 deliverables/demo_sim.py
    ```
 
-4. **Terminal B:** show the fix.
+   Say: every session starts on Sonnet. Watch session 3: its tests fail, it moves up to Opus, and then they pass. It ends with 29% less than always Opus.
 
-   ```sh
-   pytest -q
-   ```
+3. **Dashboard:** the top section, "With vs without". Click **▶ Play** (about 20 seconds).
 
-   Expect `3 passed`.
+   Say: now all 52 tasks from our eval, run both ways at once. Each tile is a task. The red flashes are tasks that failed their tests on Sonnet and moved up. It ends with 48 vs 47 finished, $4.86 vs $6.75: 29% less per finished task.
 
-5. **Dashboard:** refresh (Cmd+R). Show the spend tiles, then scroll to "Is quality holding?"
+4. **Dashboard (if there's time):** scroll to the table under it. Say: the router we trained guessed from the prompt and saved 4%. Checking the tests saved 29%.
+
+5. **Deck:** slides 7–9.
+
+## If someone asks "is this live?"
+
+The terminal sessions and the replay are simulated displays, so nothing can fail on stage. The tiles are our eval's real per-task results. The video on slide 6 shows a real Claude Code session through the gateway.
+
+Don't present the "After rollout" numbers as results: those teams come from a separate drift simulator (they're labelled "simulated") and its 49% saving isn't the eval's.
 
 ## Reset
 
-**Terminal A:** Ctrl+C, then:
-
-```sh
-docker compose down -v && docker compose up --build
-```
-
-**Terminal B:** `cd` back to the repo root and run step 4 of "Before the talk" again.
+Nothing to reset. **↻ Play again** restarts the replay, and the terminal script can run again.
 
 ## If something goes wrong
 
-- **`401 invalid gateway key`:** the key isn't loaded in Terminal B. Redo step 4 of "Before the talk" from the repo root.
-- **`Credit balance is too low`:** add credit to the key's account at https://console.anthropic.com.
-- **`The current directory no longer exists`:** run `cd /tmp/bugfix`.
-- **The test already passes before the fix:** redo step 4 of "Before the talk".
-- **The session went to Sonnet:** from the repo root, `grep -E '^(ROUTER|CONFIDENCE)=' backend/.env` must show `ROUTER=own` and `CONFIDENCE=0.94`. Fix it, then do "Reset".
+- **The dashboard can't reach the gateway:** in Terminal A, Ctrl+C, then `DB_PATH=/data/sim.db docker compose up`.
+- **"After rollout" says nothing has gone through the gateway:** the gateway started without the simulated data. Redo step 2 of "Before the talk".
+- **`sim.db already exists`:** run `docker compose down -v` first. Step 2 already starts with it.
 - **Nothing works:** play `deliverables/demo-video.mp4`.

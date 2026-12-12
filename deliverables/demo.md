@@ -11,12 +11,10 @@ The basics for the Demo Day demo. The fallback video is [demo-video.mp4](demo-vi
 The narrative is a user story: the same buyer before and after Elastic Machines (deck slides 2 and 6).
 
 1. **Before (30 s).** The Head of Developer Productivity at a 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Finance wants a cheaper model, but nothing says whether one would have finished the same tasks, so they'd have to guess.
-2. **After: the replay, before rollout (2 min).** The dashboard's replay section, from `eval/report.json`: each strategy's cost per finished task and completion rate on 52 held-out tasks. Opus finished 47 at $0.144 per finished task. Sonnet and Haiku each finished 41, at 45% and 93% less. Both routers stayed on Opus for 44–46 tasks and saved 3–4%, because the prompt didn't predict which tasks the cheaper models fail.
-3. **After: a live session (3 min).** Claude Code fixes the failing test in [`bugfix/`](bugfix/) through the gateway, with Opus requested. We run our router at the eval's setting, `CONFIDENCE=0.94`. It scores this prompt 0.935, just under the bar, so the session stays on Opus. That was measured on December 3: test passed, $0.127.
-
-   Say it on stage: when the router isn't sure, it keeps the model you asked for. At 0.9 this session would go to Sonnet. But on the 52 held-out tasks, 0.9 sent 50 to Sonnet and finished 41, six fewer than Opus. That's always-Sonnet, which the eval rejected.
-4. **After: watching it hold (1 min).** The dashboard's quality section shows re-asks and the last test run per model, and this session's test run passed. Tool calls are most of Claude Code's traffic and the judge can't check them, so these signals do. The judge panels stay empty, because nothing went to a cheaper model.
-5. **Vision and business (30 s).** Next: start on Sonnet and retry on Opus when the tests fail (up to 29% saved in the eval, no task lost), and replay on each customer's own repos. About 410 US companies clear break-even. We charge 20% of verified net savings ([brief](brief.md#business)).
+2. **After: a team's sessions (1 min).** `python3 deliverables/demo_sim.py` plays six simulated Claude Code sessions in the terminal. Each starts on Sonnet and runs its tests. The one whose tests fail moves up to Opus and passes there. It's scripted: no network, keys or model calls.
+3. **After: all 52 tasks, with and without (1 min).** The dashboard's top section, "With vs without", replays the eval's 52 held-out tasks two ways, with each task's real outcome and cost. Always Opus finished 47 for $6.75. Elastic Machines (start on Sonnet, move up to Opus when the tests fail) finished 48 for $4.86, 29% less per finished task. Moving up used the benchmark's tests, so treat it as a best case.
+4. **The evidence (1 min).** The replay table under it: both routers guessed from the prompt and saved 3–4%, because the prompt doesn't show which tasks the cheaper models fail. Checking the tests did.
+5. **Vision and business (30 s).** Next: move up on each team's own repos and tests, then add GPT, Gemini and open models. About 410 US companies clear break-even. We charge 20% of verified net savings ([brief](brief.md#business)).
 
 ## Run it live
 
@@ -54,11 +52,11 @@ To see the dashboard with simulated traffic and no keys at all, from the repo ro
 
 ```sh
 cp backend/.env.example backend/.env
-docker compose run --rm -e DB_PATH=/data/sim.db gateway python simulate_drift.py
+docker compose run --rm -e DB_PATH=/data/sim.db -e ROUTER=jev gateway python simulate_drift.py
 DB_PATH=/data/sim.db docker compose up --build
 ```
 
-The simulator replays 9,000 made-up requests through the real gateway code. It covers parts 2 and 4 without spending anything, but its requests are single-turn, with no tool calls or test runs, so they don't look like Claude Code's. `docker compose down -v` clears it.
+The simulator replays 9,000 made-up requests through the real gateway code. It fills the dashboard's "After rollout" and quality sections without spending anything, but its requests are single-turn, with no tool calls or test runs, so they don't look like Claude Code's. `docker compose down -v` clears it.
 
 ## Measured so far
 

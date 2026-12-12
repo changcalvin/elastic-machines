@@ -46,6 +46,10 @@ type Strategy = {
 };
 type Replay = { tasks: number; note?: string; strategies: Strategy[] };
 
+// Elastic Machines is the eval's "Sonnet, then Opus if tests fail" strategy (role upper_bound).
+const FEATURED = "upper_bound";
+const SHOWN_AS: Record<string, string> = { upper_bound: "Elastic Machines", ours: "Router we trained" };
+
 const REFRESH_MS = 5_000;
 const OFFLINE = "Can't reach the gateway. Start the backend and try again.";
 
@@ -128,7 +132,7 @@ function IntervalPlot({ strategy, max, reference }: { strategy: Strategy; max: n
   const { cost_low_usd: low, cost_per_completed_usd: cost, cost_high_usd: high } = strategy;
   if (cost === null || low === null || high === null) return null;
   const x = (value: number) => 5 + (value / max) * 110;
-  const tone = strategy.role === "ours" ? "mark-ours" : "mark-context";
+  const tone = strategy.role === FEATURED ? "mark-ours" : "mark-context";
   const label = `${strategy.name}: ${usd(cost)} per completed task, 95% interval ${usd(low)} to ${usd(high)}`;
   return (
     <svg className="interval" viewBox="0 0 120 18" role="img" aria-label={label}>
@@ -195,6 +199,173 @@ function TrendChart({ trend, moves }: { trend: TrendPoint[]; moves: Move[] }) {
   );
 }
 
+// "With vs without": a simulated replay for the demo. Each row is one of the eval's 52 held-out tasks
+// (eval/results.csv, run 1): [Sonnet passed, Opus passed, Sonnet cost, Opus cost], so the totals match the deck.
+const TASKS: [number, number, number, number][] = [
+  [1, 1, 0.028, 0.05], [1, 1, 0.051, 0.139], [1, 1, 0.035, 0.068], [1, 1, 0.029, 0.048],
+  [1, 1, 0.039, 0.126], [0, 1, 0.046, 0.416], [1, 1, 0.051, 0.145], [0, 0, 0.02, 0.05],
+  [1, 1, 0.122, 0.215], [1, 1, 0.048, 0.227], [0, 1, 0.058, 0.159], [1, 1, 0.026, 0.077],
+  [1, 1, 0.116, 0.175], [1, 1, 0.058, 0.136], [1, 1, 0.025, 0.071], [1, 1, 0.089, 0.23],
+  [1, 1, 0.068, 0.087], [0, 1, 0.052, 0.14], [1, 1, 0.045, 0.09], [1, 1, 0.598, 0.138],
+  [1, 1, 0.034, 0.056], [1, 1, 0.044, 0.084], [1, 1, 0.026, 0.062], [1, 1, 0.034, 0.108],
+  [1, 1, 0.038, 0.088], [1, 1, 0.079, 0.208], [0, 1, 0.071, 0.248], [1, 1, 0.026, 0.058],
+  [1, 1, 0.041, 0.133], [1, 1, 0.024, 0.064], [1, 1, 0.093, 0.218], [1, 1, 0.035, 0.065],
+  [1, 1, 0.03, 0.081], [1, 1, 0.032, 0.067], [1, 1, 0.072, 0.128], [0, 1, 0.066, 0.118],
+  [1, 1, 0.04, 0.075], [0, 1, 0.038, 0.091], [1, 1, 0.023, 0.056], [1, 1, 0.119, 0.419],
+  [1, 1, 0.031, 0.065], [1, 1, 0.029, 0.063], [1, 1, 0.063, 0.184], [1, 1, 0.108, 0.354],
+  [0, 0, 0.039, 0.126], [0, 1, 0.045, 0.113], [0, 0, 0.032, 0.073], [1, 0, 0.042, 0.025],
+  [0, 0, 0.024, 0.067], [1, 1, 0.169, 0.266], [1, 1, 0.085, 0.144], [1, 1, 0.026, 0.054],
+];
+const STEP_MS = 380; // 52 tasks in about 20 seconds
+
+// What each model cost on one task, and whether its tests passed in the end.
+type Run = { sonnet: number; opus: number; done: boolean };
+const LANES = [
+  {
+    name: "Without",
+    how: "every session on Opus",
+    short: "Always Opus",
+    run: ([, opusPassed, , opus]: number[]): Run => ({ sonnet: 0, opus, done: opusPassed === 1 }),
+  },
+  {
+    name: "With Elastic Machines",
+    how: "start on Sonnet, move up to Opus only if the tests fail",
+    short: "Elastic Machines",
+    run: ([sonnetPassed, opusPassed, sonnet, opus]: number[]): Run =>
+      sonnetPassed ? { sonnet, opus: 0, done: true } : { sonnet, opus, done: opusPassed === 1 },
+  },
+];
+
+function laneTotals(lane: (typeof LANES)[number], played: number) {
+  const runs = TASKS.slice(0, played).map(lane.run);
+  const sonnet = runs.reduce((sum, r) => sum + r.sonnet, 0);
+  const opus = runs.reduce((sum, r) => sum + r.opus, 0);
+  return { sonnet, opus, spent: sonnet + opus, finished: runs.filter((r) => r.done).length };
+}
+
+const FINAL = LANES.map((lane) => laneTotals(lane, TASKS.length));
+const PER_FINISHED = FINAL.map((t) => t.spent / t.finished);
+const CUT = 1 - PER_FINISHED[1] / PER_FINISHED[0];
+const money = (value: number) => `$${value.toFixed(2)}`;
+
+function describeTask(i: number, r: Run) {
+  const outcome = r.done ? "tests passed" : "tests still failed";
+  if (r.sonnet && r.opus) return `Task ${i + 1}: failed its tests on Sonnet, moved up to Opus, ${outcome}. ${money(r.sonnet + r.opus)}`;
+  return `Task ${i + 1}: ${r.opus ? "Opus" : "Sonnet"}, ${outcome}. ${money(r.sonnet + r.opus)}`;
+}
+
+function CompareSection() {
+  const [played, setPlayed] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (played >= TASKS.length) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(() => setPlayed(played + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [playing, played]);
+
+  const play = () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches; // straight to the result
+    setPlayed(still ? TASKS.length : 0);
+    setPlaying(!still);
+  };
+  const ended = played === TASKS.length;
+  const totals = LANES.map((lane) => laneTotals(lane, played));
+  const max = FINAL[0].spent;
+
+  return (
+    <section id="compare" aria-labelledby="compare-title">
+      <p className="eyebrow">
+        <span className="tag">Simulated</span> Replay of the eval's {TASKS.length} held-out coding tasks
+      </p>
+      <div className="compare-head">
+        <h1 id="compare-title" aria-live="polite">
+          {ended
+            ? `Elastic Machines finished ${FINAL[1].finished} of ${TASKS.length} tasks for ${pct(CUT)} less.`
+            : `${TASKS.length} coding tasks, run two ways.`}
+        </h1>
+        <button type="button" className="play" onClick={play} disabled={playing}>
+          {playing ? "Playing…" : ended ? "↻ Play again" : "▶ Play"}
+        </button>
+      </div>
+
+      {LANES.map((lane, l) => (
+        <div className="lane" key={lane.name}>
+          <p className="lane-name">
+            <b>{lane.name}</b> · {lane.how}
+          </p>
+          <div className="lane-body">
+            <ol
+              className="lane-tiles"
+              role="img"
+              aria-label={`${lane.name}: ${totals[l].finished} of ${played} tasks finished so far, ${money(totals[l].spent)} spent`}
+            >
+              {TASKS.map((task, i) => {
+                if (i >= played) return <li key={i} className="task" />;
+                const r = lane.run(task);
+                const moved = r.sonnet > 0 && r.opus > 0;
+                const classes = ["task", r.opus ? "on-opus" : "on-sonnet", moved && "moved", !r.done && "unfinished"];
+                return (
+                  <li key={i} className={classes.filter(Boolean).join(" ")} title={describeTask(i, r)}>
+                    {!r.done ? "✗" : moved ? "↑" : ""}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="lane-count">
+              <span className="lane-value">{totals[l].finished}</span>
+              <span className="quiet">of {TASKS.length} finished</span>
+            </p>
+          </div>
+        </div>
+      ))}
+
+      <ul className="legend" aria-label="Legend">
+        <li>
+          <span className="key on-sonnet" /> Sonnet 5.5
+        </li>
+        <li>
+          <span className="key on-opus" /> Opus 5.5
+        </li>
+        <li>
+          <span className="key on-opus">↑</span> Failed its tests on Sonnet, moved up to Opus
+        </li>
+        <li>
+          <span className="key unfinished">✗</span> Not finished
+        </li>
+      </ul>
+
+      <h2 className="race-title">Spend</h2>
+      <ul className="race">
+        {LANES.map((lane, l) => (
+          <li key={lane.name}>
+            <span>{lane.short}</span>
+            <span className="race-track" role="img" aria-label={`${lane.short}: ${money(totals[l].spent)} spent`}>
+              {(["sonnet", "opus"] as const).map(
+                (model) =>
+                  totals[l][model] > 0 && (
+                    <span key={model} className={`race-seg on-${model}`} style={{ width: `${(totals[l][model] / max) * 100}%` }} />
+                  ),
+              )}
+            </span>
+            <span className="race-value">{money(totals[l].spent)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className={ended ? "verdict shown" : "verdict"}>
+        <b>{pct(CUT)} less per finished task</b> · {FINAL[1].finished - FINAL[0].finished} more task finished
+      </p>
+      <p className="quiet note">
+        Simulated at speed. Each tile is one eval task with its real outcome and cost on Sonnet and on Opus. Moving
+        up used the benchmark's tests, so treat it as a best case. Hover a tile for its details.
+      </p>
+    </section>
+  );
+}
+
 function ReplaySection({ replay, problem }: { replay: Replay | null; problem: string }) {
   if (!replay) {
     return (
@@ -206,12 +377,14 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
     );
   }
 
-  const baseline = replay.strategies.find((s) => s.role === "baseline");
-  const ours = replay.strategies.find((s) => s.role === "ours");
+  // The deck's names: the test-checked strategy is Elastic Machines, our trained router the guessing one.
+  const strategies = replay.strategies.map((s) => ({ ...s, name: SHOWN_AS[s.role ?? ""] ?? s.name }));
+  const baseline = strategies.find((s) => s.role === "baseline");
+  const ours = strategies.find((s) => s.role === FEATURED);
   const opusCost = baseline?.cost_per_completed_usd ?? null;
   const saving = (s: Strategy) =>
     opusCost && s.cost_per_completed_usd !== null ? 1 - s.cost_per_completed_usd / opusCost : null;
-  const max = Math.max(...replay.strategies.map((s) => s.cost_high_usd ?? 0), 0.01);
+  const max = Math.max(...strategies.map((s) => s.cost_high_usd ?? 0), 0.01);
   const ourSaving = ours && saving(ours);
 
   return (
@@ -219,7 +392,7 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
       <p className="eyebrow">Before rollout: replay on {replay.tasks} held-out tasks</p>
       <h1 id="replay-title">
         {ours && ours.cost_per_completed_usd !== null && ourSaving != null
-          ? `Our router finished ${ours.completed} of ${replay.tasks} tasks at ${usd(ours.cost_per_completed_usd)} each, ${pct(Math.abs(ourSaving))} ${ourSaving >= 0 ? "less" : "more"} than always using Opus.`
+          ? `Elastic Machines finished ${ours.completed} of ${replay.tasks} tasks at ${usd(ours.cost_per_completed_usd)} each, ${pct(Math.abs(ourSaving))} ${ourSaving >= 0 ? "less" : "more"} than always using Opus.`
           : "What each routing strategy cost and finished on the same tasks."}
       </h1>
       <div className="scroll" tabIndex={0} role="region" aria-label="Strategies compared">
@@ -237,14 +410,11 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
             </tr>
           </thead>
           <tbody>
-            {replay.strategies.map((s) => {
+            {strategies.map((s) => {
               const cut = saving(s);
               return (
-                <tr key={s.name} className={s.role === "ours" ? "ours" : undefined}>
-                  <th scope="row">
-                    {s.name}
-                    {s.role === "upper_bound" && <span className="sub">Upper bound: uses the hidden tests</span>}
-                  </th>
+                <tr key={s.name} className={s.role === FEATURED ? "ours" : undefined}>
+                  <th scope="row">{s.name}</th>
                   <td className="num">
                     {s.completed} of {replay.tasks}
                     <span className="sub">
@@ -278,7 +448,8 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
       </div>
       <p className="quiet note">
         Ranges are 95% intervals. The vertical line marks always-Opus. Lost: tasks Opus finished and this strategy
-        didn't. Won: the reverse. {replay.note}
+        didn't. Won: the reverse. Elastic Machines moved up using the benchmark's tests, so treat it as a best case.{" "}
+        {replay.note}
       </p>
     </section>
   );
@@ -499,6 +670,7 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
 
 // The page's three sections, in document order. Labels match each section's own heading.
 const SECTIONS = [
+  { id: "compare", label: "With vs without" },
   { id: "before", label: "Before rollout" },
   { id: "after", label: "After rollout" },
   { id: "quality", label: "Quality" },
@@ -567,6 +739,7 @@ export default function App() {
             {problem}
           </p>
         )}
+        <CompareSection />
         <ReplaySection replay={replay} problem={replayProblem} />
         {summary && <LiveSection summary={summary} />}
         {summary && <QualitySection summary={summary} quality={quality} />}
