@@ -68,7 +68,7 @@ Point along the arrows as you go.
 
 ## 8 · Future (0:30)
 
-> "This idea works anywhere there's a check. Across providers: the cheapest model that passes wins. On new-model day: replay overnight, switch only if it passes. SQL against known results. Document extraction against a schema. Support tickets closed without a re-ask.
+> "This idea works anywhere there's a check. Across providers: the cheapest model that passes wins. On new-model day: replay overnight, switch only if it passes. And beyond code: SQL against known results, documents against a schema.
 >
 > The ideal future: nobody picks a model. Every request starts on the cheapest one that can pass its check, and the bill proves it."
 
