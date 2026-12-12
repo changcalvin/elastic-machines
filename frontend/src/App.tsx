@@ -380,21 +380,15 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
   // The deck's names: the test-checked strategy is Elastic Machines, our trained router the guessing one.
   const strategies = replay.strategies.map((s) => ({ ...s, name: SHOWN_AS[s.role ?? ""] ?? s.name }));
   const baseline = strategies.find((s) => s.role === "baseline");
-  const ours = strategies.find((s) => s.role === FEATURED);
   const opusCost = baseline?.cost_per_completed_usd ?? null;
   const saving = (s: Strategy) =>
     opusCost && s.cost_per_completed_usd !== null ? 1 - s.cost_per_completed_usd / opusCost : null;
   const max = Math.max(...strategies.map((s) => s.cost_high_usd ?? 0), 0.01);
-  const ourSaving = ours && saving(ours);
 
   return (
     <section aria-labelledby="replay-title">
       <p className="eyebrow">Before rollout: replay on {replay.tasks} held-out tasks</p>
-      <h1 id="replay-title">
-        {ours && ours.cost_per_completed_usd !== null && ourSaving != null
-          ? `Elastic Machines finished ${ours.completed} of ${replay.tasks} tasks at ${usd(ours.cost_per_completed_usd)} each, ${pct(Math.abs(ourSaving))} ${ourSaving >= 0 ? "less" : "more"} than always using Opus.`
-          : "What each routing strategy cost and finished on the same tasks."}
-      </h1>
+      <h2 id="replay-title">Every strategy on the same {replay.tasks} tasks</h2>
       <div className="scroll" tabIndex={0} role="region" aria-label="Strategies compared">
         <table>
           <thead>
