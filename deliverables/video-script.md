@@ -32,7 +32,7 @@ pytest -q
 
 > First, before rollout, we replay real tasks on every model. Here that's 52 GitHub issues from SWE-bench Verified, each graded by its own tests.
 >
-> Opus finished 47. Sonnet and Haiku finished 41 each, at 45% and 93% less per finished task. Routers that guess from the prompt, a third-party one and ours, saved only 3 to 4%, because the prompt doesn't predict which tasks fail. Checking the work does better: start on Sonnet, retry on Opus when the tests fail, and you finish 48 at 29% less.
+> Opus finished 47. Sonnet and Haiku finished 41 each, at 45% and 93% less per finished task. Routers that guess from the prompt, a third-party one and ours, saved only 3 to 4%, because the prompt doesn't predict which tasks fail. Checking the work does better: start on Sonnet, retry on Opus when the tests fail, and you finish 48 at 29% less. That's a best case, because it peeks at the benchmark's hidden tests. Making it work with your own tests is what we build next, on the same gateway.
 >
 > Run on your own code, this table shows you the trade before you switch.
 
