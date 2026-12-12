@@ -36,11 +36,11 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
    Say: every session starts on Sonnet. Watch session 3: its tests fail, it moves up to Opus, and then they pass. It ends with 29% less than always Opus.
 
-3. **Dashboard:** the top section, "With vs without". Click **▶ Play** (about 20 seconds).
+3. **Dashboard:** the "With vs without" tab (the page opens on it). Click **▶ Play** (about 20 seconds).
 
    Say: now all 52 tasks from our eval, run both ways at once. Each tile is a task. The red flashes are tasks that failed their tests on Sonnet and moved up. It ends with 48 vs 47 finished, $4.86 vs $6.75: 29% less per finished task.
 
-4. **Dashboard (if there's time):** scroll to the table under it. Say: the router we trained guessed from the prompt and saved 4%. Checking the tests saved 29%.
+4. **Dashboard (if there's time):** click the **Before rollout** tab for the comparison table. A played replay stays finished if you switch back. Say: the router we trained guessed from the prompt and saved 4%. Checking the tests saved 29%.
 
 5. **Deck:** slides 7–9.
 
@@ -48,7 +48,7 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
 The terminal sessions and the replay are simulated displays, so nothing can fail on stage. The tiles are our eval's real per-task results. The video on slide 6 shows a real Claude Code session through the gateway.
 
-Don't present the "After rollout" numbers as results: those teams come from a separate drift simulator (they're labelled "simulated") and its 49% saving isn't the eval's.
+Don't open the "After rollout" tab on stage: those teams come from a separate drift simulator (they're labelled "simulated") and its 49% saving isn't the eval's.
 
 ## Reset
 
@@ -57,6 +57,6 @@ Nothing to reset. **↻ Play again** restarts the replay, and the terminal scrip
 ## If something goes wrong
 
 - **The dashboard can't reach the gateway:** in Terminal A, Ctrl+C, then `DB_PATH=/data/sim.db docker compose up`.
-- **"After rollout" says nothing has gone through the gateway:** the gateway started without the simulated data. Redo step 2 of "Before the talk".
+- **The "After rollout" tab says nothing has gone through the gateway:** the gateway started without the simulated data. Redo step 2 of "Before the talk".
 - **`sim.db already exists`:** run `docker compose down -v` first. Step 2 already starts with it.
 - **Nothing works:** play `deliverables/demo-video.mp4`.

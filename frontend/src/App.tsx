@@ -277,7 +277,7 @@ function CompareSection() {
   const max = FINAL[0].spent;
 
   return (
-    <section id="compare" aria-labelledby="compare-title">
+    <section aria-labelledby="compare-title">
       <p className="eyebrow">
         <span className="tag">Simulated</span> Replay of the eval's {TASKS.length} held-out coding tasks
       </p>
@@ -369,7 +369,7 @@ function CompareSection() {
 function ReplaySection({ replay, problem }: { replay: Replay | null; problem: string }) {
   if (!replay) {
     return (
-      <section id="before" aria-labelledby="replay-title">
+      <section aria-labelledby="replay-title">
         <p className="eyebrow">Before rollout</p>
         <h1 id="replay-title">Replay your team's tasks on each model before routing any of them.</h1>
         <p className="quiet">{problem || "Loading the replay report."}</p>
@@ -388,7 +388,7 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
   const ourSaving = ours && saving(ours);
 
   return (
-    <section id="before" aria-labelledby="replay-title">
+    <section aria-labelledby="replay-title">
       <p className="eyebrow">Before rollout: replay on {replay.tasks} held-out tasks</p>
       <h1 id="replay-title">
         {ours && ours.cost_per_completed_usd !== null && ourSaving != null
@@ -460,7 +460,7 @@ function LiveSection({ summary }: { summary: Summary }) {
   const spentWithOverhead = (t: Totals) => t.spend_usd + t.router_usd + t.checks_usd;
   if (total.requests === 0) {
     return (
-      <section id="after" aria-labelledby="live-title">
+      <section aria-labelledby="live-title">
         <h2 id="live-title">After rollout: live traffic</h2>
         <p className="quiet">
           Nothing has gone through the gateway yet. Point Claude Code at it (deliverables/demo.md) and this fills in as
@@ -472,7 +472,7 @@ function LiveSection({ summary }: { summary: Summary }) {
 
   const spent = spentWithOverhead(total);
   return (
-    <section id="after" aria-labelledby="live-title">
+    <section aria-labelledby="live-title">
       <h2 id="live-title">After rollout: live traffic</h2>
       <p className="lede">
         Spent {usd(spent)}. Sending every request to the model it asked for would have cost {usd(total.baseline_usd)}.
@@ -545,7 +545,7 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
   const tested = coverage.reduce((n, row) => n + row.in_tested_sessions, 0);
 
   return (
-    <section id="quality" aria-labelledby="quality-title">
+    <section aria-labelledby="quality-title">
       <h2 id="quality-title">Is quality holding?</h2>
       {signals.length === 0 ? (
         <p className="quiet">No routed conversations yet.</p>
@@ -668,50 +668,38 @@ function QualitySection({ summary, quality }: { summary: Summary; quality: Quali
   );
 }
 
-// The page's three sections, in document order. Labels match each section's own heading.
-const SECTIONS = [
+// One page per tab. The URL hash names the page, so a refresh or the back button keeps it.
+const PAGES = [
   { id: "compare", label: "With vs without" },
   { id: "before", label: "Before rollout" },
   { id: "after", label: "After rollout" },
   { id: "quality", label: "Quality" },
 ] as const;
+type PageId = (typeof PAGES)[number]["id"];
 
-/** The section crossing the middle of the viewport, for the nav's current marker. Re-observes when
- *  `ready` flips, since the after/quality sections only mount once the summary has loaded. */
-function useActiveSection(ready: boolean) {
-  const [active, setActive] = useState<string>(SECTIONS[0].id);
+const pageFromHash = (): PageId => PAGES.find((p) => `#${p.id}` === location.hash)?.id ?? PAGES[0].id;
+
+function usePage() {
+  const [page, setPage] = useState(pageFromHash);
   useEffect(() => {
-    const onscreen = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) onscreen.add(entry.target.id);
-          else onscreen.delete(entry.target.id);
-        }
-        const current = SECTIONS.find((s) => onscreen.has(s.id)); // topmost in document order
-        if (current) setActive(current.id);
-      },
-      { rootMargin: "-45% 0px -45% 0px" }, // "active" is whatever sits across the viewport's middle band
-    );
-    for (const { id } of SECTIONS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, [ready]);
-  return active;
+    const onHash = () => {
+      setPage(pageFromHash());
+      scrollTo(0, 0);
+    };
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  }, []);
+  return page;
 }
 
-/** A link per section: a sticky top bar on narrow screens, a fixed left rail on wide ones (see app.css).
- *  Plain anchors, so a click scrolls to the section and content stays in place — no tabs, nothing hidden. */
-function SectionNav({ active }: { active: string }) {
+function Tabs({ page }: { page: PageId }) {
   return (
-    <nav className="section-nav" aria-label="Dashboard sections">
+    <nav className="tabs" aria-label="Dashboard pages">
       <ul>
-        {SECTIONS.map((s) => (
-          <li key={s.id}>
-            <a href={`#${s.id}`} className={active === s.id ? "current" : undefined} aria-current={active === s.id ? "true" : undefined}>
-              {s.label}
+        {PAGES.map((p) => (
+          <li key={p.id}>
+            <a href={`#${p.id}`} aria-current={page === p.id ? "page" : undefined}>
+              {p.label}
             </a>
           </li>
         ))}
@@ -724,25 +712,33 @@ export default function App() {
   const [summary, problem] = useAdmin<Summary>("/admin/summary");
   const [quality] = useAdmin<Quality>("/admin/quality");
   const [replay, replayProblem] = useAdmin<Replay>("/admin/replay");
-  const active = useActiveSection(summary != null);
+  const page = usePage();
+  const live = page === "after" || page === "quality";
 
+  // Every page stays mounted and only hidden, so a played replay is still there when you come back.
   return (
     <div className="page">
       <header className="top">
         <span className="brand">Elastic Machines</span>
         <span className="quiet">Claude Code spend and quality</span>
       </header>
-      <SectionNav active={active} />
+      <Tabs page={page} />
       <main>
-        {problem && (
+        {problem && live && (
           <p className="notice" role="alert">
             {problem}
           </p>
         )}
-        <CompareSection />
-        <ReplaySection replay={replay} problem={replayProblem} />
-        {summary && <LiveSection summary={summary} />}
-        {summary && <QualitySection summary={summary} quality={quality} />}
+        <div hidden={page !== "compare"}>
+          <CompareSection />
+        </div>
+        <div hidden={page !== "before"}>
+          <ReplaySection replay={replay} problem={replayProblem} />
+        </div>
+        <div hidden={page !== "after"}>{summary ? <LiveSection summary={summary} /> : !problem && <p className="quiet">Loading.</p>}</div>
+        <div hidden={page !== "quality"}>
+          {summary ? <QualitySection summary={summary} quality={quality} /> : !problem && <p className="quiet">Loading.</p>}
+        </div>
       </main>
     </div>
   );
