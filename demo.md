@@ -16,7 +16,7 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
    Wait for `Application startup complete`.
 
-3. **Browser:** open http://localhost:5173 and zoom to 125% (Cmd + twice). Open `deliverables/deck.html` in a second tab.
+3. **Browser:** open http://localhost:5173 and make the window full screen (Ctrl + Cmd + F). The page sizes itself to fill the window, so leave the zoom at 100% (Cmd 0). Open `deliverables/deck.html` in a second tab.
 
 4. **Terminal B** (the one on screen), from the repo root. Set the font to 18 pt or larger, rehearse once at triple speed, then `clear`:
 

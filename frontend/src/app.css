@@ -44,6 +44,12 @@
   box-sizing: border-box;
 }
 
+/* Every size is in rem, so sizing the root to the window scales the whole page. The "With vs without" page
+   is 52rem tall and 62rem wide with its margins: it fills the window top to bottom, never wider than it. */
+html {
+  font-size: max(12px, min(100dvh / 52, 100vw / 62));
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -61,7 +67,7 @@ body {
 .page {
   max-width: 60rem;
   margin: 0 auto;
-  padding: 1.25rem 1rem 4rem;
+  padding: 1.25rem 1rem 1.5rem;
 }
 
 .top {
