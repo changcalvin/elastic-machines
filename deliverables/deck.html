@@ -581,42 +581,9 @@
       ol.steps.tight li {
         font-size: 28px;
       }
-      .videoslot,
-      .videoframe {
+      .shot {
         width: 880px;
-        aspect-ratio: 16 / 9;
         display: block;
-      }
-      .videoslot {
-        background: var(--ink);
-        color: #fff;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 22px;
-      }
-      .videoslot .play {
-        width: 120px;
-        height: 120px;
-        border-radius: 50%;
-        background: var(--red);
-        display: grid;
-        place-items: center;
-        font-size: 46px;
-        padding-left: 8px;
-      }
-      .videoslot .vhint {
-        font-family: var(--font);
-        font-weight: 700;
-        font-size: 20px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        opacity: 0.7;
-      }
-      .videoframe {
-        background: #000;
-        object-fit: contain;
       }
 
       /* ===========================================
@@ -828,12 +795,12 @@
           <p class="label reveal d1">AI Engineering Apps</p>
           <p class="pg reveal d1">12.12.2026</p>
           <div class="block reveal d2">
-            <p class="rows"><span>Claude</span><span>GPT</span><span>Gemini</span><span>Open models</span><span>→ the cheapest that passes</span></p>
+            <p class="rows"><span>Claude</span><span>GPT</span><span>Gemini</span><span>Deepseek</span><span>→ Others...</span></p>
           </div>
           <div class="circle reveal d3"></div>
           <h1 class="reveal d2">Elastic<br />Machines</h1>
           <p class="tag reveal d3">
-            <b>Cost-efficiency focused routing for agents and model usage</b><br />Every coding session starts on a cheaper model and moves up only if its tests fail.
+            <b>Cost-efficiency focused routing for agents and model usage</b><br />Maintaining productiving for AI work while reducing costs through model rerouting.
           </p>
           <div class="rule reveal d4"></div>
           <div class="foot reveal d4"><span>Calvin Chang · Tia He · Beier Luo</span><span>01 / 09</span></div>
@@ -846,7 +813,7 @@
           <p class="label reveal d1">User story · before</p>
           <p class="pg reveal d1">02 / 09</p>
           <div class="frame">
-            <h2 class="reveal d1">Every task runs on the priciest model, just in case.</h2>
+            <h2 class="reveal d1">Every task runs on the priciest model</h2>
             <div class="cols">
               <div class="reveal d2">
                 <div class="stat">$36,000<small> / month</small></div>
@@ -873,7 +840,7 @@
           <p class="label reveal d1">Solution &amp; product vision</p>
           <p class="pg reveal d1">03 / 09</p>
           <div class="frame">
-            <h2 class="reveal d1">Use the <span class="red">cheapest</span> model that still does the job — and prove it first.</h2>
+            <h2 class="reveal d1">Use the <span class="red">cheapest</span> model that still does the job</h2>
             <div class="cols">
               <ul class="points reveal d2">
                 <li><b>One URL to change.</b> Point your coding agent at the gateway and it picks a model for each session, from any provider. Built and tested on Claude first.</li>
@@ -1082,7 +1049,7 @@
                   <span class="sub">dashboard · after rollout</span>
                 </li>
               </ol>
-              <video class="videoframe reveal d3" controls playsinline preload="metadata" src="demo-video.mp4"></video>
+              <img class="shot reveal d3" src="dashboard-replay.png" alt="Dashboard after the replay: Elastic Machines finished 48 of 52 tasks for 29% less; always Opus finished 47 for $6.75, Elastic Machines 48 for $4.86." />
             </div>
           </div>
         </section>
