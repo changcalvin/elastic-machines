@@ -36,7 +36,7 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
    Say: every session starts on Sonnet. Watch session 3: its tests fail, it moves up to Opus, and then they pass. It ends with 29% less than always Opus.
 
-3. **Dashboard:** the "With vs without" tab (the page opens on it). Click **▶ Play** (about 20 seconds).
+3. **Dashboard:** the "With vs without" tab (the page opens on it). Click **▶ Run** (about 20 seconds).
 
    Say: now all 52 tasks from our eval, run both ways at once. Each tile is a task. The red flashes are tasks that failed their tests on Sonnet and moved up. It ends with 48 vs 47 finished, $4.86 vs $6.75: 29% less per finished task.
 
@@ -52,7 +52,7 @@ The "After rollout" and "Quality" tabs show the same 52 eval tasks, logged the w
 
 ## Reset
 
-Nothing to reset. **↻ Play again** restarts the replay, and the terminal script can run again.
+Nothing to reset. **↻ Run again** restarts the replay, and the terminal script can run again.
 
 ## If something goes wrong
 

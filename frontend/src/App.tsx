@@ -286,7 +286,7 @@ function CompareSection() {
             : `${TASKS.length} coding tasks, run two ways.`}
         </h1>
         <button type="button" className="play" onClick={play} disabled={playing}>
-          {playing ? "Playing…" : ended ? "↻ Play again" : "▶ Play"}
+          {playing ? "Running…" : ended ? "↻ Run again" : "▶ Run"}
         </button>
       </div>
 
