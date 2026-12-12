@@ -853,7 +853,7 @@
             <div class="cols">
               <ol class="steps reveal d2">
                 <li>
-                  <b>Start cheap.</b> Every session begins on Sonnet, below the Opus the engineer asked for.
+                  <b>Start cheap.</b> Every session begins on a cheap model, below the frontier model the engineer asked for.
                   <span class="sub">never above the model you asked for</span>
                 </li>
                 <li>
@@ -861,7 +861,7 @@
                   <span class="sub">pass or fail, per session</span>
                 </li>
                 <li>
-                  <b>Move up only on failure.</b> Tests pass: done at Sonnet's price. Tests fail: the task reruns on Opus.
+                  <b>Move up only on failure.</b> Tests pass: done at the cheap model's price. Tests fail: the task reruns on the frontier model.
                   <span class="sub">hard tasks still get the top model</span>
                 </li>
               </ol>
@@ -869,12 +869,12 @@
                 <div class="card">
                   <span class="tag">Guessing from the prompt · router we trained</span>
                   <span class="num">47 / 52 · 4% less</span>
-                  <p class="note">The prompt can't show which tasks are hard (AUC 0.51), so it keeps almost everything on Opus.</p>
+                  <p class="note">The prompt can't show which tasks are hard, so it keeps almost everything on the frontier model.</p>
                 </div>
                 <div class="card vision">
                   <span class="tag">Checking the result · Elastic Machines</span>
                   <span class="num">48 / 52 · 28% less</span>
-                  <p class="note">Most tasks pass on Sonnet. The few that fail still finish on Opus.</p>
+                  <p class="note">Most tasks pass on the cheap model. The few that fail still finish on the frontier model.</p>
                 </div>
               </div>
             </div>
