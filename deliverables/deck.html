@@ -658,19 +658,6 @@
         font-family: var(--font);
         font-weight: 600;
       }
-      /* The 1px shadow covers the hairline seams between cells when the stage is scaled */
-      table.data tr.ours th,
-      table.data tr.ours td {
-        background: var(--ink);
-        box-shadow: 0 0 0 1px var(--ink);
-        color: #fff;
-        font-weight: 700;
-      }
-      table.data tr.bound th,
-      table.data tr.bound td {
-        color: var(--muted);
-        font-style: italic;
-      }
       .bar {
         display: inline-block;
         height: 16px;
@@ -1057,8 +1044,8 @@
                     <td><span class="bar" style="width: 230px"></span></td>
                     <td>4% less</td>
                   </tr>
-                  <tr class="bound">
-                    <th>Sonnet, then Opus if tests fail</th>
+                  <tr>
+                    <th>Sonnet, then Opus if tests fail (best case)</th>
                     <td>48 / 52</td>
                     <td>$0.101</td>
                     <td><span class="bar" style="width: 168px"></span></td>
