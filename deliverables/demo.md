@@ -4,11 +4,11 @@ The basics for the Demo Day demo. The fallback video is [demo-video.mp4](demo-vi
 
 ## The deck
 
-[deck.html](deck.html): 7 slides in one HTML file. Open it in a browser and use the arrow keys. The eval slide carries the December 3 results from `eval/report.md`, and its PDF is [deck.pdf](deck.pdf). After editing the slides, re-export it from Chrome's print dialog (the deck prints one slide per page).
+[deck.html](deck.html): 9 slides in one HTML file. Open it in a browser and use the arrow keys. The eval slide carries the December 3 results from `eval/report.md`, and its PDF is [deck.pdf](deck.pdf). After editing the slides, re-export it from Chrome's print dialog (the deck prints one slide per page).
 
 ## What it shows, in about 7 minutes
 
-The narrative is a user story: the same buyer before and after Elastic Machines (deck slides 2 and 5).
+The narrative is a user story: the same buyer before and after Elastic Machines (deck slides 2 and 6).
 
 1. **Before (30 s).** The Head of Developer Productivity at a 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Finance wants a cheaper model, but nothing says whether one would have finished the same tasks, so they'd have to guess.
 2. **After: the replay, before rollout (2 min).** The dashboard's replay section, from `eval/report.json`: each strategy's cost per finished task and completion rate on 52 held-out tasks. Opus finished 47 at $0.144 per finished task. Sonnet and Haiku each finished 41, at 45% and 93% less. Both routers stayed on Opus for 44–46 tasks and saved 3–4%, because the prompt didn't predict which tasks the cheaper models fail.

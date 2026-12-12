@@ -620,6 +620,64 @@
       }
 
       /* ===========================================
+         HOW IT WORKS — guess vs check cards
+         =========================================== */
+      .versus {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .versus .card {
+        padding: 26px 32px;
+      }
+      .card .num {
+        display: block;
+        font-family: var(--font);
+        font-weight: 800;
+        font-size: 60px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        margin-bottom: 12px;
+      }
+      .card p.note {
+        font-family: var(--font);
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 1.38;
+        letter-spacing: 0;
+      }
+
+      /* ===========================================
+         FUTURE — 3 × 2 grid of use cases
+         =========================================== */
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 26px;
+        margin-top: 44px;
+      }
+      .grid3 .card {
+        padding: 30px 34px;
+      }
+      .grid3 h3 {
+        font-family: var(--font);
+        font-weight: 800;
+        font-size: 36px;
+        letter-spacing: -0.01em;
+        margin-bottom: 12px;
+      }
+      .grid3 .card p {
+        font-size: 26px;
+      }
+      .ideal {
+        margin-top: 26px;
+        padding: 26px 34px;
+      }
+      .card.vision.ideal p {
+        font-size: 34px;
+      }
+
+      /* ===========================================
          SLIDES 6–7 — TABLES
          =========================================== */
       table.data {
@@ -778,7 +836,7 @@
             Send each coding session to the cheapest model that can complete the task, from any provider.
           </p>
           <div class="rule reveal d4"></div>
-          <div class="foot reveal d4"><span>Calvin Chang · Tia He · Beier Luo</span><span>01 / 07</span></div>
+          <div class="foot reveal d4"><span>Calvin Chang · Tia He · Beier Luo</span><span>01 / 09</span></div>
         </section>
 
         <!-- =================================================================
@@ -786,7 +844,7 @@
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">User story · before</p>
-          <p class="pg reveal d1">02 / 07</p>
+          <p class="pg reveal d1">02 / 09</p>
           <div class="frame">
             <h2 class="reveal d1">Every task runs on the priciest model, just in case.</h2>
             <div class="cols">
@@ -813,7 +871,7 @@
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">Solution &amp; product vision</p>
-          <p class="pg reveal d1">03 / 07</p>
+          <p class="pg reveal d1">03 / 09</p>
           <div class="frame">
             <h2 class="reveal d1">Use the <span class="red">cheapest</span> model that still does the job — and prove it first.</h2>
             <div class="cols">
@@ -823,7 +881,7 @@
                   <b>See the trade-off first.</b> We replay your past tasks on each model and report the cost of each task that passes its tests.
                 </li>
                 <li>
-                  <b>Never above what you asked for.</b> It only moves down from the model you picked, and stays put when unsure.
+                  <b>Start cheap, move up on failure.</b> Sessions start below the model you picked and move up only when their tests fail, never above it.
                 </li>
                 <li>
                   <b>Keeps checking after rollout.</b> Savings per team, re-asks, test results and a blind judge catch any drop in quality.
@@ -832,13 +890,11 @@
               <div class="roadmap reveal d3">
                 <div class="card">
                   <span class="tag">Now · built &amp; measured</span>
-                  <p>The gateway, our router, the replay eval and the dashboard, working with Claude Code on Haiku, Sonnet and Opus. 98 tasks replayed for $17.29.</p>
+                  <p>The gateway, replay eval and dashboard on Claude Code. Start on Sonnet, move up when tests fail: 48 of 52 tasks finished for 29% less. 98 tasks replayed for $17.29.</p>
                 </div>
                 <div class="card">
                   <span class="tag">Next</span>
-                  <p>
-                    Check the result, not the prompt: start cheap and move up only if the tests fail — up to 29% cheaper with no task lost. Then add GPT, Gemini and open models.
-                  </p>
+                  <p>Run it on each team's own repos and tests, then add GPT, Gemini and open models.</p>
                 </div>
                 <div class="card vision">
                   <span class="tag">Vision</span>
@@ -853,15 +909,57 @@
         </section>
 
         <!-- =================================================================
-             SLIDE 4 — TECHNICAL ARCHITECTURE
+             SLIDE 4 — HOW IT WORKS: CHECK, DON'T GUESS
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">How it works</p>
+          <p class="pg reveal d1">04 / 09</p>
+          <div class="frame">
+            <h2 class="reveal d1">Don't guess which tasks are easy. <span class="red">Check.</span></h2>
+            <div class="cols">
+              <ol class="steps reveal d2">
+                <li>
+                  <b>Start cheap.</b> Every session begins on Sonnet, below the Opus the engineer asked for.
+                  <span class="sub">never above the model you asked for</span>
+                </li>
+                <li>
+                  <b>Check the tests.</b> The gateway reads the agent's own test run for each session.
+                  <span class="sub">pass or fail, per session</span>
+                </li>
+                <li>
+                  <b>Move up only on failure.</b> Tests pass: done at Sonnet's price. Tests fail: the task reruns on Opus.
+                  <span class="sub">hard tasks still get the top model</span>
+                </li>
+              </ol>
+              <div class="versus reveal d3">
+                <div class="card">
+                  <span class="tag">Guessing from the prompt · router we trained</span>
+                  <span class="num">46 / 52 · 4% less</span>
+                  <p class="note">The prompt can't show which tasks are hard (AUC 0.51), so it keeps almost everything on Opus.</p>
+                </div>
+                <div class="card vision">
+                  <span class="tag">Checking the result · Elastic Machines</span>
+                  <span class="num">48 / 52 · 29% less</span>
+                  <p class="note">Most tasks pass on Sonnet. The few that fail still finish on Opus.</p>
+                </div>
+              </div>
+            </div>
+            <p class="footline reveal d4">
+              Measured on 52 held-out SWE-bench tasks. Retries used the benchmark's tests, so treat 29% as a best case.
+            </p>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5 — TECHNICAL ARCHITECTURE
              Bold request path; red feedback loop; grey evidence layer.
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">Technical architecture</p>
-          <p class="pg reveal d1">04 / 07</p>
+          <p class="pg reveal d1">05 / 09</p>
           <div class="frame">
             <div class="archhead reveal d1">
-              <h2>Picks a model per session, and tightens up when quality slips.</h2>
+              <h2>Starts cheap, reads every test run, moves up when quality slips.</h2>
               <div class="legend">
                 <span><i class="l-flow"></i>request</span>
                 <span><i class="l-fb"></i>feedback</span>
@@ -962,7 +1060,7 @@
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">User story · after — live demo</p>
-          <p class="pg reveal d1">05 / 07</p>
+          <p class="pg reveal d1">06 / 09</p>
           <div class="frame">
             <h2 class="reveal d1">Same buyer. Now they see the trade-off before they switch.</h2>
             <div class="cols">
@@ -976,11 +1074,11 @@
                   <span class="sub">terminal</span>
                 </li>
                 <li>
-                  <b>Fix a real bug, asking for Opus.</b> The router scores it 0.935, under the 0.94 bar: it keeps Opus. Test passes.
+                  <b>Fix a real bug, asking for Opus.</b> The trained router can't tell it's easy (0.935, under its 0.94 bar), so it keeps Opus. Tests pass.
                   <span class="sub">terminal · live</span>
                 </li>
                 <li>
-                  <b>Watch quality hold.</b> Spend per team, re-asks and each session's test results, live.
+                  <b>Watch quality hold.</b> Spend per team, re-asks and each session's test results: the signal Elastic Machines moves up on.
                   <span class="sub">dashboard · after rollout</span>
                 </li>
               </ol>
@@ -995,7 +1093,7 @@
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">Evaluation · 52 held-out tasks on Claude</p>
-          <p class="pg reveal d1">06 / 07</p>
+          <p class="pg reveal d1">07 / 09</p>
           <div class="frame">
             <h2 class="reveal d1">Cheaper models finish most tasks, but the prompt can't tell us <span class="red">which</span>.</h2>
             <div class="reveal d2" style="margin-top: 30px">
@@ -1066,17 +1164,64 @@
               </p>
             </div>
             <p class="honest reveal d3">
-              <b>What we learned:</b> from the prompt alone, our router is close to a coin flip (AUC <b>0.51</b>), so both routers played it safe, kept 44–46 of 52 tasks on Opus and saved only 3–4%. The value is the replay report, which shows a buyer their own trade-off: say, 93% cheaper for 6 fewer tasks finished. <b>Limits:</b> one provider and one benchmark (98 Python tasks); production savings are estimates; the judge only sees text answers.
+              <b>What we learned:</b> from the prompt alone, the router we trained is close to a coin flip (AUC <b>0.51</b>), so both routers kept 44–46 of 52 tasks on Opus and saved only 3–4%. Checking the tests instead finished more tasks for 29% less. <b>Limits:</b> one provider and one benchmark (98 Python tasks); production savings are estimates; the judge only sees text answers.
             </p>
           </div>
         </section>
 
         <!-- =================================================================
-             SLIDE 7 — DESIGN DECISIONS, REJECTED ALTERNATIVES & CLOSE
+             SLIDE 8 — FUTURE APPLICATIONS & OTHER USE CASES
+             ================================================================= -->
+        <section class="slide">
+          <p class="label reveal d1">Future applications</p>
+          <p class="pg reveal d1">08 / 09</p>
+          <div class="frame">
+            <h2 class="reveal d1">Anything with a <span class="red">check</span> can start cheap.</h2>
+            <div class="grid3 reveal d2">
+              <div class="card">
+                <span class="tag">Every provider</span>
+                <h3>GPT, Gemini, open models</h3>
+                <p>One replay across providers. The cheapest model that passes wins, whoever makes it.</p>
+              </div>
+              <div class="card">
+                <span class="tag">New-model day</span>
+                <h3>Switch with proof</h3>
+                <p>When a model ships, replay your tasks on it overnight. Switch the default only if it passes.</p>
+              </div>
+              <div class="card">
+                <span class="tag">Data &amp; analytics</span>
+                <h3>SQL and pipelines</h3>
+                <p>Check queries against known results. Move up a model when the numbers don't match.</p>
+              </div>
+              <div class="card">
+                <span class="tag">Document AI</span>
+                <h3>Extraction and forms</h3>
+                <p>Validate output against a schema. Retry on a bigger model when a field is missing or wrong.</p>
+              </div>
+              <div class="card">
+                <span class="tag">Support &amp; ops agents</span>
+                <h3>Resolved, not re-asked</h3>
+                <p>A ticket closed without a re-ask counts as a pass. The gateway already counts re-asks.</p>
+              </div>
+              <div class="card">
+                <span class="tag">Private by default</span>
+                <h3>Self-hosted first</h3>
+                <p>Open models on your own servers for sensitive code. Cloud models only when they fail.</p>
+              </div>
+            </div>
+            <div class="card vision ideal reveal d3">
+              <span class="tag">The ideal future</span>
+              <p>Nobody picks a model. Every request starts on the cheapest one that can pass its check, and the bill proves it.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9 — DESIGN DECISIONS, REJECTED ALTERNATIVES & CLOSE
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">Design decisions</p>
-          <p class="pg reveal d1">07 / 07</p>
+          <p class="pg reveal d1">09 / 09</p>
           <div class="frame">
             <h2 class="reveal d1">What we chose, and why</h2>
             <div class="reveal d2" style="margin-top: 36px">
@@ -1090,9 +1235,9 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th>Our own router</th>
-                    <td>A hosted router (Jev)</td>
-                    <td>Prompts stay private, no per-request fee, and it learns from the customer's replays</td>
+                    <th>Check the tests</th>
+                    <td>Guess from the prompt</td>
+                    <td>The prompt was a coin flip (AUC 0.51); a test run shows whether the cheap model did the job</td>
                   </tr>
                   <tr>
                     <th>Tests decide quality</th>
@@ -1115,7 +1260,7 @@
             <div class="closer reveal d3">
               <p class="big">Cheaper when it can be. Proven before you switch.</p>
               <p>
-                <b>Measuring changed our plan:</b> the replay report became the product, and our target moved up to companies of 150–2,000 engineers. Try it: <span class="code">docker compose up</span>, then open localhost:5173 (setup in deliverables/demo.md).
+                <b>Measuring changed our plan:</b> guessing saved 4%, so we check the tests instead, and the replay proves the trade for each team. Our target moved up to companies of 150–2,000 engineers. Try it: <span class="code">docker compose up</span>, then open localhost:5173 (setup in deliverables/demo.md).
               </p>
             </div>
           </div>
