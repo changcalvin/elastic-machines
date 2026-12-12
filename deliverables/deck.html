@@ -276,7 +276,8 @@
         display: grid;
         place-items: center;
       }
-      ol.steps .sub {
+      ol.steps .sub,
+      table.data .sub {
         display: block;
         margin-top: 6px;
         font-family: var(--font);
@@ -667,6 +668,12 @@
       .bar.base {
         background: var(--ink);
       }
+      table.data tr.best th,
+      table.data tr.best td {
+        font-weight: 700;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
       tr.ours .bar {
         background: var(--red);
       }
@@ -1038,14 +1045,14 @@
                     <td>3% less</td>
                   </tr>
                   <tr class="ours">
-                    <th>Our router</th>
+                    <th>Elastic Machines router</th>
                     <td>46 / 52</td>
                     <td>$0.138</td>
                     <td><span class="bar" style="width: 230px"></span></td>
                     <td>4% less</td>
                   </tr>
-                  <tr>
-                    <th>Sonnet, then Opus if tests fail (best case)</th>
+                  <tr class="ours best">
+                    <th>Elastic Machines, next<span class="sub">Sonnet first, Opus if the tests fail · best case</span></th>
                     <td>48 / 52</td>
                     <td>$0.101</td>
                     <td><span class="bar" style="width: 168px"></span></td>
