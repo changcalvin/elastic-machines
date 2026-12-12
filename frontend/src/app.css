@@ -492,17 +492,6 @@ tr.ours th {
 
 /* With vs without: two lanes of task tiles that fill as the simulated replay plays, then a spend race.
    Tiles use the dashboard's model ramp (Sonnet level-2, Opus level-3); glyphs carry moved-up and unfinished. */
-.tag {
-  display: inline-block;
-  margin-right: 0.4rem;
-  padding: 0 0.4rem;
-  border: 1px solid var(--muted);
-  border-radius: 4px;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .compare-head {
   display: flex;
   align-items: flex-start;

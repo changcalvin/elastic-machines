@@ -278,9 +278,7 @@ function CompareSection() {
 
   return (
     <section aria-labelledby="compare-title">
-      <p className="eyebrow">
-        <span className="tag">Simulated</span> Replay of the eval's {TASKS.length} held-out coding tasks
-      </p>
+      <p className="eyebrow">Replay of the eval's {TASKS.length} held-out coding tasks</p>
       <div className="compare-head">
         <h1 id="compare-title" aria-live="polite">
           {ended
