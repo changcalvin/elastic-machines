@@ -1,6 +1,6 @@
 # Demo
 
-The basics for the Demo Day demo and the 3–5 minute fallback video. The video's script is in [video-script.md](video-script.md). The video isn't recorded yet.
+The basics for the Demo Day demo. The fallback video is [demo-video.mp4](demo-video.mp4).
 
 ## The deck
 
@@ -71,8 +71,3 @@ Live checks with Opus requested, on the failing test in `bugfix/`:
 | Dec 3 | Our router, trained on the eval, confidence 0.94 | Opus | Passed | $0.127 | $0.127 |
 
 Haiku 5.5 also fixed the same test with Claude Code's tools, at medium and at high effort, for about $0.003 a session. The second router run cost less because the prompt cache was warm. One task proves the path works end to end, not that routing saves money in general. The eval's 52 held-out tasks answer that (part 2).
-
-## Still to do
-
-- Record the fallback video from [video-script.md](video-script.md).
-- Rehearse against the clock.
