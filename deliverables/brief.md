@@ -48,17 +48,17 @@ We used 52 held-out tasks from SWE-bench Verified. Claude Code ran each one once
 
 | Strategy | Finished | Per finished task | Vs Opus |
 | --- | --- | --- | --- |
-| Always Opus | 47 of 52 | $0.144 | – |
-| Always Sonnet | 41 of 52 | $0.080 | 45% less |
+| Always Opus | 48 of 52 | $0.141 | – |
+| Always Sonnet | 41 of 52 | $0.080 | 43% less |
 | Always Haiku | 41 of 52 | $0.010 | 93% less |
-| Prompt-length rule | 43 of 52 | $0.094 | 35% less |
-| Jev | 47 of 52 | $0.139 | 3% less |
-| Our router | 46 of 52 | $0.138 | 4% less |
-| Sonnet, then Opus if tests fail (upper bound) | 48 of 52 | $0.101 | 29% less |
+| Prompt-length rule | 43 of 52 | $0.094 | 33% less |
+| Jev | 48 of 52 | $0.136 | 3% less |
+| Our router | 47 of 52 | $0.135 | 4% less |
+| Sonnet, then Opus if tests fail (upper bound) | 48 of 52 | $0.101 | 28% less |
 
-- **Cheaper models finish most tasks, not all.** Sonnet and Haiku each finish 6 fewer than Opus.
+- **Cheaper models finish most tasks, not all.** Sonnet and Haiku each finish 7 fewer than Opus.
 - **The prompt can't tell which ones.** Our router's AUC on held-out tasks is 0.51, where 0.5 is guessing. Both routers played safe: they kept 44–46 tasks on Opus and saved 3–4%.
-- **So the product is the replay report.** It shows a buyer the trade-off on their own code, such as 93% cheaper for 6 fewer finished tasks.
+- **So the product is the replay report.** It shows a buyer the trade-off on their own code, such as 93% cheaper for 7 fewer finished tasks.
 - **The checks held.** Sixteen tasks re-run on the same model all got the same pass or fail result. Five tasks run live through the gateway got the same routing and result as the eval predicted. The whole eval cost $17.29.
 
 ## Business

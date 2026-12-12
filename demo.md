@@ -30,7 +30,7 @@ Nine slides in about 6:35, which leaves 25 seconds of buffer in 7 minutes. Press
 >
 > Three steps. Start cheap on Sonnet. Read the agent's own test run. Move up to Opus only if the tests fail.
 >
-> We tried guessing first. We trained a router to predict hard tasks from the prompt. It was a coin flip, AUC 0.51, and it saved only 4%. Checking the tests instead finished **48 of 52 tasks for 29% less**."
+> We tried guessing first. We trained a router to predict hard tasks from the prompt. It was a coin flip, AUC 0.51, and it saved only 4%. Checking the tests instead finished **48 of 52 tasks for 28% less**."
 
 ## 5 · Architecture (0:30)
 
@@ -47,7 +47,7 @@ Point along the arrows as you go.
 - **Dashboard, With vs without** (click **▶ Run**, about 20 s, then 15 s of talking):
   > "Now all 52 tasks from our eval, run both ways at once. Top row: always Opus. Bottom row: Elastic Machines. The red flashes are tasks that failed on Sonnet and moved up. Watch the spend bars."
 
-  When it ends: "As many tasks as Opus, for 29% less per finished task."
+  When it ends: "As many tasks as Opus, for 28% less per finished task."
   
 - **Before rollout tab** (20 s):
   
@@ -62,9 +62,9 @@ Point along the arrows as you go.
 
 > "Here's the evidence: 52 held-out SWE-bench tasks, run with Claude Code on each model and graded by the benchmark's hidden tests.
 >
-> Always Opus finishes 48. Always Sonnet is 45% cheaper but finishes 7 fewer. Haiku is 93% cheaper with the same loss. Jev and the router we trained guess from the prompt, stay on Opus, and save only 3 to 4%.
+> Always Opus finishes 48. Always Sonnet is 43% cheaper but finishes 7 fewer. Haiku is 93% cheaper with the same loss. Jev and the router we trained guess from the prompt, stay on Opus, and save only 3 to 4%.
 >
-> Elastic Machines matches Opus, 48, for 29% less. One caveat: retries used the benchmark's tests, so it's a best case. The whole eval cost $17.29."
+> Elastic Machines matches Opus, 48, for 28% less. One caveat: retries used the benchmark's tests, so it's a best case. The whole eval cost $17.29."
 
 ## 8 · Future (0:30)
 
@@ -74,4 +74,4 @@ Point along the arrows as you go.
 
 ## 9 · Thank you (0:25)
 
-> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 29% less, about $121,000 a year for a 300-engineer team. Cheaper when it can be, proven before you switch. Thank you, we're happy to take questions."
+> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 28% less, about $121,000 a year for a 300-engineer team. Cheaper when it can be, proven before you switch. Thank you, we're happy to take questions."

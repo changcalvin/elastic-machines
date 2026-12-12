@@ -5,7 +5,7 @@ and "Quality" pages the same numbers as the deck: $4.86 spent against $6.75 for 
     docker compose run --rm gateway python seed_eval.py
 
 Each task's outcome, cost and tokens are its real eval runs (eval/results.csv, run 1). Moving up used the
-benchmark's tests, so like the deck's 29% it's a best case. Its team is the task's repo.
+benchmark's tests, so like the deck's 28% it's a best case. Its team is the task's repo.
 """
 import csv
 import json

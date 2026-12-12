@@ -4,7 +4,7 @@
     python deliverables/demo_sim.py 3      # three times faster, for rehearsal
 
 Everything here is scripted: no network, no keys, no model calls. The sessions, repos and test names are
-made up; the mix (most pass on Sonnet, a few move up to Opus) and the ~29% saving follow the eval's
+made up; the mix (most pass on Sonnet, a few move up to Opus) and the ~28% saving follow the eval's
 52 held-out tasks (eval/report.md), which the dashboard's "With vs without" section replays.
 """
 import sys
@@ -29,7 +29,7 @@ SESSIONS = [
     ("data-pipeline", "CSV export drops the last row", "tests/test_export.py",
      ("export/csv_writer.py", "......."), None, 0.07, 0.13),
     ("notifications", "A retry sends the same email twice", "tests/test_retry.py",
-     ("notify/retry.py", "....."), None, 0.06, 0.14),
+     ("notify/retry.py", "....."), None, 0.06, 0.12),
 ]
 
 

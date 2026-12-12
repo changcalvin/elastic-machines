@@ -213,7 +213,7 @@ const TASKS: [number, number, number, number][] = [
   [1, 1, 0.03, 0.081], [1, 1, 0.032, 0.067], [1, 1, 0.072, 0.128], [0, 1, 0.066, 0.118],
   [1, 1, 0.04, 0.075], [0, 1, 0.038, 0.091], [1, 1, 0.023, 0.056], [1, 1, 0.119, 0.419],
   [1, 1, 0.031, 0.065], [1, 1, 0.029, 0.063], [1, 1, 0.063, 0.184], [1, 1, 0.108, 0.354],
-  [0, 0, 0.039, 0.126], [0, 1, 0.045, 0.113], [0, 0, 0.032, 0.073], [1, 0, 0.042, 0.025],
+  [0, 0, 0.039, 0.126], [0, 1, 0.045, 0.113], [0, 0, 0.032, 0.073], [1, 1, 0.042, 0.025],
   [0, 0, 0.024, 0.067], [1, 1, 0.169, 0.266], [1, 1, 0.085, 0.144], [1, 1, 0.026, 0.054],
 ];
 const STEP_MS = 380; // 52 tasks in about 20 seconds
@@ -354,7 +354,7 @@ function CompareSection() {
         ))}
       </ul>
       <p className={ended ? "verdict shown" : "verdict"}>
-        <b>{pct(CUT)} less per finished task</b> · {FINAL[1].finished - FINAL[0].finished} more task finished
+        <b>{pct(CUT)} less per finished task</b> · the same {FINAL[1].finished} tasks finished
       </p>
       <p className="quiet note">
         Replayed at speed. Each tile is one eval task with its real outcome and cost on Sonnet and on Opus. Moving

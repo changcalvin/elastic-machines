@@ -1,16 +1,16 @@
 # Replay eval: results
 
-Held-out test split, 52 tasks, one run per task per model. Scored December 3, 2026 by `eval/score.py`; method in [eval.md](eval.md).
+Held-out test split, 52 tasks, one run per task per model. Scored December 12, 2026 by `eval/score.py`; method in [eval.md](eval.md).
 
 | Strategy | Completed | 95% interval | Cost per completed task | 95% interval | Savings vs Opus | Lost / won vs Opus | McNemar p | 5-point rule | Median time | Median turns |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Always Opus | 47 of 52 | 79%–96% | $0.14 | $0.12–$0.17 | – | – | – | – | 35.4s | 6.0 |
-| Always Sonnet | 41 of 52 | 66%–88% | $0.08 | $0.06–$0.11 | 45% | 7 / 1 | 0.0703 | inconclusive | 19.4s | 5.0 |
-| Always Haiku | 41 of 52 | 66%–88% | $0.01 | $0.01–$0.01 | 93% | 7 / 1 | 0.0703 | inconclusive | 46.3s | 9.0 |
-| Simple rule (Sonnet under 463 words) | 43 of 52 | 70%–91% | $0.09 | $0.07–$0.13 | 35% | 5 / 1 | 0.2188 | inconclusive | 21.1s | 5.0 |
-| Jev (confidence 0.5) | 47 of 52 | 79%–96% | $0.14 | $0.11–$0.17 | 3% | 0 / 0 | 1.0 | pass | 35.4s | 6.0 |
-| Our router (confidence 0.94) | 46 of 52 | 77%–95% | $0.14 | $0.11–$0.17 | 4% | 1 / 0 | 1.0 | inconclusive | 34.9s | 5.0 |
-| Sonnet, then Opus if tests fail *(upper bound: uses the hidden tests)* | 48 of 52 | 82%–97% | $0.10 | $0.07–$0.14 | 29% | 0 / 1 | 1.0 | pass | 25.6s | 6.0 |
+| Always Opus | 48 of 52 | 82%–97% | $0.14 | $0.12–$0.17 | – | – | – | – | 35.4s | 6.0 |
+| Always Sonnet | 41 of 52 | 66%–88% | $0.08 | $0.06–$0.11 | 43% | 7 / 0 | 0.0156 | fail | 19.4s | 5.0 |
+| Always Haiku | 41 of 52 | 66%–88% | $0.01 | $0.01–$0.01 | 93% | 7 / 0 | 0.0156 | fail | 46.3s | 9.0 |
+| Simple rule (Sonnet under 463 words) | 43 of 52 | 70%–91% | $0.09 | $0.07–$0.13 | 33% | 5 / 0 | 0.0625 | inconclusive | 21.1s | 5.0 |
+| Jev (confidence 0.5) | 48 of 52 | 82%–97% | $0.14 | $0.11–$0.16 | 3% | 0 / 0 | 1.0 | pass | 35.4s | 6.0 |
+| Our router (confidence 0.94) | 47 of 52 | 79%–96% | $0.13 | $0.11–$0.16 | 4% | 1 / 0 | 1.0 | inconclusive | 34.9s | 5.0 |
+| Sonnet, then Opus if tests fail *(upper bound: uses the hidden tests)* | 48 of 52 | 82%–97% | $0.10 | $0.07–$0.14 | 28% | 0 / 0 | 1.0 | pass | 25.6s | 6.0 |
 
 ## Decisions
 
@@ -18,7 +18,7 @@ Held-out test split, 52 tasks, one run per task per model. Scored December 3, 20
 2. Always-Sonnet does not take the headline: its completion is clearly below Opus's.
 3. Haiku passes at least 10% of train: consider a Haiku rung (best Haiku rung passed 72% of train).
 
-**Inconclusive under the 5-point rule:** Always Sonnet, Always Haiku, Simple rule (Sonnet under 463 words), Our router (confidence 0.94). With 52 tasks the paired interval on completion is wider than 5 points, so these are not passes.
+**Inconclusive under the 5-point rule:** Simple rule (Sonnet under 463 words), Our router (confidence 0.94). With 52 tasks the paired interval on completion is wider than 5 points, so these are not passes.
 
 ## Noise
 

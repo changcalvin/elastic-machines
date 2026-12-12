@@ -818,7 +818,7 @@
               <div class="roadmap reveal d3">
                 <div class="card">
                   <span class="tag">Now · built &amp; measured</span>
-                  <p>The gateway, replay eval and dashboard on Claude Code. Start on Sonnet, move up when tests fail: 48 of 52 tasks finished for 29% less. 98 tasks replayed for $17.29.</p>
+                  <p>The gateway, replay eval and dashboard on Claude Code. Start on Sonnet, move up when tests fail: 48 of 52 tasks finished for 28% less. 98 tasks replayed for $17.29.</p>
                 </div>
                 <div class="card">
                   <span class="tag">Next</span>
@@ -862,18 +862,18 @@
               <div class="versus reveal d3">
                 <div class="card">
                   <span class="tag">Guessing from the prompt · router we trained</span>
-                  <span class="num">46 / 52 · 4% less</span>
+                  <span class="num">47 / 52 · 4% less</span>
                   <p class="note">The prompt can't show which tasks are hard (AUC 0.51), so it keeps almost everything on Opus.</p>
                 </div>
                 <div class="card vision">
                   <span class="tag">Checking the result · Elastic Machines</span>
-                  <span class="num">48 / 52 · 29% less</span>
+                  <span class="num">48 / 52 · 28% less</span>
                   <p class="note">Most tasks pass on Sonnet. The few that fail still finish on Opus.</p>
                 </div>
               </div>
             </div>
             <p class="footline reveal d4">
-              Measured on 52 held-out SWE-bench tasks. Retries used the benchmark's tests, so treat 29% as a best case.
+              Measured on 52 held-out SWE-bench tasks. Retries used the benchmark's tests, so treat 28% as a best case.
             </p>
           </div>
         </section>
@@ -1002,7 +1002,7 @@
                   <span class="sub">terminal · simulated sessions</span>
                 </li>
                 <li>
-                  <b>Replay 52 tasks, with and without.</b> Always Opus finishes 48 for $6.75. Elastic Machines finishes the same 48 for $4.86, 29% less per finished task.
+                  <b>Replay 52 tasks, with and without.</b> Always Opus finishes 48 for $6.75. Elastic Machines finishes the same 48 for $4.86, 28% less per finished task.
                   <span class="sub">dashboard · each task's real eval result</span>
                 </li>
                 <li>
@@ -1010,14 +1010,14 @@
                   <span class="sub">dashboard · after rollout</span>
                 </li>
               </ol>
-              <img class="shot reveal d3" src="dashboard-replay.png" alt="Dashboard after the replay: Elastic Machines finished 48 of 52 tasks for 29% less; always Opus finished 47 for $6.75, Elastic Machines 48 for $4.86." />
+              <img class="shot reveal d3" src="dashboard-replay.png" alt="Dashboard after the replay: always Opus and Elastic Machines both finished 48 of 52 tasks, $6.75 against $4.86, 28% less per finished task." />
             </div>
           </div>
         </section>
 
         <!-- =================================================================
              SLIDE 6 — EVALUATION: SET, RESULTS, HONEST LIMITS
-             Bar widths are proportional to $ per finished task (Opus $0.144 = 240px).
+             Bar widths are proportional to $ per finished task (Opus $0.141 = 240px).
              ================================================================= -->
         <section class="slide">
           <p class="label reveal d1">Evaluation · 52 held-out tasks on Claude</p>
@@ -1039,7 +1039,7 @@
                   <tr>
                     <th>Always Opus</th>
                     <td>48 / 52</td>
-                    <td>$0.144</td>
+                    <td>$0.141</td>
                     <td><span class="bar base" style="width: 240px"></span></td>
                     <td>—</td>
                   </tr>
@@ -1047,34 +1047,34 @@
                     <th>Always Sonnet</th>
                     <td>41 / 52</td>
                     <td>$0.080</td>
-                    <td><span class="bar" style="width: 133px"></span></td>
-                    <td>45% less</td>
+                    <td><span class="bar" style="width: 136px"></span></td>
+                    <td>43% less</td>
                   </tr>
                   <tr>
                     <th>Always Haiku</th>
                     <td>41 / 52</td>
                     <td>$0.010</td>
-                    <td><span class="bar" style="width: 17px"></span></td>
+                    <td><span class="bar" style="width: 18px"></span></td>
                     <td>93% less</td>
                   </tr>
                   <tr>
                     <th>Prompt-length rule</th>
                     <td>43 / 52</td>
                     <td>$0.094</td>
-                    <td><span class="bar" style="width: 157px"></span></td>
-                    <td>35% less</td>
+                    <td><span class="bar" style="width: 160px"></span></td>
+                    <td>33% less</td>
                   </tr>
                   <tr>
                     <th>Jev</th>
-                    <td>47 / 52</td>
-                    <td>$0.139</td>
-                    <td><span class="bar" style="width: 232px"></span></td>
+                    <td>48 / 52</td>
+                    <td>$0.136</td>
+                    <td><span class="bar" style="width: 233px"></span></td>
                     <td>3% less</td>
                   </tr>
                   <tr>
                     <th>Router we trained</th>
-                    <td>46 / 52</td>
-                    <td>$0.138</td>
+                    <td>47 / 52</td>
+                    <td>$0.135</td>
                     <td><span class="bar" style="width: 230px"></span></td>
                     <td>4% less</td>
                   </tr>
@@ -1082,8 +1082,8 @@
                     <th>Elastic Machines</th>
                     <td>48 / 52</td>
                     <td>$0.101</td>
-                    <td><span class="bar" style="width: 168px"></span></td>
-                    <td>29% less</td>
+                    <td><span class="bar" style="width: 173px"></span></td>
+                    <td>28% less</td>
                   </tr>
                 </tbody>
               </table>
@@ -1092,7 +1092,7 @@
               </p>
             </div>
             <p class="honest reveal d3">
-              <b>What we learned:</b> from the prompt alone, the router we trained is close to a coin flip (AUC <b>0.51</b>), so both routers kept 44–46 of 52 tasks on Opus and saved only 3–4%. Checking the tests instead finished as many tasks as Opus for 29% less. <b>Limits:</b> one provider and one benchmark (98 Python tasks); production savings are estimates; the judge only sees text answers.
+              <b>What we learned:</b> from the prompt alone, the router we trained is close to a coin flip (AUC <b>0.51</b>), so both routers kept 44–46 of 52 tasks on Opus and saved only 3–4%. Checking the tests instead finished as many tasks as Opus for 28% less. <b>Limits:</b> one provider and one benchmark (98 Python tasks); production savings are estimates; the judge only sees text answers.
             </p>
           </div>
         </section>
@@ -1151,7 +1151,7 @@
           <p class="label reveal d1">Thank you</p>
           <p class="pg reveal d1">12.12.2026</p>
           <div class="block reveal d2">
-            <p class="rows"><span>48 of 52 done</span><span>29% less</span><span>$121k saved a year</span><span>→ Questions?</span></p>
+            <p class="rows"><span>48 of 52 done</span><span>28% less</span><span>$121k saved a year</span><span>→ Questions?</span></p>
           </div>
           <div class="circle reveal d3"></div>
           <h1 class="reveal d2">Thank<br />you.</h1>
