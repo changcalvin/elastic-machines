@@ -357,7 +357,7 @@ function CompareSection() {
         <b>{pct(CUT)} less per finished task</b> · {FINAL[1].finished - FINAL[0].finished} more task finished
       </p>
       <p className="quiet note">
-        Simulated at speed. Each tile is one eval task with its real outcome and cost on Sonnet and on Opus. Moving
+        Replayed at speed. Each tile is one eval task with its real outcome and cost on Sonnet and on Opus. Moving
         up used the benchmark's tests, so treat it as a best case. Hover a tile for its details.
       </p>
     </section>
