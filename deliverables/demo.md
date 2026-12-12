@@ -10,7 +10,7 @@ The basics for the Demo Day demo. The fallback video is [demo-video.mp4](demo-vi
 
 The narrative is a user story: the same buyer before and after Elastic Machines (deck slides 2 and 6).
 
-1. **Before (30 s).** The Head of Developer Productivity at a 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Finance wants a cheaper model, but nothing says whether one would have finished the same tasks, so they'd have to guess.
+1. **Before (30 s).** An engineering manager at a 300-engineer company spends about $36,000 a month on Claude Code, mostly on Opus by default. Finance wants a cheaper model, but nothing says whether one would have finished the same tasks, so they'd have to guess.
 2. **After: a team's sessions (1 min).** `python3 deliverables/demo_sim.py` plays six simulated Claude Code sessions in the terminal. Each starts on Sonnet and runs its tests. The one whose tests fail moves up to Opus and passes there. It's scripted: no network, keys or model calls.
 3. **After: all 52 tasks, with and without (1 min).** The dashboard's first tab, "With vs without", replays the eval's 52 held-out tasks two ways, with each task's real outcome and cost. Always Opus finished 47 for $6.75. Elastic Machines (start on Sonnet, move up to Opus when the tests fail) finished 48 for $4.86, 29% less per finished task. Moving up used the benchmark's tests, so treat it as a best case.
 4. **The evidence (1 min).** The "Before rollout" tab's table: both routers guessed from the prompt and saved 3–4%, because the prompt doesn't show which tasks the cheaper models fail. Checking the tests did.

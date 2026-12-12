@@ -8,7 +8,7 @@ Nine slides in about 6:35, which leaves 25 seconds of buffer in 7 minutes. Press
 
 ## 2 · Before (0:50)
 
-> "Meet our customer: the Head of Developer Productivity at a 300-engineer company. 180 of those engineers run coding agents, at about $200 each. That's **$36,000 a month**, almost all on the top model.
+> "Meet our customer: an engineering manager at a 300-engineer company. 180 of those engineers run coding agents, at about $200 each. That's **$36,000 a month**, almost all on the top model.
 >
 > Why the top model? Because a failed task costs an engineer far more than the tokens, so everyone picks the biggest model just in case.
 >
