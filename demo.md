@@ -54,7 +54,7 @@ Point along the arrows as you go.
   > "This is what the buyer sees before switching: every strategy on the same tasks. Always Sonnet is cheap but loses tasks. Both guessing routers stay on Opus. Elastic Machines is the only row that's much cheaper *and* doesn't lose a task."
   
 - **After rollout tab** (20 s):
-  > "And after rollout, spend per team, at their scale. **$36,000 a month becomes about $25,900. That's $121,000 a year.**"
+  > "And after rollout, spend per team, at their scale. **$36,000 a month becomes about $25,900.**"
   
 - Go back to the deck and press → to reach slide 7.
 
@@ -74,4 +74,4 @@ Point along the arrows as you go.
 
 ## 9 · Thank you (0:25)
 
-> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 28% less, about $121,000 a year for a 300-engineer team. Cheaper when it can be, proven before you switch. Thank you, we're happy to take questions."
+> "Measuring changed our plan. Guessing saved 4%. Checking the tests finished 48 of 52 tasks for 28% less. Cheaper when it can be, proven before you switch. Thank you, we're happy to take questions."

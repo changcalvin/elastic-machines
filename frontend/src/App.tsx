@@ -492,10 +492,6 @@ function LiveSection({ summary }: { summary: Summary }) {
           <span className="tile-value">{dollars(monthly)}</span>
           <span className="tile-label">instead of {dollars(MONTHLY_BASELINE)}</span>
         </li>
-        <li className="tile">
-          <span className="tile-label">Saved a year</span>
-          <span className="tile-value">{dollars((MONTHLY_BASELINE - monthly) * 12)}</span>
-        </li>
         {overhead > 0 && (
           <>
             <li className="tile">
@@ -513,7 +509,7 @@ function LiveSection({ summary }: { summary: Summary }) {
         {overhead > 0
           ? "Spend includes routing and quality checks, so the saving is net of both."
           : "No router or judge calls: the test runs are the quality check, so nothing is added on top."}{" "}
-        The monthly figures scale this spend to a 300-engineer company paying {dollars(MONTHLY_BASELINE)} a month on
+        The monthly bill scales this spend to a 300-engineer company paying {dollars(MONTHLY_BASELINE)} a month on
         the models it asked for.
         {total.unpriced > 0 && ` ${total.unpriced} requests to models without a price are left out.`}
       </p>
