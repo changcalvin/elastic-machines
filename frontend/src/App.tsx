@@ -447,6 +447,11 @@ function ReplaySection({ replay, problem }: { replay: Replay | null; problem: st
   );
 }
 
+// The deck's customer: 180 of 300 engineers on coding agents at about $200 a month each, mostly on Opus.
+const MONTHLY_BASELINE = 36_000;
+const dollars = (value: number) =>
+  (Math.round(value / 100) * 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
 function LiveSection({ summary }: { summary: Summary }) {
   const { total, teams } = summary;
   const spentWithOverhead = (t: Totals) => t.spend_usd + t.router_usd + t.checks_usd;
@@ -463,6 +468,9 @@ function LiveSection({ summary }: { summary: Summary }) {
   }
 
   const spent = spentWithOverhead(total);
+  const overhead = total.router_usd + total.checks_usd;
+  // This page's spend ratio, scaled to the deck's company.
+  const monthly = MONTHLY_BASELINE * (total.baseline_usd ? spent / total.baseline_usd : 1);
   return (
     <section aria-labelledby="live-title">
       <h2 id="live-title">After rollout</h2>
@@ -480,16 +488,33 @@ function LiveSection({ summary }: { summary: Summary }) {
           <span className="tile-value">{total.conversations.toLocaleString()}</span>
         </li>
         <li className="tile">
-          <span className="tile-label">Routing decisions</span>
-          <span className="tile-value">{usd(total.router_usd)}</span>
+          <span className="tile-label">Monthly bill, 300 engineers</span>
+          <span className="tile-value">{dollars(monthly)}</span>
+          <span className="tile-label">instead of {dollars(MONTHLY_BASELINE)}</span>
         </li>
         <li className="tile">
-          <span className="tile-label">Quality checks</span>
-          <span className="tile-value">{usd(total.checks_usd)}</span>
+          <span className="tile-label">Saved a year</span>
+          <span className="tile-value">{dollars((MONTHLY_BASELINE - monthly) * 12)}</span>
         </li>
+        {overhead > 0 && (
+          <>
+            <li className="tile">
+              <span className="tile-label">Routing decisions</span>
+              <span className="tile-value">{usd(total.router_usd)}</span>
+            </li>
+            <li className="tile">
+              <span className="tile-label">Quality checks</span>
+              <span className="tile-value">{usd(total.checks_usd)}</span>
+            </li>
+          </>
+        )}
       </ul>
       <p className="quiet">
-        Spend includes routing and quality checks, so the saving is net of both.
+        {overhead > 0
+          ? "Spend includes routing and quality checks, so the saving is net of both."
+          : "No router or judge calls: the test runs are the quality check, so nothing is added on top."}{" "}
+        The monthly figures scale this spend to a 300-engineer company paying {dollars(MONTHLY_BASELINE)} a month on
+        the models it asked for.
         {total.unpriced > 0 && ` ${total.unpriced} requests to models without a price are left out.`}
       </p>
       <h3>By team</h3>
