@@ -394,41 +394,45 @@
       }
 
       /* ===========================================
-         SLIDE 3 — SOLUTION & PRODUCT VISION
+         SLIDE 3 — MARKET SIZE & BUSINESS MODEL (cards and footline are shared)
          =========================================== */
-      ul.points {
+      .funnel {
         list-style: none;
         display: flex;
         flex-direction: column;
         gap: 30px;
       }
-      ul.points li {
-        position: relative;
-        padding-left: 44px;
-        font-size: 29px;
-        line-height: 1.34;
+      .funnel li {
+        font-size: 27px;
+        line-height: 1.3;
       }
-      ul.points li::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 13px;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--ink);
+      .funnel b {
+        font-weight: 800;
+        font-size: 56px;
+        letter-spacing: -0.03em;
+        margin-right: 12px;
+        font-variant-numeric: tabular-nums;
       }
-      .roadmap {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
+      /* Bar widths are proportional to the count (1,100 = 800px) */
+      .funnel i {
+        display: block;
+        height: 16px;
+        margin-top: 12px;
+        background: #c9c9c9;
+      }
+      .funnel i.hit {
+        background: var(--red);
+      }
+      .funnel + .honest {
+        margin-top: 44px;
       }
       .card {
         border: 3px solid var(--ink);
         background: #fff;
         padding: 20px 28px;
       }
-      .card .tag {
+      .card .tag,
+      .kicker {
         display: block;
         font-family: var(--font);
         font-weight: 700;
@@ -437,6 +441,9 @@
         text-transform: uppercase;
         color: var(--red);
         margin-bottom: 10px;
+      }
+      .kicker {
+        margin-bottom: 28px;
       }
       .card p {
         font-size: 23px;
@@ -779,10 +786,6 @@
               <div class="reveal d2">
                 <div class="stat">$36,000<small> / month</small></div>
                 <p class="stat-cap">180 engineers on coding agents at ~$200 a month each, mostly on the top model.</p>
-                <p class="honest">
-                  <b>US market:</b> ~2,900 companies have 50–300 engineers. ~1,200 use Claude Code and pay per
-                  token.
-                </p>
               </div>
               <ol class="steps reveal d3">
                 <li>
@@ -799,43 +802,42 @@
         </section>
 
         <!-- =================================================================
-             SLIDE 3 — SOLUTION & PRODUCT VISION
+             SLIDE 3 — MARKET SIZE & BUSINESS MODEL
              ================================================================= -->
         <section class="slide">
-          <p class="label reveal d1">Solution &amp; product vision</p>
+          <p class="label reveal d1">Market size &amp; business model</p>
           <p class="pg reveal d1">03 / 09</p>
           <div class="frame">
-            <h2 class="reveal d1">Use the <span class="red">cheapest</span> model that still does the job</h2>
-            <div class="cols">
-              <ul class="points reveal d2">
-                <li><b>One URL to change.</b> Point your coding agent at the gateway and it picks a model for each session, from any provider. Built and tested on Claude first.</li>
-                <li>
-                  <b>See the trade-off first.</b> We replay your past tasks on each model and report the cost of each task that passes its tests.
-                </li>
-                <li>
-                  <b>Start cheap, move up on failure.</b> Sessions start below the model you picked and move up only when their tests fail, never above it.
-                </li>
-                <li>
-                  <b>Keeps checking after rollout.</b> Savings per team, re-asks, test results and a blind judge catch any drop in quality.
-                </li>
-              </ul>
-              <div class="roadmap reveal d3">
-                <div class="card">
-                  <span class="tag">Now · built &amp; measured</span>
-                  <p>The gateway, replay eval and dashboard on Claude Code. Start on Sonnet, move up when tests fail: 48 of 52 tasks finished for 28% less. 98 tasks replayed for $17.29.</p>
-                </div>
-                <div class="card">
-                  <span class="tag">Next</span>
-                  <p>Run it on each team's own repos and tests, then add GPT, Gemini and open models.</p>
-                </div>
-                <div class="card vision">
-                  <span class="tag">Vision</span>
-                  <p>Every session on the cheapest model that passes its tests, from any provider.</p>
-                </div>
+            <h2 class="reveal d1">We bill <span class="red">20%</span> of what they save</h2>
+            <div class="cols" style="align-items: start; align-content: center">
+              <div class="reveal d2">
+                <p class="kicker">US market · rough estimates</p>
+                <ul class="funnel">
+                  <li><b>1,100</b> companies with 150–2,000 engineers<i style="width: 800px"></i></li>
+                  <li><b>430</b> of them use Claude Code and pay per token<i style="width: 313px"></i></li>
+                  <li><b>410</b> are big enough to pay off (160+ engineers)<i class="hit" style="width: 298px"></i></li>
+                </ul>
+                <p class="honest">If we won all 410: <b>about $6.4M a year</b> ($4.1M after serving costs).</p>
+              </div>
+              <div class="reveal d3">
+                <p class="kicker">How we bill</p>
+                <ol class="steps tight">
+                  <li>
+                    <b>They keep paying Anthropic.</b> The gateway runs on their own API key. We never resell tokens.
+                  </li>
+                  <li>
+                    <b>The gateway measures the saving:</b> what each session would have cost on the model they asked for, minus what it did cost and our overhead.
+                    <span class="sub">5% of sessions stay on that model as a check</span>
+                  </li>
+                  <li>
+                    <b>We invoice monthly:</b> 20% of the saving, with a $500 minimum to cover the ~$470 an account costs us to serve.
+                    <span class="sub">a free replay on their own code comes first</span>
+                  </li>
+                </ol>
               </div>
             </div>
             <p class="footline reveal d4">
-              <b>Business model:</b> 20% of verified savings; ~410 US companies are big enough (160+ engineers) to pay off. Private by default: prompts stay in the gateway.
+              <b>Example:</b> 300 engineers spend $36,000 a month. If half is in scope and we cut that half by 25%, they save $4,500, pay us $900 and keep $3,600.
             </p>
           </div>
         </section>
