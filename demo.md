@@ -6,12 +6,10 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
 1. Open Docker Desktop and wait until it's running.
 
-2. **Terminal A** (keep it off screen), from the repo root. This loads the simulated teams for the lower dashboard sections, then starts the gateway and dashboard:
+2. **Terminal A** (keep it off screen), from the repo root. This starts the gateway and dashboard with an empty history:
 
    ```sh
-   docker compose down -v
-   docker compose run --rm -e DB_PATH=/data/sim.db -e ROUTER=jev gateway python simulate_drift.py
-   DB_PATH=/data/sim.db docker compose up --build
+   docker compose down -v && docker compose up --build
    ```
 
    Wait for `Application startup complete`.
@@ -48,7 +46,7 @@ Copy the commands from this file, not from a chat window. Nothing on stage calls
 
 The terminal sessions and the replay are simulated displays, so nothing can fail on stage. The tiles are our eval's real per-task results. The video on slide 6 shows a real Claude Code session through the gateway.
 
-Don't open the "After rollout" tab on stage: those teams come from a separate drift simulator (they're labelled "simulated") and its 49% saving isn't the eval's.
+The "After rollout" and "Quality" tabs stay empty: nothing goes through the gateway during the demo.
 
 ## Reset
 
@@ -56,7 +54,5 @@ Nothing to reset. **↻ Play again** restarts the replay, and the terminal scrip
 
 ## If something goes wrong
 
-- **The dashboard can't reach the gateway:** in Terminal A, Ctrl+C, then `DB_PATH=/data/sim.db docker compose up`.
-- **The "After rollout" tab says nothing has gone through the gateway:** the gateway started without the simulated data. Redo step 2 of "Before the talk".
-- **`sim.db already exists`:** run `docker compose down -v` first. Step 2 already starts with it.
+- **The dashboard can't reach the gateway:** in Terminal A, Ctrl+C, then `docker compose up`.
 - **Nothing works:** play `deliverables/demo-video.mp4`.
